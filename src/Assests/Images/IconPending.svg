@@ -1,0 +1,18 @@
+<svg width="55" height="55" viewBox="0 0 55 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 116">
+<circle id="Ellipse 13" cx="27.5" cy="27.5" r="27.5" fill="#EE5600" fill-opacity="0.11"/>
+<g id="Mask group">
+<mask id="mask0_388_574" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="16" y="14" width="23" height="28">
+<g id="Group">
+<g id="Group_2">
+<path id="Vector" d="M17 16.275C17 15.9368 17.1343 15.6125 17.3734 15.3734C17.6125 15.1343 17.9368 15 18.275 15H31.025L37.4 21.375V39.225C37.4 39.5632 37.2657 39.8875 37.0266 40.1266C36.7874 40.3657 36.4631 40.5 36.125 40.5H18.275C17.9368 40.5 17.6125 40.3657 17.3734 40.1266C17.1343 39.8875 17 39.5632 17 39.225V16.275Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+<path id="Vector_2" d="M22.0898 25.2H32.2898M22.0898 30.3H32.2898" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</mask>
+<g mask="url(#mask0_388_574)">
+<path id="Vector_3" d="M11.918 12.4501H42.518V43.0501H11.918V12.4501Z" fill="#EE5600"/>
+</g>
+</g>
+</g>
+</svg>

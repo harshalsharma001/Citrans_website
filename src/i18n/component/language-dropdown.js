@@ -1,0 +1,38 @@
+import { Icon } from "@iconify/react";
+import { useState } from "react";
+import { ButtonGroup, Dropdown, DropdownButton } from "react-bootstrap";
+
+const LanguageOption = (props) => {
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const languages = [
+    { code: "en", label: "English", icon: "circle-flags:us" },
+    { code: "es", label: "Spanish", icon: "circle-flags:es-variant" },
+    // Add more languages as needed
+  ];
+
+  const handleSelect = (eventKey) => {
+    setSelectedLanguage(eventKey);
+    props.onChange(eventKey);
+  };
+
+  return (
+    <div className="languageModule">
+      <DropdownButton
+        as={ButtonGroup}
+        title={languages.find((lang) => lang.code === props.value).label}
+        onSelect={(eventKey) => handleSelect(eventKey)}
+      >
+        {languages.map((key) => (
+          <Dropdown.Item key={key.code} eventKey={key.code}>
+            <span style={{ marginRight: "12px" }}>
+              <Icon icon={key.icon} color="" width="22" height="22" />
+            </span>
+            {key.label}
+          </Dropdown.Item>
+        ))}
+      </DropdownButton>
+    </div>
+  );
+};
+
+export default LanguageOption;
