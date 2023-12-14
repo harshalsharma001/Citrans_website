@@ -159,10 +159,16 @@ export const validationSchema = {
     required: "Quantity is require",
   },
   OrderCurrency: {
-    required: "Quantity is require",
+    required: "Currency is require",
   },
   OrderAmount: {
+    required: "Amount is require",
+  },
+  TotalQuantity: {
     required: "Quantity is require",
+  },
+  SpecialNote: {
+    required: "Note is require",
   },
   // Add validation rules for other fields...
 };
