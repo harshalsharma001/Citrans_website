@@ -552,7 +552,7 @@ function PurchaseOrder() {
                             <img
                               src={signature}
                               alt="Uploaded Preview"
-                              title={t("View")}
+                              title={t("View Image")}
                               onClick={() => handleOpenFullImage()}
                             />
                           )}

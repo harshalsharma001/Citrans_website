@@ -12,7 +12,7 @@ export const validationSchema = {
     },
     maxLength: {
       value: 40,
-      message: "Company name must be short.",
+      message: "Company name must be less than 40 characters.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -32,60 +32,68 @@ export const validationSchema = {
     required: "Please provide a user name.",
     minLength: {
       value: 5,
-      message: "UserName must be at least 5 characters.",
+      message: "Username must be at least 5 characters.",
     },
     maxLength: {
       value: 40,
-      message: "UserName must be short.",
+      message: "Username must be less than 40 characters.",
     },
     ...sanitizeHtmlTags(),
   },
   email: {
-    required: "Please provide an email address.",
+    required: "Please enter email address.",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
       message: "Please provide a valid email address.",
     },
     maxLength: {
-      value: 40,
-      message: "Email must be short.",
+      value: 30,
+      message: "Email must be less than 30 characters.",
     },
-    ...sanitizeHtmlTags(),
   },
   phoneNumber: {
     required: "Please provide phone number.",
   },
   taxId: {
     required: "Please provide taxId.",
+    maxLength: {
+      value: 30,
+      message: "TaxId must be less than 30 characters.",
+    },
   },
   occupation: {
     required: "Please provide occupation.",
+    maxLength: {
+      value: 30,
+      message: "Occupation must be less than 30 characters.",
+    },
   },
   address: {
     required: "Please provide an address.",
     minLength: {
       value: 15,
-      message: "address must be at least 15 characters.",
+      message: "Address must be at least 15 characters.",
     },
     maxLength: {
       value: 50,
-      message: "address must be short.",
+      message: "Address must be less than 50 characters.",
     },
     ...sanitizeHtmlTags(),
   },
   password: {
-    required: "Please provide a password.",
+    required: "Please enter password.",
     minLength: {
-      value: 3,
-      message: "Password must be at least 3 characters.",
+      value: 5,
+      message: "Password must be at least 5 characters.",
     },
     maxLength: {
-      value: 5,
-      message: "Password must be short.",
+      value: 20,
+      message: "Password must be less than 20 characters.",
     },
     pattern: {
-      value: /^[^\s]+$/,
-      message: "Password should not contain space.",
+      value: /^(?=.*[A-Z])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      message:
+        "Password must contain, one uppercase letter and special character.",
     },
   },
   confirmPassword: {

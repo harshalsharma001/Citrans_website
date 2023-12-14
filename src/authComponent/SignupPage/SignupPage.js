@@ -291,10 +291,14 @@ function SignUpPage() {
                           required
                           type={isVisible ? "text" : "password"}
                           onChange={(e) => {
-                            setPass(e.target.value);
-                            setValue("password", e.target.value, {
-                              shouldValidate: true,
-                            });
+                            setPass(e.target.value.replace(/\s/g, ""));
+                            setValue(
+                              "password",
+                              e.target.value.replace(/\s/g, ""),
+                              {
+                                shouldValidate: true,
+                              }
+                            );
                           }}
                           placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
                           autoComplete="off"
@@ -320,10 +324,14 @@ function SignUpPage() {
                           isInvalid={pass !== confirmPass}
                           type="password"
                           onChange={(e) => {
-                            setconfirmPass(e.target.value);
-                            setValue("confirmPassword", e.target.value, {
-                              shouldValidate: true,
-                            });
+                            setconfirmPass(e.target.value.replace(/\s/g, ""));
+                            setValue(
+                              "confirmPassword",
+                              e.target.value.replace(/\s/g, ""),
+                              {
+                                shouldValidate: true,
+                              }
+                            );
                           }}
                           placeholder={`${t("ENTER")} ${t("CONFIRM_PASSWORD")}`}
                           autoComplete="off"
