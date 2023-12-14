@@ -83,8 +83,12 @@ function LoginPage() {
                     {...register("email", validationSchema.email)}
                     isInvalid={!!formState.errors.email}
                     type="text"
-                    // name="email"
                     placeholder={`${t("ENTER")} ${t("EMAIL_ID")}`}
+                    onChange={(e) => {
+                      setValue("email", e.target.value.replace(/\s/g, ""), {
+                        shouldValidate: true,
+                      });
+                    }}
                   />
                   <Form.Control.Feedback type="invalid">
                     {formState.errors.email?.message}
@@ -99,6 +103,11 @@ function LoginPage() {
                     name="password"
                     type={isVisible ? "text" : "password"}
                     placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
+                    onChange={(e) => {
+                      setValue("password", e.target.value.replace(/\s/g, ""), {
+                        shouldValidate: true,
+                      });
+                    }}
                   />
                   <Form.Control.Feedback type="invalid">
                     {formState.errors.password?.message}
@@ -112,8 +121,12 @@ function LoginPage() {
                 <p className={styles.ForgotText}>
                   <span onClick={handleShow}>{t("FORGET_PASSWORD")}</span>
                 </p>
-                <div className={styles.LoginBtn}>
-                  <button type="submit" onClick={() => handelSubmit}>
+                <div>
+                  <button
+                    type="submit"
+                    className={styles.LoginBtn}
+                    onClick={() => handelSubmit}
+                  >
                     {t("LOGIN")}
                   </button>
                 </div>

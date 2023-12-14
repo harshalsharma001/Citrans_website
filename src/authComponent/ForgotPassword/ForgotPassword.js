@@ -50,6 +50,11 @@ function ForgotPassword({ show, handleClose }) {
                   type="text"
                   name="email"
                   placeholder={`${t("ENTER")} ${t("EMAIL_ID")}`}
+                  onChange={(e) => {
+                    setValue("email", e.target.value.replace(/\s/g, ""), {
+                      shouldValidate: true,
+                    });
+                  }}
                 />
                 <Form.Control.Feedback type="invalid">
                   {formState.errors.email?.message}

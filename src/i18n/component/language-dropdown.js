@@ -1,6 +1,7 @@
 import { Icon } from "@iconify/react";
 import { useState } from "react";
 import { ButtonGroup, Dropdown, DropdownButton } from "react-bootstrap";
+import styles from "./Language.module.css";
 
 const LanguageOption = (props) => {
   const [selectedLanguage, setSelectedLanguage] = useState("en");
@@ -23,8 +24,12 @@ const LanguageOption = (props) => {
         onSelect={(eventKey) => handleSelect(eventKey)}
       >
         {languages.map((key) => (
-          <Dropdown.Item key={key.code} eventKey={key.code}>
-            <span style={{ marginRight: "12px" }}>
+          <Dropdown.Item
+            key={key.code}
+            eventKey={key.code}
+            className={styles.languageOptions}
+          >
+            <span className={styles.langIcons}>
               <Icon icon={key.icon} color="" width="22" height="22" />
             </span>
             {key.label}
