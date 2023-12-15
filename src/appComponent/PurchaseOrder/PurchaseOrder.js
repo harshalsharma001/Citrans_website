@@ -23,6 +23,7 @@ import { validationSchema } from "../../Common/ValidationSchema";
 // ];
 const customOptions2 = [
   { value: "option1", label: "option1", color: "#FF0000" },
+  { value: "option2", label: "option2", color: "#FF0000" },
 ];
 
 const animatedComponents = makeAnimated();
@@ -123,6 +124,7 @@ function PurchaseOrder() {
                         components={animatedComponents}
                         isMulti
                         options={customOptions2}
+                        defaultValue={[customOptions2[0]]}
 
                         // styles={colourStyles}
                       />
@@ -369,101 +371,32 @@ function PurchaseOrder() {
                   </Form.Group>
                 </Col>
 
-                {/* <Col lg={6}>
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ORDER_STATUS")}</Form.Label>
-                    <Form.Select
-                      {...register(
-                        "Order_Status",
-                        validationSchema.Order_Status
-                      )}
-                      // required
-                      isInvalid={!!formState.errors.Order_Status}
-                      onChange={(e) => {
-                        setValue("Order_Status", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
-                    >
-                      <option value="" disabled selected>
-                        {`${t("SELECT")} ${t("ORDER_STATUS")}`}
-                      </option>
-                      {orderStatus.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
-                      })}
-                    </Form.Select>
-                    <Form.Control.Feedback type="invalid">
-                      {formState.errors.Order_Status?.message}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col> */}
-
-                {/* <Col lg={6}>
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("QUANTITY_UNIT")}</Form.Label>
-                    <Form.Select
-                      {...register(
-                        "Quantity_unit",
-                        validationSchema.Quantity_unit
-                      )}
-                      // required
-                      isInvalid={!!formState.errors.Quantity_unit}
-                      onChange={(e) => {
-                        setValue("Quantity_unit", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
-                    >
-                      <option value="" disabled selected>
-                        {`${t("SELECT")} ${t("QUANTITY_UNIT")}`}
-                      </option>
-                      {quantityUnits.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
-                      })}
-                    </Form.Select>
-                    <Form.Control.Feedback type="invalid">
-                      {formState.errors.Quantity_unit?.message}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col> */}
                 <Col lg={6}>
                   <Form.Group className={styles.LoginInput}>
                     <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
                     <Form.Control
+                      {...register(
+                        "TotalQuantity",
+                        validationSchema.TotalQuantity
+                      )}
+                      required
+                      isInvalid={!!formState.errors.TotalQuantity}
                       type="number"
                       name="ORDER_ID"
                       placeholder={`${t("ENTER")} ${t("QUANTITY")}`}
-                      style={{ height: "50px" }}
-                      autoComplete="off"
-                    />
-                  </Form.Group>
-                </Col>
-
-                {/* <Col lg={6}>
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
-                    <Form.Control
-                      {...register(
-                        "totalquantity",
-                        validationSchema.totalquantity
-                      )}
-                      required
-                      type="text"
-                      name="quantity"
-                      isInvalid={!!formState.errors.totalquantity}
-                      placeholder={`${t("ENTER")} ${t("TOTAL_QUANTITY")}`}
                       onChange={(e) => {
-                        setValue("totalquantity", e.target.value, {
+                        setValue("TotalQuantity", e.target.value, {
                           shouldValidate: true,
                         });
                       }}
+                      style={{ height: "50px" }}
                       autoComplete="off"
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.totalquantity?.message}
+                      {formState.errors.TotalQuantity?.message}
                     </Form.Control.Feedback>
                   </Form.Group>
-                </Col> */}
+                </Col>
 
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
@@ -566,10 +499,21 @@ function PurchaseOrder() {
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("SPECIAL_NOTES")}</Form.Label>
                     <Form.Control
+                      {...register("SpecialNote", validationSchema.SpecialNote)}
+                      required
+                      isInvalid={!!formState.errors.SpecialNote}
                       as="textarea"
                       rows={4}
                       style={{ height: "200px" }}
+                      onChange={(e) => {
+                        setValue("SpecialNote", e.target.value, {
+                          shouldValidate: true,
+                        });
+                      }}
                     />
+                    <Form.Control.Feedback type="invalid">
+                      {formState.errors.SpecialNote?.message}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
 

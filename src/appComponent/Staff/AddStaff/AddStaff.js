@@ -66,11 +66,11 @@ function AddStaff({
         value: 14,
         message: "password should not have more than 14 character",
       },
-      // pattern: {
-      //   value: /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/,
-      //   message:
-      //     "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character.",
-      // },
+      pattern: {
+        value: /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/,
+        message:
+          "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character.",
+      },
     },
     conpasswordval: {
       required: "Please provide an password",
@@ -99,6 +99,7 @@ function AddStaff({
   const [email1, setEmail1] = useState(initialEmail || "");
   const [contact1, setContact1] = useState(initialContact);
   const [location1, setLocation1] = useState(initialLocation || "");
+
   const [password1, setPassword1] = useState(initialPassword || "");
   const [con_password1, setCon_password1] = useState(initialCon_password || "");
 
@@ -167,8 +168,7 @@ function AddStaff({
     setValue();
     handleClose();
   };
-
-  console.log("detail => ", name1);
+  console.log("Contact => ", contact1);
   return (
     <>
       <Modal
@@ -248,16 +248,21 @@ function AddStaff({
                 </Col>
 
                 <Col lg={6}>
-                  <Form.Group className="LoginInput">
+                  <Form.Group className="LoginInput" required>
                     <Form.Label>{t("PHONE_NUMBER")}</Form.Label>
 
                     <PhoneInput
-                      country="in"
+                      {...register("phoneNumber", validationSchema.phoneNumber)}
+                      country={"in"}
                       value={initialContact}
                       onChange={(phone) => {
                         setContact(phone);
+                        setValue("phoneNumber", phone);
                       }}
                     />
+                    <div className="validateError">
+                      {!contact1 && formState.errors.phoneNumber?.message}
+                    </div>
                   </Form.Group>
                 </Col>
 
@@ -292,8 +297,9 @@ function AddStaff({
                       placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
                       value={password1}
                       onChange={(e) => {
-                        setPassword(e.target.value); // Update 'name' state
-                        setValue("passwordval", e.target.value, {
+                        const inputValue = e.target.value.replace(/\s/g, ""); // Remove spaces from input value
+                        setPassword(inputValue); // Update 'name' state
+                        setValue("passwordval", inputValue, {
                           shouldValidate: true,
                         });
                       }}
@@ -326,7 +332,8 @@ function AddStaff({
                       placeholder={`${t("ENTER")} ${t("CONFIRM_PASSWORD")}`}
                       value={con_password1}
                       onChange={(e) => {
-                        setCon_password(e.target.value); // Update 'name' state
+                        const inputValue = e.target.value.replace(/\s/g, "");
+                        setCon_password(inputValue); // Update 'name' state
                         setValue("conpasswordval", e.target.value, {
                           shouldValidate: true,
                         });
