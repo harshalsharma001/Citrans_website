@@ -524,7 +524,9 @@ function PurchaseOrder() {
                     </button>
                   </Col>
                   <Col lg={6} md={6} sm={6} className="my-2">
-                    <button className={styles.BackToLgnBtn}>{t("BACK")}</button>
+                    <button className={styles.BackToLgnBtn} type="button">
+                      {t("BACK")}
+                    </button>
                   </Col>
                 </Row>
               </Row>

@@ -11,6 +11,7 @@ import { locations } from "../../../mockData";
 import { useTranslation } from "react-i18next";
 import { Stack } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { sanitizeHtmlTags } from "../../../Common/ValidationSchema";
 
 function AddStaff({
   show,
@@ -39,15 +40,16 @@ function AddStaff({
 
   const validationSchema = {
     userName: {
-      required: "Please provide a userName.",
+      required: "Please provide a staff name.",
       minLength: {
         value: 5,
-        message: "userName must be at least 5 characters.",
+        message: "Staff name must be at least 5 characters.",
       },
       maxLength: {
         value: 40,
-        message: "userName must be short.",
+        message: "Staff name must be less than 40 characters.",
       },
+      ...sanitizeHtmlTags(),
     },
     emailval: {
       required: "Please provide an email address.",
