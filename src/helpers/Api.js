@@ -1,0 +1,93 @@
+import axios from "axios";
+
+const BASE_URL = process.env.REACT_APP_BASE_URL;
+
+const REACT_PROXYURL = "";
+
+// for making unique id for every browser
+if (!localStorage.getItem(process.env.REACT_APP_DEVICE_ID_KEY)) {
+  const uint32 = window.crypto.getRandomValues(new Uint32Array(1))[0];
+  localStorage.setItem(process.env.REACT_APP_DEVICE_ID_KEY, uint32.toString(32));
+}
+
+// for making unique token for every browser
+if (!localStorage.getItem(process.env.REACT_APP_DEVICE_TOKEN_KEY)) {
+  const uint32 = window.crypto.getRandomValues(new Uint32Array(1))[0];
+  localStorage.setItem(process.env.REACT_APP_DEVICE_TOKEN_KEY, uint32.toString(32));
+}
+
+/** API Class
+ * static clase trying together method used to get/send to the API.
+ * There shouldn't be any frontend-specific stuff here, and there  shouldn't be any API-aware stuff else hre in the frontend...
+ */
+class SublyApi {
+  //token which interact with the API will be stored here.
+  static token;
+
+  //required common header for each api calling.
+  static commonHeaders = {
+    "api-key": process.env.REACT_APP_API_KEY_PAIR,
+    "device-token": process.env.REACT_APP_DEVICE_TOKEN_KEY,
+    "device-id": process.env.REACT_APP_DEVICE_ID_KEY,
+    "device-type": "3",
+  };
+
+  static async request(endpoint, data = {}, method = "get", header) {
+    const url = `${REACT_PROXYURL}${BASE_URL}${endpoint}`;
+    const headers = { ...SublyApi.commonHeaders, ...header };
+
+    const params = method === "get" ? data : {};
+    try {
+      const result = await axios({ url, method, data, params, headers });
+      return result ? result.data : "There is no return for this route";
+    } catch (err) {
+      return err.response;
+    }
+  }
+
+  /* ------SIGNUP API -----*/
+
+  static async signUp(data) {
+    let res = await this.request(`/sign-up`, data, "post");
+    return res;
+  }
+
+  /* ------VERIFY EMAIL API -----*/
+
+  static async verifyEmail(data) {
+    let res = await this.request(`/verify-email`, data, "post");
+    return res;
+  }
+
+  /* ------LOGIN API -----*/
+
+  static async login(data) {
+    let res = await this.request(`/login`, data, "post");
+    return res;
+  }
+
+  /* ------FORGOT PASSWORD API -----*/
+
+  static async forgotPassword(data) {
+    let res = await this.request(`/forgot-password`, data, "post");
+    return res;
+  }
+
+  /* ------VERIFY FORGOT PASSWORD API -----*/
+
+  static async verifyForgotPassword(data) {
+    let res = await this.request(`/verify-forgot-password`, data, "post");
+    return res;
+  }
+
+  // ------------Fetch Profile data------------
+
+  static async getProfileData(authToken, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/fetch-profile-data`, data, "get", header);
+    return res;
+  }
+  
+}
+
+export default SublyApi;
