@@ -7,20 +7,26 @@ const REACT_PROXYURL = "";
 // for making unique id for every browser
 if (!localStorage.getItem(process.env.REACT_APP_DEVICE_ID_KEY)) {
   const uint32 = window.crypto.getRandomValues(new Uint32Array(1))[0];
-  localStorage.setItem(process.env.REACT_APP_DEVICE_ID_KEY, uint32.toString(32));
+  localStorage.setItem(
+    process.env.REACT_APP_DEVICE_ID_KEY,
+    uint32.toString(32)
+  );
 }
 
 // for making unique token for every browser
 if (!localStorage.getItem(process.env.REACT_APP_DEVICE_TOKEN_KEY)) {
   const uint32 = window.crypto.getRandomValues(new Uint32Array(1))[0];
-  localStorage.setItem(process.env.REACT_APP_DEVICE_TOKEN_KEY, uint32.toString(32));
+  localStorage.setItem(
+    process.env.REACT_APP_DEVICE_TOKEN_KEY,
+    uint32.toString(32)
+  );
 }
 
 /** API Class
  * static clase trying together method used to get/send to the API.
  * There shouldn't be any frontend-specific stuff here, and there  shouldn't be any API-aware stuff else hre in the frontend...
  */
-class SublyApi {
+class CitransApi {
   //token which interact with the API will be stored here.
   static token;
 
@@ -34,7 +40,7 @@ class SublyApi {
 
   static async request(endpoint, data = {}, method = "get", header) {
     const url = `${REACT_PROXYURL}${BASE_URL}${endpoint}`;
-    const headers = { ...SublyApi.commonHeaders, ...header };
+    const headers = { ...CitransApi.commonHeaders, ...header };
 
     const params = method === "get" ? data : {};
     try {
@@ -87,7 +93,6 @@ class SublyApi {
     let res = await this.request(`/fetch-profile-data`, data, "get", header);
     return res;
   }
-  
 }
 
-export default SublyApi;
+export default CitransApi;
