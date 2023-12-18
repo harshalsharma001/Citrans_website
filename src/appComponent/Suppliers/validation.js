@@ -9,7 +9,7 @@ export const validation = {
     },
     maxLength: {
       value: 40,
-      message: "Supplier name must be short.",
+      message: "Supplier name must be less than 40 characters.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -21,7 +21,7 @@ export const validation = {
     },
     maxLength: {
       value: 40,
-      message: "Email must be short.",
+      message: "Email must be less than 40 characters.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -37,6 +37,14 @@ export const validation = {
   },
   address: {
     required: "Please provide address.",
+    minLength: {
+      value: 15,
+      message: "Address must be at least 15 characters.",
+    },
+    maxLength: {
+      value: 40,
+      message: "Address must be less than 40 characters.",
+    },
     ...sanitizeHtmlTags(),
   },
   // Add validation rules for other fields...
