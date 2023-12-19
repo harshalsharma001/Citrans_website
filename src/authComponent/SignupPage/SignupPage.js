@@ -46,10 +46,12 @@ function SignUpPage() {
   const [pass, setPass] = useState("");
   const [customRegime, setCustomRegime] = useState();
   const [customTreat, setCustomTreat] = useState();
+  const [regimevalue, setRegimevalue] = useState();
+  const [treatvalue, setTreatvalue] = useState();
   const [isVisible, setIsVisible] = useState(false);
 
-  const [latitude, setLatitude] = useState(null);
-  const [longitude, setLongitude] = useState(null);
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
   const [error1, setError1] = useState(null);
 
   const handelPhoneChange = (phone) => {
@@ -88,16 +90,14 @@ function SignUpPage() {
   }, [customs]);
 
   const handelSubmit = (Inputdata) => {
-    console.log(Inputdata, "data"); //all form fields data
-
     let Postdata = new FormData();
     Postdata.append("cname", Inputdata.companyName);
     Postdata.append("username", Inputdata.userName);
     Postdata.append("email", Inputdata.email);
     Postdata.append("dialcd", "91");
     Postdata.append("phn", Inputdata.phoneNumber);
-    Postdata.append("ctreatment", Inputdata.customsTreatment[0]);
-    Postdata.append("cregime", Inputdata.customsRegime[0]);
+    Postdata.append("ctreatment", treatvalue);
+    Postdata.append("cregime", regimevalue);
     Postdata.append("txid", Inputdata.taxId);
     Postdata.append("occupation", Inputdata.occupation);
     Postdata.append("address", Inputdata.address);
@@ -107,7 +107,14 @@ function SignUpPage() {
     Postdata.append("cnfpassword", Inputdata.confirmPassword);
 
     let res = CitransApi.postSignUpData(Postdata);
-    res.then((data) => console.log(data, "data for post"));
+    res.then((data) => {
+      if (data.code == 200) {
+        toast.success("Account Created Successfully!", {
+          autoClose: 2000,
+        });
+        navigate("/dashboard");
+      }
+    });
   };
 
   return (
@@ -425,6 +432,7 @@ function SignUpPage() {
         treatmentPopUp={treatmentPopUp}
         handleTreatmentClose={handleTreatmentClose}
         customTreat={customTreat}
+        setTreatvalue={setTreatvalue}
       />
       <CustomsRegime
         customs={customs}
@@ -432,6 +440,7 @@ function SignUpPage() {
         regimePopUp={regimePopUp}
         handleRegimeClose={handleRegimeClose}
         customRegime={customRegime}
+        setRegimevalue={setRegimevalue}
       />
     </>
   );

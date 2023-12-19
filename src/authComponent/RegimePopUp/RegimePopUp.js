@@ -10,17 +10,8 @@ function CustomsRegime({
   customs,
   setCustoms,
   customRegime,
+  setRegimevalue,
 }) {
-  // const handelCustomChange = (e) => {
-  //   const { name, checked } = e.target;
-  //   setCustoms((prevCustoms) => ({
-  //     ...prevCustoms,
-  //     regime: checked
-  //       ? [...prevCustoms.regime, name]
-  //       : prevCustoms.regime.filter((method) => method !== name),
-  //   }));
-  // };
-
   const handelCustomChange = (e) => {
     //for single selection
     const { name } = e.target;
@@ -47,7 +38,10 @@ function CustomsRegime({
                   type="checkbox"
                   name={checkbox.value_desc}
                   id={checkbox.value_desc}
-                  onChange={(e) => handelCustomChange(e)}
+                  onChange={(e) => {
+                    handelCustomChange(e);
+                    setRegimevalue(checkbox.value_code);
+                  }}
                   checked={customs.regime.includes(checkbox.value_desc)}
                 />
               </div>

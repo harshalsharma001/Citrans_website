@@ -10,6 +10,7 @@ function CustomsTreatment({
   customs,
   setCustoms,
   customTreat,
+  setTreatvalue,
 }) {
   // const handelCustomChange = (e) => {
   //for multi selection
@@ -47,7 +48,10 @@ function CustomsTreatment({
                   type="checkbox"
                   name={checkbox.value_desc}
                   id={checkbox.value_desc}
-                  onChange={(e) => handelCustomChange(e)}
+                  onChange={(e) => {
+                    handelCustomChange(e);
+                    setTreatvalue(checkbox.value_code);
+                  }}
                   checked={customs.treatment.includes(checkbox.value_desc)}
                 />
               </div>
