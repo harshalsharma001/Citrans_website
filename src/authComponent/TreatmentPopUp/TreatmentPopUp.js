@@ -9,6 +9,8 @@ function CustomsTreatment({
   handleTreatmentClose,
   customs,
   setCustoms,
+  customTreat,
+  setTreatvalue,
 }) {
   // const handelCustomChange = (e) => {
   //for multi selection
@@ -39,15 +41,18 @@ function CustomsTreatment({
             <IoMdCloseCircle onClick={handleTreatmentClose} />
           </Modal.Header>
           <Modal.Body>
-            {customTreatmentData.map((checkbox) => (
-              <div key={checkbox.label} className="signupCheckbox">
-                <label htmlFor={checkbox.value}>{checkbox.label}</label>
+            {customTreat?.map((checkbox) => (
+              <div key={checkbox.value_code} className="signupCheckbox">
+                <label htmlFor={checkbox.value}>{checkbox.value_desc}</label>
                 <input
                   type="checkbox"
-                  name={checkbox.label}
-                  id={checkbox.label}
-                  onChange={(e) => handelCustomChange(e)}
-                  checked={customs.treatment.includes(checkbox.label)}
+                  name={checkbox.value_desc}
+                  id={checkbox.value_desc}
+                  onChange={(e) => {
+                    handelCustomChange(e);
+                    setTreatvalue(checkbox.value_code);
+                  }}
+                  checked={customs.treatment.includes(checkbox.value_desc)}
                 />
               </div>
             ))}

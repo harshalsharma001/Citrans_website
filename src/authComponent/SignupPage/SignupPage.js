@@ -6,7 +6,7 @@ import TopHeader from "../../appComponent/TopHeader/TopHeader";
 import BottomHeader from "../../appComponent/BottomHeader/BottomHeader";
 import Footer from "../../appComponent/Footer/Footer";
 import { MdOutlineMail } from "react-icons/md";
-import { BsBuildings, BsFileEarmarkBarGraph } from "react-icons/bs";
+import { BsBuildings, BsCheckLg, BsFileEarmarkBarGraph } from "react-icons/bs";
 import { FiUser } from "react-icons/fi";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
@@ -21,15 +21,13 @@ import { validationSchema } from "../../Common/ValidationSchema";
 import { toast } from "react-toastify";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
 import { LanguageContext } from "../../Context/LanguageContext";
+import CitransApi from "../../helpers/Api.js";
 
 function SignUpPage() {
   const { register, handleSubmit, setValue, formState, setError, getValues } =
     useForm({
       mode: "onChange",
     });
-
-  // const allFieldValues = getValues();
-  // console.log("All field values:", allFieldValues);
 
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -46,17 +44,15 @@ function SignUpPage() {
   const [customs, setCustoms] = useState({ treatment: [], regime: [] });
   const [phone, setPhone] = useState("");
   const [pass, setPass] = useState("");
+  const [customRegime, setCustomRegime] = useState();
+  const [customTreat, setCustomTreat] = useState();
+  const [regimevalue, setRegimevalue] = useState();
+  const [treatvalue, setTreatvalue] = useState();
   const [isVisible, setIsVisible] = useState(false);
 
-  const handelSubmit = (data) => {
-    console.log(data, "data"); //all form fields data
-    if (customs.regime.length && customs.treatment.length) {
-      toast.success("Account Created Successfully!", {
-        autoClose: 2000,
-      });
-      navigate("/dashboard");
-    }
-  };
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [error1, setError1] = useState(null);
 
   const handelPhoneChange = (phone) => {
     setPhone(phone);
@@ -64,10 +60,62 @@ function SignUpPage() {
   };
 
   useEffect(() => {
+    const fetchLocation = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            setLatitude(position.coords.latitude);
+            setLongitude(position.coords.longitude);
+          },
+          (error) => {
+            setError1(error.message);
+          }
+        );
+      } else {
+        setError1("Geolocation is not supported by this browser.");
+      }
+    };
+
     setValue("customsTreatment", customs.treatment);
     setValue("customsRegime", customs.regime);
     setSelectedItem("LOGIN | CREATE ACCOUNT");
+
+    let res = CitransApi.getMetaData();
+    res.then((data) => {
+      setCustomRegime(data.data.customs_regime);
+      setCustomTreat(data.data.customs_treatment);
+    });
+
+    fetchLocation();
   }, [customs]);
+
+  const handelSubmit = (Inputdata) => {
+    let Postdata = new FormData();
+    Postdata.append("cname", Inputdata.companyName);
+    Postdata.append("username", Inputdata.userName);
+    Postdata.append("email", Inputdata.email);
+    Postdata.append("dialcd", "91");
+    Postdata.append("phn", Inputdata.phoneNumber);
+    Postdata.append("ctreatment", treatvalue);
+    Postdata.append("cregime", regimevalue);
+    Postdata.append("txid", Inputdata.taxId);
+    Postdata.append("occupation", Inputdata.occupation);
+    Postdata.append("address", Inputdata.address);
+    Postdata.append("latitude", latitude);
+    Postdata.append("longitude", longitude);
+    Postdata.append("password", Inputdata.password);
+    Postdata.append("cnfpassword", Inputdata.confirmPassword);
+
+    let res = CitransApi.postSignUpData(Postdata);
+    res.then((data) => {
+      if (data.code == 200) {
+        toast.success("Account Created Successfully!", {
+          autoClose: 2000,
+        });
+        navigate("/dashboard");
+      }
+    });
+  };
 
   return (
     <>
@@ -383,12 +431,16 @@ function SignUpPage() {
         setCustoms={setCustoms}
         treatmentPopUp={treatmentPopUp}
         handleTreatmentClose={handleTreatmentClose}
+        customTreat={customTreat}
+        setTreatvalue={setTreatvalue}
       />
       <CustomsRegime
         customs={customs}
         setCustoms={setCustoms}
         regimePopUp={regimePopUp}
         handleRegimeClose={handleRegimeClose}
+        customRegime={customRegime}
+        setRegimevalue={setRegimevalue}
       />
     </>
   );

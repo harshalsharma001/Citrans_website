@@ -32,10 +32,13 @@ class CitransApi {
 
   //required common header for each api calling.
   static commonHeaders = {
+    accept: "application/json",
     "api-key": process.env.REACT_APP_API_KEY_PAIR,
     "device-token": process.env.REACT_APP_DEVICE_TOKEN_KEY,
     "device-id": process.env.REACT_APP_DEVICE_ID_KEY,
     "device-type": "3",
+    "access-token":
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoicGVuUmU3IiwidXNlcl90eXBlIjoxLCJkZXZpY2VfaWQiOiIxMjM0NSIsImlhdCI6MTY5Mjk1NzU0OSwiZXhwIjoxNzAwNzMzNTQ5fQ.DRAjAPv6V0VpNJav78IvoBZb8uhIklyoRcgXSQnx06o",
   };
 
   static async request(endpoint, data = {}, method = "get", header) {
@@ -91,6 +94,21 @@ class CitransApi {
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(`/fetch-profile-data`, data, "get", header);
+    return res;
+  }
+
+  static async getMetaData(data) {
+    const params = {
+      meta_keys: "customs_treatment,customs_regime",
+    };
+
+    let res = await this.request(`/meta`, params, "get");
+    return res;
+  }
+
+  static async postSignUpData(data) {
+    // let header = { "Content-Type": "multipart/form-data" };
+    let res = await this.request(`/company/signup`, data, "post");
     return res;
   }
 }

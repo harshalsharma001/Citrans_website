@@ -9,17 +9,9 @@ function CustomsRegime({
   handleRegimeClose,
   customs,
   setCustoms,
+  customRegime,
+  setRegimevalue,
 }) {
-  // const handelCustomChange = (e) => {
-  //   const { name, checked } = e.target;
-  //   setCustoms((prevCustoms) => ({
-  //     ...prevCustoms,
-  //     regime: checked
-  //       ? [...prevCustoms.regime, name]
-  //       : prevCustoms.regime.filter((method) => method !== name),
-  //   }));
-  // };
-
   const handelCustomChange = (e) => {
     //for single selection
     const { name } = e.target;
@@ -39,15 +31,18 @@ function CustomsRegime({
           </Modal.Header>
 
           <Modal.Body>
-            {customRegimeData.map((checkbox) => (
-              <div key={checkbox.label} className="signupCheckbox">
-                <label htmlFor={checkbox.value}>{checkbox.label}</label>
+            {customRegime?.map((checkbox) => (
+              <div key={checkbox.value_code} className="signupCheckbox">
+                <label htmlFor={checkbox.value}>{checkbox.value_desc}</label>
                 <input
                   type="checkbox"
-                  name={checkbox.label}
-                  id={checkbox.label}
-                  onChange={(e) => handelCustomChange(e)}
-                  checked={customs.regime.includes(checkbox.label)}
+                  name={checkbox.value_desc}
+                  id={checkbox.value_desc}
+                  onChange={(e) => {
+                    handelCustomChange(e);
+                    setRegimevalue(checkbox.value_code);
+                  }}
+                  checked={customs.regime.includes(checkbox.value_desc)}
                 />
               </div>
             ))}
