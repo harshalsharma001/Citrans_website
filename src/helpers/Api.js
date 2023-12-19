@@ -36,9 +36,7 @@ class CitransApi {
     "api-key": process.env.REACT_APP_API_KEY_PAIR,
     "device-token": process.env.REACT_APP_DEVICE_TOKEN_KEY,
     "device-id": process.env.REACT_APP_DEVICE_ID_KEY,
-    "device-type": "3",
-    "access-token":
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoicGVuUmU3IiwidXNlcl90eXBlIjoxLCJkZXZpY2VfaWQiOiIxMjM0NSIsImlhdCI6MTY5Mjk1NzU0OSwiZXhwIjoxNzAwNzMzNTQ5fQ.DRAjAPv6V0VpNJav78IvoBZb8uhIklyoRcgXSQnx06o",
+    "device-type": process.env.REACT_APP_DEVICE_TYPE,
   };
 
   static async request(endpoint, data = {}, method = "get", header) {
@@ -71,7 +69,7 @@ class CitransApi {
   /* ------LOGIN API -----*/
 
   static async login(data) {
-    let res = await this.request(`/login`, data, "post");
+    let res = await this.request(`/company/login`, data, "post");
     return res;
   }
 

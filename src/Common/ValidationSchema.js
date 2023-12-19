@@ -91,9 +91,9 @@ export const validationSchema = {
       message: "Password must be less than 20 characters.",
     },
     pattern: {
-      value: /^(?=.*[A-Z])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
       message:
-        "Password must contain, one uppercase letter and special character.",
+        "Password must contain, one uppercase letter, special character and digit",
     },
   },
   confirmPassword: {
