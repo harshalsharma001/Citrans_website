@@ -13,10 +13,14 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { validationSchema } from "../../Common/ValidationSchema";
-import { toast } from "react-toastify";
 import { LanguageContext } from "../../Context/LanguageContext";
+import { useSelector, useDispatch } from "react-redux";
+import { userLogin } from "../../Redux/Slices/userSlice.js";
+import Loader from "../../Common/LoadingSpinner.js";
 
 function LoginPage() {
+  const userDetails = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const { register, handleSubmit, setValue, formState, setError, getValues } =
     useForm({
       mode: "onChange",
@@ -31,13 +35,7 @@ function LoginPage() {
   const handleShow = () => setShow(true);
 
   const handelSubmit = (data) => {
-    console.log(data, "data"); //all form fields data
-    if (data) {
-      toast.success("Login Successfully!", {
-        autoClose: 2000,
-      });
-      navigate("/dashboard");
-    }
+    dispatch(userLogin(data));
   };
 
   useEffect(() => {
@@ -151,6 +149,7 @@ function LoginPage() {
         <Footer />
       </div>
       <ForgotPassword show={show} handleClose={handleClose} />
+      {userDetails.isLoading && <Loader />}
     </>
   );
 }

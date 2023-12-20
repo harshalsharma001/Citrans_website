@@ -8,17 +8,24 @@ import { Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import ButtonForLanChange from "../../i18n/component/ButtonForLanChange";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
 
 function TopHeader() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const isAuthenticated = useSelector((state) => state.user.userToken);
+
+  const onLogoClick = () => {
+    return isAuthenticated ? null : navigate("/");
+  };
+
   return (
     <>
       <div className={styles.main}>
         <div className={styles.mainNav}>
           <Row className={styles.noneMergingClass}>
             <Col xl={4} lg={3} md={12} sm={12} className={styles.navLogoImg}>
-              <div className={styles.topNavLogo} onClick={() => navigate("/")}>
+              <div className={styles.topNavLogo} onClick={() => onLogoClick()}>
                 <img alt="" src={navbarLogo} className={styles.navbarLogoImg} />
               </div>
             </Col>

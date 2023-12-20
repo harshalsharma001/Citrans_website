@@ -4,12 +4,16 @@ import Navbar from "react-bootstrap/Navbar";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-import { Offcanvas } from "react-bootstrap";
+import { Button, Offcanvas } from "react-bootstrap";
 import { useEffect, useState } from "react";
 import navbarLogo from "../../Assests/Images/navbarLogo.png";
+import { useDispatch } from "react-redux";
+import { userLogoutClear } from "../../Redux/Slices/userSlice";
+import Toster from "../../Utils/Toster";
 
 function Sidebar() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { t } = useTranslation();
   const [windowSize, setWindowSize] = useState(window.innerWidth);
 
@@ -21,6 +25,11 @@ function Sidebar() {
   }, []);
 
   var isExpand = windowSize > 991;
+  const handelLogout = () => {
+    dispatch(userLogoutClear());
+    Toster("Logout Successfully!");
+    navigate("/");
+  };
 
   return (
     <>
@@ -84,6 +93,7 @@ function Sidebar() {
                   {t("PROFILE")}
                   <FaArrowRight />
                 </NavLink>
+                <Button onClick={() => handelLogout()}>Logout</Button>
               </Nav>
             </Offcanvas.Body>
           </Navbar.Offcanvas>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Home from "../appComponent/Home/Home";
 import LoginPage from "../authComponent/LoginPage/LoginPage";
@@ -22,40 +23,110 @@ import TransportationSubmit from "../appComponent/Transportation/TransportationS
 import Dashboard from "../appComponent/Dashboard/Dashboard";
 
 export const Router = () => {
+  const isAuthenticated = useSelector((state) => state.user.userToken);
+
+  const PublicRoute = ({ children }) => {
+    return !isAuthenticated ? children : <Navigate to="/dashboard" />;
+  };
+
+  const PrivateRoute = ({ children }) => {
+    return isAuthenticated ? children : <Navigate to="/login" />;
+  };
+
   return (
     <BrowserRouter basename="/">
       <Routes>
-        <Route exact path="/" element={<Home />} />
-        <Route exact path="/login" element={<LoginPage />} />
-        <Route exact path="/signup" element={<SignUpPage />} />
-        <Route exact path="/inventory" element={<InventoryList />} />
-        <Route exact path="/staff" element={<StaffList />} />
-        <Route exact path="/suppliers" element={<Suppliers />} />
-        <Route exact path="/purchase" element={<PurchaseOrderList />} />
+        <Route exact path="/" element={<PublicRoute>{<Home />}</PublicRoute>} />
+        <Route
+          exact
+          path="/login"
+          element={<PublicRoute>{<LoginPage />}</PublicRoute>}
+        />
+        <Route
+          exact
+          path="/signup"
+          element={<PublicRoute>{<SignUpPage />}</PublicRoute>}
+        />
+        <Route
+          exact
+          path="/inventory"
+          element={<PrivateRoute>{<InventoryList />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/staff"
+          element={<PrivateRoute>{<StaffList />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/suppliers"
+          element={<PrivateRoute>{<Suppliers />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/purchase"
+          element={<PrivateRoute>{<PurchaseOrderList />}</PrivateRoute>}
+        />
         <Route
           exact
           path="/purchase-order-details"
-          element={<PurchaseOrderDetails />}
+          element={<PrivateRoute>{<PurchaseOrderDetails />}</PrivateRoute>}
         />
-        <Route exact path="/purchase-order" element={<PurchaseOrder />} />
-        <Route exact path="/profile" element={<Profile />} />
-        <Route exact path="/traffic" element={<TrafficList />} />
-        <Route exact path="/traffic-detail" element={<TrafficDetail />} />
-        <Route exact path="/transportation" element={<Transportation />} />
+        <Route
+          exact
+          path="/purchase-order"
+          element={<PrivateRoute>{<PurchaseOrder />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/profile"
+          element={<PrivateRoute>{<Profile />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/traffic"
+          element={<PrivateRoute>{<TrafficList />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/traffic-detail"
+          element={<PrivateRoute>{<TrafficDetail />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/transportation"
+          element={<PrivateRoute>{<Transportation />}</PrivateRoute>}
+        />
         <Route
           exact
           path="/transportation-details"
           element={<TransportationDetails />}
         />
-        <Route exact path="/customs" element={<CustomsList />} />
-        <Route exact path="/customs-detail" element={<CustomsDetail />} />
-        <Route exact path="/payment-detail" element={<PaymentDetail />} />
+        <Route
+          exact
+          path="/customs"
+          element={<PrivateRoute>{<CustomsList />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/customs-detail"
+          element={<PrivateRoute>{<CustomsDetail />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/payment-detail"
+          element={<PrivateRoute>{<PaymentDetail />}</PrivateRoute>}
+        />
         <Route
           exact
           path="/transportation-submit"
-          element={<TransportationSubmit />}
+          element={<PrivateRoute>{<TransportationSubmit />}</PrivateRoute>}
         />
-        <Route exact path="/dashboard" element={<Dashboard />} />
+        <Route
+          exact
+          path="/dashboard"
+          element={<PrivateRoute>{<Dashboard />}</PrivateRoute>}
+        />
         <Route exact path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
