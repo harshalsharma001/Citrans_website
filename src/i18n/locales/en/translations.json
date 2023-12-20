@@ -267,5 +267,23 @@
   "TRAFFIC": "Traffic",
   "TRANSPORTATION_receipt": "Transportation receipt of load and closing",
   "UNIT_OF_INVENTORY": "Unit of inventory",
-  "CALLED": "called"
+  "CALLED": "called",
+
+  "LOGIN_SUCCESSFULLY": "Logged in succesfully.",
+  "SIGNUP_SUCCESSFULLY": "Signed up succesfully.",
+  "INVALID_LOGIN_CREDENTIAL": "Invalid login credentials",
+  "ACCOUNT_NOT_FOUND": "Account not found, please enter the correct email",
+  "ACCOUNT_INACTIVE": "Your account is currently inactive",
+  "ACCOUNT_DELETED": "Your account has been deleted",
+  "OLD_PASSWORD_DOES_NOT_MATCH": "Old password does not match",
+  "EMAIL_ALREADY_IN_USE": "Email already in use, please use other email",
+  "FAILED_TO_SEND_EMAIL": "Failed to send email",
+  "OTP_NOT_MATCHED": "OTP not matched",
+  "TOKEN_EXPIRES": "Token expires",
+  "INVALID_API_KEY": "Invalid Api Key",
+  "VALIDATION_ERROR": "Validation errors",
+  "HEADER_IS_MISSING": "Header is missing",
+  "DEVICE_TYPE_NOT_ALLOWED": "Device type not allowed",
+  "TOKEN_REQUIRE_AUTHENTICATION": "A token is required for authentication",
+  "INVALID_TOKEN": "Invalid Token"
 }

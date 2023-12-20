@@ -53,6 +53,10 @@ export const validationSchema = {
   },
   phoneNumber: {
     required: "Please provide phone number.",
+    minLength: {
+      value: 5,
+      message: "Phoe no must be at least 5 digit.",
+    },
   },
   taxId: {
     required: "Please provide taxId.",
@@ -63,6 +67,10 @@ export const validationSchema = {
   },
   occupation: {
     required: "Please provide occupation.",
+    minLength: {
+      value: 5,
+      message: "Occupation must be at least 5 characters.",
+    },
     maxLength: {
       value: 30,
       message: "Occupation must be less than 30 characters.",
@@ -71,20 +79,20 @@ export const validationSchema = {
   address: {
     required: "Please provide an address.",
     minLength: {
-      value: 15,
-      message: "Address must be at least 15 characters.",
+      value: 5,
+      message: "Address must be at least 5 characters.",
     },
     maxLength: {
-      value: 50,
-      message: "Address must be less than 50 characters.",
+      value: 70,
+      message: "Address must be less than 70 characters.",
     },
     ...sanitizeHtmlTags(),
   },
   password: {
     required: "Please enter password.",
     minLength: {
-      value: 5,
-      message: "Password must be at least 5 characters.",
+      value: 7,
+      message: "Password must be at least 7 characters.",
     },
     maxLength: {
       value: 20,
@@ -96,8 +104,24 @@ export const validationSchema = {
         "Password must contain, one uppercase letter, special character and digit",
     },
   },
+  passwordForLogin: {
+    required: "Please enter password.",
+  },
   confirmPassword: {
     required: "Password not matched.",
+    minLength: {
+      value: 7,
+      message: "Password must be at least 7 characters.",
+    },
+    maxLength: {
+      value: 20,
+      message: "Password must be less than 20 characters.",
+    },
+    pattern: {
+      value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      message:
+        "Password must contain, one uppercase letter, special character and digit",
+    },
   },
   PRODUCT_USE: {
     required: "Please provide product use.",

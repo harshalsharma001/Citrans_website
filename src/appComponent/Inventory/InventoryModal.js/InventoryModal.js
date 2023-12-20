@@ -43,7 +43,7 @@ function InventoryModal({
 
       // Loop through the array and set values using setValue
       fieldValues.forEach(({ name, value }) => {
-        console.log(name, value, "name, valuename, value");
+        // console.log(name, value, "name, valuename, value");
         setValue(name, t(value));
       });
     }

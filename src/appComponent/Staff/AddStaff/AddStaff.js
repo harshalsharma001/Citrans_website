@@ -170,7 +170,7 @@ function AddStaff({
     setValue();
     handleClose();
   };
-  console.log("Contact => ", contact1);
+  // console.log("Contact => ", contact1);
   return (
     <>
       <Modal

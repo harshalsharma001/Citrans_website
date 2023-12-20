@@ -37,7 +37,7 @@ function AddStaff() {
 
   const handleAddItem = (data) => {
     // data contains the validated form values
-    console.log(data);
+    // console.logs(data);
     // Add your logic to handle form submission here
   };
 
