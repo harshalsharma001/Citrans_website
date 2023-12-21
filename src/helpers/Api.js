@@ -76,7 +76,16 @@ class CitransApi {
   /* ------FORGOT PASSWORD API -----*/
 
   static async forgotPassword(data) {
-    let res = await this.request(`/forgot-password`, data, "post");
+    let res = await this.request(`/company/forgot-password`, data, "post");
+    // console.log(res, "res of forget pass...");
+    return res;
+  }
+
+  /* ------RESET PASSWORD API -----*/
+
+  static async resetPassword(data) {
+    let res = await this.request(`/company/reset-password`, data, "post");
+    // console.log(res, "res of forget pass...");
     return res;
   }
 
