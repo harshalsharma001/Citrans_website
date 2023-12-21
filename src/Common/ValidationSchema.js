@@ -47,8 +47,8 @@ export const validationSchema = {
       message: "Please provide a valid email address.",
     },
     maxLength: {
-      value: 30,
-      message: "Email must be less than 30 characters.",
+      value: 40,
+      message: "Email must be less than 40 characters.",
     },
   },
   phoneNumber: {
@@ -98,6 +98,13 @@ export const validationSchema = {
   },
   confirmPassword: {
     required: "Password not matched.",
+  },
+  verificationCode: {
+    required: "Please provide verification code.",
+    pattern: {
+      value: /^\d{4}$/,
+      message: "Verification code is of 4 digits.",
+    },
   },
   PRODUCT_USE: {
     required: "Please provide product use.",

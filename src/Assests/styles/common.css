@@ -161,6 +161,10 @@
   /* 188.889% */
 }
 
+.ForgotPsw .modal-body .resetText {
+  font-size: 14px;
+}
+
 .ForgotPsw .modal-body .LoginInput {
   margin: 40px 0px 0px;
 }

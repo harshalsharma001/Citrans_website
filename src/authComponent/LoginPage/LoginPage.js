@@ -148,7 +148,7 @@ function LoginPage() {
       <div>
         <Footer />
       </div>
-      <ForgotPassword show={show} handleClose={handleClose} />
+      <ForgotPassword show={show} setShow={setShow} handleClose={handleClose} />
       {userDetails.isLoading && <Loader />}
     </>
   );
