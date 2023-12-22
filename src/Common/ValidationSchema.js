@@ -31,8 +31,8 @@ export const validationSchema = {
   userName: {
     required: "Please provide a user name.",
     minLength: {
-      value: 5,
-      message: "Username must be at least 5 characters.",
+      value: 2,
+      message: "Username must be at least 2 characters.",
     },
     maxLength: {
       value: 40,
@@ -180,13 +180,10 @@ export const validationSchema = {
   PRODUCT_DESCRIPTION: {
     required: "Please provide product description.",
     minLength: {
-      value: 25,
-      message: "Product description must be at least 25 characters.",
+      value: 2,
+      message: "Product description must be at least 2 characters.",
     },
-    maxLength: {
-      value: 200,
-      message: "Product description must be less than 200 characters.",
-    },
+
     ...sanitizeHtmlTags(),
   },
   SelectOrderId: {

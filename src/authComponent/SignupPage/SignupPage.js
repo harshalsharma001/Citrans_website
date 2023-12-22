@@ -54,16 +54,19 @@ function SignUpPage() {
   const [phone, setPhone] = useState("");
   const [pass, setPass] = useState("");
 
-  const [customRegime, setCustomRegime] = useState();
+  const [customRegime, setCustomRegime] = useState([]);
   const [regimefield, setRegimefield] = useState("");
 
   const [customfield, setCustomfield] = useState("");
-  const [customTreat, setCustomTreat] = useState();
+  const [customTreat, setCustomTreat] = useState([]);
   const [regimevalue, setRegimevalue] = useState();
   const [treatvalue, setTreatvalue] = useState();
   const [isVisible, setIsVisible] = useState(false);
   const [isVisible2, setIsVisible2] = useState(false);
   const [isLoading, setIsloading] = useState(false);
+
+  const customs_treatment = "customs_treatment";
+  const customs_regime = "customs_regime";
 
   const handelPhoneChange = (phone) => {
     setPhone(phone);
@@ -74,13 +77,22 @@ function SignUpPage() {
     setValue("customsTreatment", customs.treatment);
     setValue("customsRegime", customs.regime);
     setSelectedItem("LOGIN | CREATE ACCOUNT");
-
-    let res = CitransApi.getMetaData();
-    res.then((data) => {
-      setCustomRegime(data.data.customs_regime);
-      setCustomTreat(data.data.customs_treatment);
-    });
   }, [customs]);
+
+  const HandlegetMetaData = (data) => {
+    const dataKey = data;
+    console.log("chala");
+    let res = CitransApi.getMetaData(dataKey);
+    res.then((data) => {
+      if (dataKey == customs_treatment) {
+        setCustomTreat(data.data.customs_treatment);
+        setTreatmentPopUp(true);
+      } else if (dataKey == customs_regime) {
+        setCustomRegime(data.data.customs_regime);
+        setRegimePopUp(true);
+      }
+    });
+  };
 
   const handelSubmit = (Inputdata) => {
     // setIsloading(true);
@@ -105,6 +117,7 @@ function SignUpPage() {
     if (regimefield !== "" && customfield !== "") {
       dispatch(userSignup(Postdata)).then((res) => {
         const response = res.payload;
+
         const msg = response.data.message;
 
         const ResponseCode = STATUS_MSG[response.data.code];
@@ -230,7 +243,11 @@ function SignUpPage() {
                         <div className={styles.customsSection}>
                           <Form.Label>{t("CUSTOMS_TREATMENT")}</Form.Label>
 
-                          <p onClick={() => setTreatmentPopUp(true)}>
+                          <p
+                            onClick={() => {
+                              HandlegetMetaData(customs_treatment);
+                            }}
+                          >
                             {/* {customs.treatment.length > 0
                               ? customs.treatment.join(", ")
                               : `${t("SELECT")} ${t("CUSTOMS_TREATMENT")}`} */}
@@ -262,7 +279,11 @@ function SignUpPage() {
                       <Form.Group className="LoginInput">
                         <div className={styles.customsSection}>
                           <Form.Label>{t("CUSTOMS_REGIME")}</Form.Label>
-                          <p onClick={() => setRegimePopUp(true)}>
+                          <p
+                            onClick={() => {
+                              HandlegetMetaData(customs_regime);
+                            }}
+                          >
                             {regimefield === "" ? (
                               <>
                                 {t("SELECT")} {t("CUSTOMS_REGIME")}

@@ -292,5 +292,15 @@
   "HEADER_IS_MISSING": "Header is missing",
   "DEVICE_TYPE_NOT_ALLOWED": "Device type not allowed",
   "TOKEN_REQUIRE_AUTHENTICATION": "A token is required for authentication",
-  "INVALID_TOKEN": "Invalid Token"
+  "INVALID_TOKEN": "Invalid Token",
+
+  "POST": "Inventory added successfully",
+  "INVENTORY_UPDATE": "Inventory updated successfully",
+
+  "SEARCH_FIELD": "Search by material type/product code/product use/product description/material reference",
+
+  "SESSION_EXPIRED": "Session expired. Please login again",
+
+  "STATUS_UPDATED": "Inventory active succesfully",
+  "STATUS_INAVTIVE": "Inventory in-active succesfully"
 }
