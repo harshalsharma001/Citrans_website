@@ -1,24 +1,24 @@
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import { IoMdCloseCircle } from "react-icons/io";
-import { customRegimeData } from "../../mockData";
 import styles from "../popUp.module.css";
 
 function CustomsRegime({
   regimePopUp,
   handleRegimeClose,
-  customs,
-  setCustoms,
   customRegime,
+  regimevalue,
   setRegimevalue,
+  setRegimefield,
 }) {
-  const handelCustomChange = (e) => {
-    //for single selection
-    const { name } = e.target;
-    setCustoms((prevCustoms) => ({
-      ...prevCustoms,
-      regime: [name],
-    }));
+  const handleCheckboxChange = (value, code) => {
+    if (code == regimevalue) {
+      setRegimefield("");
+      setRegimevalue();
+    } else {
+      setRegimefield(value);
+      setRegimevalue(code);
+    }
   };
 
   return (
@@ -33,26 +33,23 @@ function CustomsRegime({
           <Modal.Body>
             {customRegime?.map((checkbox) => (
               <div key={checkbox.value_code} className="signupCheckbox">
-                <label htmlFor={checkbox.value}>{checkbox.value_desc}</label>
+                <label>{checkbox.value_desc}</label>
                 <input
                   type="checkbox"
-                  name={checkbox.value_desc}
-                  id={checkbox.value_desc}
                   onChange={(e) => {
-                    handelCustomChange(e);
-                    setRegimevalue(checkbox.value_code);
+                    handleCheckboxChange(
+                      checkbox.value_desc,
+                      checkbox.value_code
+                    );
                   }}
-                  checked={customs.regime.includes(checkbox.value_desc)}
+                  checked={regimevalue === checkbox.value_code}
                 />
               </div>
             ))}
           </Modal.Body>
 
-          <Modal.Footer>
+          {/* <Modal.Footer>
             <div className={styles.CloseSubmitBox}>
-              <Button variant="primary" onClick={handleRegimeClose}>
-                Submit
-              </Button>
               <Button
                 variant="secondary"
                 onClick={handleRegimeClose}
@@ -60,8 +57,11 @@ function CustomsRegime({
               >
                 Close
               </Button>
+              <Button variant="primary" onClick={handleRegimeClose}>
+                Submit
+              </Button>
             </div>
-          </Modal.Footer>
+          </Modal.Footer> */}
         </div>
       </Modal>
     </>

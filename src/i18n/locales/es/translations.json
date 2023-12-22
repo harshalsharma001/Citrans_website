@@ -272,5 +272,23 @@
   "TRAFFIC": "Tráfico",
   "TRANSPORTATION_receipt": "Recibo de transporte de carga y cierre",
   "UNIT_OF_INVENTORY": "Unidad de inventario",
-  "CALLED": "llamado"
+  "CALLED": "llamado",
+
+  "LOGIN_SUCCESSFULLY": "Inicié sesión exitosamente.",
+  "SIGNUP_SUCCESSFULLY": "Registrada con éxito.",
+  "INVALID_LOGIN_CREDENTIAL": "Credenciales de inicio de sesión inválidas",
+  "ACCOUNT_NOT_FOUND": "Cuenta no encontrada, por favor ingrese el correo electrónico correcto",
+  "ACCOUNT_INACTIVE": "Su cuenta está actualmente inactiva",
+  "ACCOUNT_DELETED": "Su cuenta ha sido eliminada",
+  "OLD_PASSWORD_DOES_NOT_MATCH": "La contraseña anterior no coincide",
+  "EMAIL_ALREADY_IN_USE": "El correo electrónico ya está en uso, por favor use otro correo electrónico",
+  "FAILED_TO_SEND_EMAIL": "Error al enviar el correo electrónico",
+  "OTP_NOT_MATCHED": "OTP no coincide",
+  "TOKEN_EXPIRES": "El token ha caducado",
+  "INVALID_API_KEY": "Clave de API inválida",
+  "VALIDATION_ERROR": "Errores de validación",
+  "HEADER_IS_MISSING": "Falta encabezado",
+  "DEVICE_TYPE_NOT_ALLOWED": "Tipo de dispositivo no permitido",
+  "TOKEN_REQUIRE_AUTHENTICATION": "Se requiere un token para la autenticación",
+  "INVALID_TOKEN": "Token inválido"
 }
