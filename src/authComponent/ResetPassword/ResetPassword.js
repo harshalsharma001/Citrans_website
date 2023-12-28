@@ -11,6 +11,9 @@ import { useState } from "react";
 import CitransApi from "../../helpers/Api";
 import { STATUS_CODES } from "../../Utils/StatusCode";
 import Loader from "../../Common/LoadingSpinner";
+import OTPInput from "react-otp-input";
+import styles from "../authComponent.module.css";
+import Toster from "../../Utils/Toster";
 
 function ResetPassword({ show, setShowReset, resetData, handleClose }) {
   const { register, handleSubmit, formState, reset } = useForm({
@@ -19,12 +22,35 @@ function ResetPassword({ show, setShowReset, resetData, handleClose }) {
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+
+  const resendCode = () => {
+    setIsLoading(true);
+    const response = CitransApi.forgotPassword({
+      email: resetData.userEmail,
+      token: resetData.token,
+    });
+    response.then((data) => {
+      setVerificationCode("");
+      setIsLoading(false);
+      if (data.code === STATUS_CODES.SUCCESS) {
+        Toster("Reset code send successfully!", "success");
+      } else if (data.data.code === STATUS_CODES.ACCOUNT_NOT_FOUND) {
+        Toster("Account not found, please enter the correct email!", "error");
+      } else if (data.data.code === STATUS_CODES.FAILED_TO_SEND_EMAIL) {
+        Toster("Failed to send email!", "error");
+      }
+    });
+    response.catch((err) => {
+      setIsLoading(false);
+    });
+  };
 
   const handelSubmit = (data) => {
     if (data) {
       setIsLoading(true);
       var formateData = {
-        code: data.verificationCode,
+        code: verificationCode,
         new_password: data.password,
         token: resetData.token,
       };
@@ -35,6 +61,7 @@ function ResetPassword({ show, setShowReset, resetData, handleClose }) {
             autoClose: 2000,
           });
           setShowReset(false);
+          setVerificationCode("");
           reset();
         } else if (res.data.code === 125) {
           toast.error("Verification code not matched!", {
@@ -48,6 +75,7 @@ function ResetPassword({ show, setShowReset, resetData, handleClose }) {
   const closeClick = () => {
     setShowReset(false);
     reset();
+    setVerificationCode("");
   };
 
   return (
@@ -61,8 +89,33 @@ function ResetPassword({ show, setShowReset, resetData, handleClose }) {
           <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
             <Modal.Body>
               <p className="resetText">
-                Enter a new password for <b>{resetData.userEmail}</b>
+                {t("NEW_PASSWORD_AND_VERIFICATION_CODE")}
+                <b>{resetData.userEmail}</b>
               </p>
+              <div className={styles.verifyCode}>{t("VERIFY_CODE")}</div>
+              <div className="otpbox">
+                <OTPInput
+                  className="inputCus"
+                  inputStyle="inputStyle"
+                  isInputNum={true}
+                  value={verificationCode}
+                  onChange={(value) => {
+                    let numbers = /^[0-9]+$/;
+                    if (value.match(numbers) || value == "") {
+                      setVerificationCode(value);
+                    } else {
+                      return false;
+                    }
+                  }}
+                  numInputs={4}
+                  isInputSecure={true}
+                  placeholder="X"
+                  renderInput={(props) => <input placeholder="X" {...props} />}
+                />
+              </div>
+              <div className={styles.resendCode}>
+                <span onClick={() => resendCode()}>{t("RESEND")}</span>
+              </div>
               <Form.Group className="LoginInput">
                 <Form.Label>{t("NEW_PASSWORD")}</Form.Label>
                 <Form.Control
@@ -82,28 +135,17 @@ function ResetPassword({ show, setShowReset, resetData, handleClose }) {
                   <FaRegEyeSlash onClick={() => setIsVisible(true)} />
                 )}
               </Form.Group>
-              <Form.Group className="LoginInput">
-                <Form.Label>{t("VERIFICATION_CODE")}</Form.Label>
-                <Form.Control
-                  {...register(
-                    "verificationCode",
-                    validationSchema.verificationCode
-                  )}
-                  isInvalid={!!formState.errors.verificationCode}
-                  placeholder={`${t("ENTER")} ${t("VERIFICATION_CODE")}`}
-                  autoComplete="off"
-                />
-                <Form.Control.Feedback type="invalid">
-                  {formState.errors.verificationCode?.message}
-                </Form.Control.Feedback>
-              </Form.Group>
             </Modal.Body>
             <Modal.Footer>
               {/* <Button variant="secondary" onClick={() => setShowReset(false)}> */}
               <Button variant="secondary" onClick={() => closeClick()}>
                 {t("CLOSE")}
               </Button>
-              <Button variant="primary" type="submit">
+              <Button
+                variant="primary"
+                type="submit"
+                disabled={verificationCode.length !== 4}
+              >
                 {t("UPDATE")}
               </Button>
             </Modal.Footer>

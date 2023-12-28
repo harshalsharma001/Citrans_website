@@ -93,7 +93,7 @@ function ForgotPassword({ show, setShow, handleClose }) {
                 {t("CLOSE")}
               </Button>
               <Button variant="primary" type="submit">
-                {t("Reset")}
+                {t("RESET")}
               </Button>
             </Modal.Footer>
           </Form>
