@@ -292,5 +292,15 @@
   "HEADER_IS_MISSING": "Falta encabezado",
   "DEVICE_TYPE_NOT_ALLOWED": "Tipo de dispositivo no permitido",
   "TOKEN_REQUIRE_AUTHENTICATION": "Se requiere un token para la autenticación",
-  "INVALID_TOKEN": "Token inválido"
+  "INVALID_TOKEN": "Token inválido",
+
+  "POST": "Inventario agregado exitosamente",
+  "INVENTORY_UPDATE": "Inventario actualizado exitosamente",
+
+  "SEARCH_FIELD": "Buscar por tipo de material/código de producto/uso del producto/descripción del producto/referencia del material",
+
+  "SESSION_EXPIRED": "Sesión expirada. Por favor inicie sesión nuevamente",
+
+  "STATUS_UPDATED": "Inventario activo con éxito",
+  "STATUS_INAVTIVE": "Inventario inactivo con éxito"
 }

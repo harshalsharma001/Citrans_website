@@ -96,6 +96,38 @@ class CitransApi {
     return res;
   }
 
+  /* ------GET INVENTORY DATA API -----*/
+  static async getInventoryData(authToken) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/inventory`, "", "get", header);
+    return res;
+  }
+
+  /* ------POST INVENTORY DATA API -----*/
+  static async postInventoryData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/inventory`, data, "post", header);
+    return res;
+  }
+
+  /* ------UPDATE INVENTORY DATA API -----*/
+  static async updateInventoryData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/inventory`, data, "post", header);
+    return res;
+  }
+  // ------------UPDATE INVENTORY data------------
+
+  static async UpdateInventoryStatus(authToken, data, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/inventory/${id}/changeStatus`,
+      data,
+      "put",
+      header
+    );
+    return res;
+  }
   // ------------Fetch Profile data------------
 
   static async getProfileData(authToken, data) {
@@ -106,7 +138,7 @@ class CitransApi {
 
   static async getMetaData(data) {
     const params = {
-      meta_keys: "customs_treatment,customs_regime",
+      meta_keys: data,
     };
 
     let res = await this.request(`/meta`, params, "get");

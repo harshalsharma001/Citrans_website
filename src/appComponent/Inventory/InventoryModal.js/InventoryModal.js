@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import styles from "../Inventory.module.css";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
@@ -10,6 +11,13 @@ import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { validationSchema } from "../../../Common/ValidationSchema.js";
 import { toast } from "react-toastify";
+import CitransApi from "../../../helpers/Api.js";
+import { useSelector } from "react-redux";
+import Loader from "../../../Common/LoadingSpinner.js";
+import Toster from "../../../Utils/Toster.js";
+import { STATUS_CODES } from "../../../Utils/StatusCode.js";
+import { STATUS_MSG } from "../../../Utils/StatusMsg.js";
+import Tooltip from "@mui/material/Tooltip";
 
 function InventoryModal({
   show,
@@ -17,9 +25,11 @@ function InventoryModal({
   isEdit,
   isView,
   data,
-  filteredLists,
-  setFilteredLists,
+
+  handleGetInventoryList,
 }) {
+  const isAuthenticated = useSelector((state) => state.user.userToken);
+
   const { register, handleSubmit, setValue, formState, reset } = useForm({
     mode: "onChange",
   });
@@ -27,30 +37,124 @@ function InventoryModal({
   const { t } = useTranslation();
   const [dataSheet, setDataSheet] = useState("");
   const [msds, setMsds] = useState("");
+
+  const [dataSheetupdate, setDataSheetupdate] = useState("");
+  const [msdsupdate, setMsdsupdate] = useState("");
+
+  const [dataSheetpreview, setDataSheetpreview] = useState("");
+  const [msdspreview, setMsdspreview] = useState("");
   const dataSheetInputRef = useRef(null);
   const msdsfileInputRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const msdsUpdateRef = useRef(null);
+
+  const [inventoryId, setInventoryId] = useState();
+
+  const [location, setLocation] = useState();
+  const [materialType, setMaterialType] = useState();
+  const [inventoryUnit, setInventoryUnit] = useState();
+
+  const [locationList, setLocationList] = useState([]);
+  const [materialTypeList, setMaterialTypeList] = useState([]);
+  const [inventoryUnitList, setInventoryUnitList] = useState([]);
+
+  const [isLoading, setIsloading] = useState(false);
+
+  const [isDataSheetImg, SetIsDataSheetImg] = useState(false);
+  const [isMsdsSheetImg, SetIsMsdsSheetImg] = useState(false);
+
+  const validExtensions = [".png", ".jpeg", ".jpg"];
+
+  const MetadataKeys = "material_type,location,unit_of_inventory";
 
   const handleUploadDataSheet = () => {
     dataSheetInputRef.current.click();
   };
 
+  const handleFileSelectforMsds = () => {
+    msdsUpdateRef.current.click();
+  };
+
+  useMemo(() => {
+    let res = CitransApi.getMetaData(MetadataKeys);
+    res.then((data) => {
+      setLocationList(data.data.location);
+      setMaterialTypeList(data.data.material_type);
+      setInventoryUnitList(data.data.unit_of_inventory);
+    });
+  }, []);
+
   useEffect(() => {
     if (isEdit || isView) {
-      const fieldValues = Object.entries(data).map(([name, value]) => ({
-        name,
-        value,
-      }));
+      setValue("PRODUCT_USE", data.product_use);
+      setValue("MATERIAL_TYPE", data.meta_material_type);
+      setValue("MATERIAL_REFERENCE", data.material_reference);
+      setValue("PRODUCT_CODE", data.product_code);
+      setValue("Location", data.meta_location);
+      setValue("Inventory_Unit", data.meta_unit_of_inventory);
+      setValue("PRODUCT_DESCRIPTION", data.product_description);
+      setLocation(data.meta_location);
+      setMaterialType(data.meta_material_type);
+      setInventoryUnit(data.meta_unit_of_inventory);
+      setInventoryId(data.inventory_id);
 
-      // Loop through the array and set values using setValue
-      fieldValues.forEach(({ name, value }) => {
-        // console.log(name, value, "name, valuename, value");
-        setValue(name, t(value));
-      });
+      setDataSheet(data.attachment_data_sheet);
+      setMsds(data.attachment_msds);
+
+      setDataSheetpreview(data.attachment_data_sheet);
+      setMsdspreview(data.attachment_msds);
+
+      setDataSheetupdate(data.attachment_data_sheet);
+      setMsdsupdate(data.attachment_msds);
+
+      const extensionForSheet = data.attachment_data_sheet
+        ?.substring(data.attachment_data_sheet.lastIndexOf("."))
+        .toLowerCase();
+      const isValidExtensionForSheet =
+        validExtensions.includes(extensionForSheet);
+
+      const extensionForMsds = data.attachment_msds
+        ?.substring(data.attachment_msds.lastIndexOf("."))
+        .toLowerCase();
+      const isValidExtensionForMsds =
+        validExtensions.includes(extensionForMsds);
+
+      SetIsDataSheetImg(isValidExtensionForSheet);
+      SetIsMsdsSheetImg(isValidExtensionForMsds);
     }
   }, [data, isView, isEdit]);
 
   const handleUploadMsds = () => {
     msdsfileInputRef.current.click();
+  };
+  const handleFileSelect = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChangeforDataSheet = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      setDataSheetupdate(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setDataSheetpreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleFileChangeforMsds = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      setMsdsupdate(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setMsdspreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const renderTitle = () => {
@@ -103,28 +207,86 @@ function InventoryModal({
 
   const handelSubmit = (formData) => {
     if (isEdit) {
+      handleUpdateData(formData);
       const updatedData = {
         ...data,
         ...formData,
       };
 
-      const index = filteredLists.findIndex(
-        (item) => item.PRODUCT_CODE === data.PRODUCT_CODE
-      );
-
-      if (index !== -1) {
-        const updatedList = [...filteredLists];
-        updatedList[index] = updatedData;
-
-        setFilteredLists(updatedList);
-      }
+      handleClose();
     } else if (isView) {
       handleIconClose();
     } else {
-      setFilteredLists([...filteredLists, formData]);
+      handlePostData(formData);
     }
-    handleClose();
+    // handleClose();
     reset();
+  };
+
+  const handlePostData = (formData) => {
+    setIsloading(true);
+    let Postdata = new FormData();
+    Postdata.append("inventory_id", "");
+    Postdata.append("product_use", formData.PRODUCT_USE);
+    Postdata.append("material_type", materialType);
+    Postdata.append("material_reference", formData.MATERIAL_REFERENCE);
+    Postdata.append("product_code", formData.PRODUCT_CODE);
+    Postdata.append("location", location);
+    Postdata.append("unit_of_inventory", inventoryUnit);
+    Postdata.append("product_description", formData.PRODUCT_DESCRIPTION);
+    Postdata.append("attachment_data_sheet", dataSheet);
+    Postdata.append("attachment_msds", msds);
+
+    let res = CitransApi.postInventoryData(isAuthenticated, Postdata);
+    res.then((response) => {
+      setIsloading(false);
+      const ResponseCode = STATUS_MSG[response.data.code];
+      if (response.code === STATUS_CODES.SUCCESS) {
+        Toster(t("POST"), "success");
+        handleGetInventoryList();
+        handleClose();
+      } else {
+        Toster(t(ResponseCode), "error");
+        handleGetInventoryList();
+        handleClose();
+      }
+    });
+  };
+
+  const handleUpdateData = (formData) => {
+    setIsloading(true);
+    let Postdata = new FormData();
+    Postdata.append("inventory_id", inventoryId);
+    Postdata.append("product_use", formData.PRODUCT_USE);
+    Postdata.append("material_type", materialType);
+    Postdata.append("material_reference", formData.MATERIAL_REFERENCE);
+    Postdata.append("product_code", formData.PRODUCT_CODE);
+    Postdata.append("location", location);
+    Postdata.append("unit_of_inventory", inventoryUnit);
+    Postdata.append("product_description", formData.PRODUCT_DESCRIPTION);
+    Postdata.append("attachment_data_sheet", dataSheetupdate);
+    Postdata.append("attachment_msds", msdsupdate);
+
+    let res = CitransApi.updateInventoryData(isAuthenticated, Postdata);
+    res.then((response) => {
+      setIsloading(false);
+      setMsds("");
+      setDataSheet("");
+      setMsdspreview("");
+      setDataSheetpreview("");
+      setDataSheetupdate();
+      setMsdsupdate();
+      const ResponseCode = STATUS_MSG[response.data.code];
+      if (response.code === STATUS_CODES.SUCCESS) {
+        Toster(t("INVENTORY_UPDATE"), "success");
+        handleGetInventoryList();
+        handleClose();
+      } else {
+        Toster(t(ResponseCode), "error");
+        handleGetInventoryList();
+        handleClose();
+      }
+    });
   };
 
   const handleIconClose = () => {
@@ -134,6 +296,11 @@ function InventoryModal({
 
   return (
     <>
+      {isLoading ? (
+        <>
+          <Loader />
+        </>
+      ) : null}
       <Modal size="lg" show={show} onHide={handleIconClose}>
         <div className="SignupPopup AddPopUp">
           <Modal.Header>
@@ -158,6 +325,7 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("MATERIAL_TYPE")}</Form.Label>
@@ -169,12 +337,17 @@ function InventoryModal({
                       isInvalid={!!formState.errors.MATERIAL_TYPE}
                       type="text"
                       disabled={isView}
+                      onChange={(e) => setMaterialType(e.target.value)}
                     >
                       <option value="" selected>
                         {`${t("SELECT")} ${t("MATERIAL_TYPE")}`}
                       </option>
-                      {materialTypes.map((val) => {
-                        return <option value={val.label}>{val.label}</option>;
+                      {materialTypeList?.map((val) => {
+                        return (
+                          <option value={val.value_code} key={val.value_code}>
+                            {val.value_desc}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
@@ -182,6 +355,7 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("MATERIAL_REFERENCE")}</Form.Label>
@@ -201,6 +375,7 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("PRODUCT_CODE")}</Form.Label>
@@ -219,6 +394,7 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("LOCATION")}</Form.Label>
@@ -227,12 +403,17 @@ function InventoryModal({
                       {...register("Location", validationSchema.Location)}
                       isInvalid={!!formState.errors.Location}
                       type="text"
+                      onChange={(e) => setLocation(e.target.value)}
                     >
                       <option value="" selected>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
-                      {locations.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
+                      {locationList?.map((val) => {
+                        return (
+                          <option value={val.value_code} key={val.value_code}>
+                            {val.value_desc}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
@@ -240,6 +421,7 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("UNIT_OF_INVENTORY")}</Form.Label>
@@ -251,14 +433,19 @@ function InventoryModal({
                       )}
                       isInvalid={!!formState.errors.Inventory_Unit}
                       type="text"
+                      onChange={(e) => setInventoryUnit(e.target.value)}
                     >
                       <option value="" selected>
                         {`${t("SELECT")} ${t("CALLED")}  ${t(
                           "UNIT_OF_INVENTORY"
                         )}`}
                       </option>
-                      {quantityUnits.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
+                      {inventoryUnitList?.map((val) => {
+                        return (
+                          <option value={val.value_code} key={val.value_code}>
+                            {val.value_desc}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
@@ -266,6 +453,7 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={12}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("PRODUCT_DESCRIPTION")}</Form.Label>
@@ -286,61 +474,185 @@ function InventoryModal({
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
+
                 <Col lg={12}>
                   <div className={styles.uploadAttachments}>
                     <p>{`${t("UPLOAD")} ${t("ATTACHMENTS")}`}</p>
                   </div>
                   <div className={styles.UploadFile}>
-                    <div className={styles.UploadDocs}>
-                      <div
-                        className={styles.UploadBlock}
-                        onClick={handleUploadDataSheet}
-                      >
-                        <img
-                          alt="Not found"
-                          src={UploadImg}
-                          width="40px"
-                          height="40px"
-                        ></img>
+                    {isView ? (
+                      <div className={styles.UploadDocs}>
+                        <div
+                          className={styles.UploadBlock}
+                          onClick={() => window.open(dataSheetpreview)}
+                        >
+                          {isDataSheetImg ? (
+                            <img
+                              alt="Not found"
+                              src={dataSheetpreview}
+                              width="100%"
+                              height="100%"
+                              title="Click to preview"
+                            ></img>
+                          ) : (
+                            <img
+                              alt="Not found"
+                              src={UploadImg}
+                              width="40px"
+                              height="40px"
+                              title="Click to download"
+                            ></img>
+                          )}
+                        </div>
+
+                        <div className={styles.UploadBlockLabel}>
+                          <p>{`${t("DATA_SHEETS")}`}</p>
+                        </div>
                       </div>
-                      <div className={styles.UploadBlockLabel}>
-                        <p>{`${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
+                    ) : (
+                      <>
+                        {isEdit ? (
+                          <div className={styles.UploadDocs}>
+                            <div
+                              className={styles.UploadBlock}
+                              onClick={handleFileSelect}
+                            >
+                              <input
+                                type="file"
+                                ref={fileInputRef}
+                                style={{ display: "none" }}
+                                accept=".jpg, .jpeg, .gif, .png, .pdf, .doc, .docx"
+                                onChange={handleFileChangeforDataSheet}
+                              />
+
+                              <img
+                                alt="Not found"
+                                src={dataSheetpreview}
+                                width="100%"
+                                height="100%"
+                                title="Click to re-upload"
+                              ></img>
+                            </div>
+                            <div className={styles.UploadBlockLabel}>
+                              <p>{`Re-${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className={styles.UploadDocs}>
+                            <div
+                              className={styles.UploadBlock}
+                              onClick={handleUploadDataSheet}
+                            >
+                              <img
+                                alt="Not found"
+                                src={UploadImg}
+                                width="40px"
+                                height="40px"
+                              ></img>
+                            </div>
+                            <div className={styles.UploadBlockLabel}>
+                              <p>{`${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
+                            </div>
+                            <input
+                              type="file"
+                              name="dataSheet"
+                              ref={dataSheetInputRef}
+                              style={{ display: "none" }}
+                              onChange={handleFileChange}
+                              disabled={isView}
+                            />
+                            <p>{dataSheet?.name}</p>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {/* ============= */}
+                    {isView ? (
+                      <div className={styles.UploadDocs}>
+                        <div
+                          className={styles.UploadBlock}
+                          onClick={() => window.open(msdspreview)}
+                        >
+                          {isMsdsSheetImg ? (
+                            <img
+                              alt="Not found"
+                              src={msdspreview}
+                              width="100%"
+                              height="100%"
+                              title="Click to preview"
+                            ></img>
+                          ) : (
+                            <img
+                              alt="Not found"
+                              src={UploadImg}
+                              width="40px"
+                              height="40px"
+                              title="Click to download"
+                            ></img>
+                          )}
+                        </div>
+
+                        <div className={styles.UploadBlockLabel}>
+                          <p>{`${t("MSDS")}`}</p>
+                        </div>
                       </div>
-                      <input
-                        type="file"
-                        name="dataSheet"
-                        ref={dataSheetInputRef}
-                        style={{ display: "none" }}
-                        onChange={handleFileChange}
-                        disabled={isView}
-                      />
-                      <p>{dataSheet.name}</p>
-                    </div>
-                    <div className={styles.UploadDocs}>
-                      <div
-                        className={styles.UploadBlock}
-                        onClick={handleUploadMsds}
-                      >
-                        <img
-                          alt="Not found"
-                          src={UploadImg}
-                          width="40px"
-                          height="40px"
-                        ></img>
-                      </div>
-                      <div className={styles.UploadBlockLabel}>
-                        <p>{`${t("UPLOAD")} ${t("MSDS")}`}</p>
-                      </div>
-                      <input
-                        type="file"
-                        name="msds"
-                        ref={msdsfileInputRef}
-                        style={{ display: "none" }}
-                        onChange={handleFileChange}
-                        disabled={isView}
-                      />
-                      <p>{msds.name}</p>
-                    </div>
+                    ) : (
+                      <>
+                        {isEdit ? (
+                          <div className={styles.UploadDocs}>
+                            <div
+                              className={styles.UploadBlock}
+                              onClick={handleFileSelectforMsds}
+                            >
+                              <input
+                                type="file"
+                                ref={msdsUpdateRef}
+                                style={{ display: "none" }}
+                                onChange={handleFileChangeforMsds}
+                              />
+                              <img
+                                alt="Not found"
+                                src={msdspreview}
+                                width="100%"
+                                height="100%"
+                                accept=".jpg, .jpeg, .gif, .png, .pdf, .doc, .docx"
+                                title="Click to re-upload"
+                              ></img>
+                            </div>
+                            <div className={styles.UploadBlockLabel}>
+                              <p>{`Re-${t("UPLOAD")} ${t("MSDS")}`}</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className={styles.UploadDocs}>
+                            <div
+                              className={styles.UploadBlock}
+                              onClick={handleUploadMsds}
+                            >
+                              <img
+                                alt="Not found"
+                                src={UploadImg}
+                                width="40px"
+                                height="40px"
+                              ></img>
+                            </div>
+                            <div className={styles.UploadBlockLabel}>
+                              <p>{`${t("UPLOAD")} ${t("MSDS")}`}</p>
+                            </div>
+                            <input
+                              type="file"
+                              name="msds"
+                              ref={msdsfileInputRef}
+                              style={{ display: "none" }}
+                              onChange={handleFileChange}
+                              disabled={isView}
+                            />
+                            <p>{msds?.name}</p>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 </Col>
               </Row>
