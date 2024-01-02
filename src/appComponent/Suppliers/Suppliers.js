@@ -170,89 +170,91 @@ function Suppliers() {
                   </Form.Group>
                 </Col>
               </Row>
-              {filteredLists.map((value) => (
-                <div className={styles.suppliersCard}>
-                  <div className={styles.suppliersCardHead}>
-                    <h3>{value.name}</h3>
-                    <p>{value.email}</p>
-                    <p>
-                      {t("ADDRESS")} : <span>{value.address}</span>
-                    </p>
-                  </div>
-                  <div
-                    className={`${styles.cardFlex} ${styles.suppliersCardHead}`}
-                  >
-                    <div className={styles.contactBox}>
-                      <p>{t("CONTACT_NUMBER")} : </p>
-                      <span>{value.phone_number}</span>
-                    </div>
 
-                    <div className={styles.contactBox}>
-                      <p>{t("TELEPHONE_NUMBER")} : </p>
-                      <span>{value.telephone_number}</span>
+              {Array.isArray(filteredLists) &&
+                filteredLists?.map((value) => (
+                  <div className={styles.suppliersCard}>
+                    <div className={styles.suppliersCardHead}>
+                      <h3>{value.name}</h3>
+                      <p>{value.email}</p>
+                      <p>
+                        {t("ADDRESS")} : <span>{value.address}</span>
+                      </p>
                     </div>
+                    <div
+                      className={`${styles.cardFlex} ${styles.suppliersCardHead}`}
+                    >
+                      <div className={styles.contactBox}>
+                        <p>{t("CONTACT_NUMBER")} : </p>
+                        <span>{value.phone_number}</span>
+                      </div>
 
-                    <div className={styles.iconsClass}>
-                      <p className={styles.iconsClassDetails}>
-                        <Icon
-                          icon="tabler:list-details"
-                          color="#626262"
-                          width="24"
-                          height="24"
-                          onClick={() => handelView(value.supplier_id)}
-                        />
-                      </p>
-                      <p className={styles.iconsClassEdit}>
-                        <Icon
-                          icon="ic:round-edit"
-                          color="#626262"
-                          width="24"
-                          height="24"
-                          onClick={() => handelEdit(value)}
-                        />
-                      </p>
-                      {value.status === STATUS.ACTIVE ? (
-                        <p
-                          className={styles.iconsClassDelete}
-                          title={t("IN_ACTIVE")}
-                        >
+                      <div className={styles.contactBox}>
+                        <p>{t("TELEPHONE_NUMBER")} : </p>
+                        <span>{value.telephone_number}</span>
+                      </div>
+
+                      <div className={styles.iconsClass}>
+                        <p className={styles.iconsClassDetails}>
                           <Icon
-                            icon="charm:tick"
-                            title="Inactive"
-                            color="green"
-                            width="25"
-                            height="25"
-                            onClick={() =>
-                              changeSupplierStatus(
-                                value.supplier_id,
-                                STATUS.IN_ACTIVE
-                              )
-                            }
-                          />
-                        </p>
-                      ) : (
-                        <p
-                          className={styles.iconsClassDelete}
-                          title={t("ACTIVE")}
-                        >
-                          <Icon
-                            icon="maki:cross"
-                            color="red"
+                            icon="tabler:list-details"
+                            color="#626262"
                             width="24"
                             height="24"
-                            onClick={() =>
-                              changeSupplierStatus(
-                                value.supplier_id,
-                                STATUS.ACTIVE
-                              )
-                            }
+                            onClick={() => handelView(value.supplier_id)}
                           />
                         </p>
-                      )}
+                        <p className={styles.iconsClassEdit}>
+                          <Icon
+                            icon="ic:round-edit"
+                            color="#626262"
+                            width="24"
+                            height="24"
+                            onClick={() => handelEdit(value)}
+                          />
+                        </p>
+                        {value.status === STATUS.ACTIVE ? (
+                          <p
+                            className={styles.iconsClassDelete}
+                            title={t("IN_ACTIVE")}
+                          >
+                            <Icon
+                              icon="charm:tick"
+                              title="Inactive"
+                              color="green"
+                              width="25"
+                              height="25"
+                              onClick={() =>
+                                changeSupplierStatus(
+                                  value.supplier_id,
+                                  STATUS.IN_ACTIVE
+                                )
+                              }
+                            />
+                          </p>
+                        ) : (
+                          <p
+                            className={styles.iconsClassDelete}
+                            title={t("ACTIVE")}
+                          >
+                            <Icon
+                              icon="maki:cross"
+                              color="red"
+                              width="24"
+                              height="24"
+                              onClick={() =>
+                                changeSupplierStatus(
+                                  value.supplier_id,
+                                  STATUS.ACTIVE
+                                )
+                              }
+                            />
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
               {filteredLists.length == 0 && <div>{t("RESULT_NOT_FOUND")}</div>}
             </div>
           </div>

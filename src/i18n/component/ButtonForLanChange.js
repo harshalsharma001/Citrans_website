@@ -7,6 +7,8 @@ import { LanguageContext } from "../../Context/LanguageContext";
 const ButtonForLanChange = () => {
   const { selectedLanguage, changeLanguage } = useContext(LanguageContext);
 
+  console.log("selectedLanguage ", selectedLanguage);
+
   useEffect(() => {
     i18next.changeLanguage(selectedLanguage);
   }, [selectedLanguage]);

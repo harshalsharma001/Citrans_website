@@ -181,6 +181,7 @@ function SignUpPage() {
                         <BsBuildings />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("USER_NAME")}</Form.Label>
@@ -197,6 +198,7 @@ function SignUpPage() {
                         <FiUser />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("EMAIL_ID")}</Form.Label>
@@ -212,6 +214,7 @@ function SignUpPage() {
                         <MdOutlineMail />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput" required>
                         <Form.Label>{t("PHONE_NUMBER")}</Form.Label>
@@ -325,6 +328,7 @@ function SignUpPage() {
                         <BsFileEarmarkBarGraph />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("OCCUPATION")}</Form.Label>
@@ -350,6 +354,7 @@ function SignUpPage() {
                         />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("ADDRESS")}</Form.Label>
@@ -372,6 +377,7 @@ function SignUpPage() {
                         />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("PASSWORD")}</Form.Label>
@@ -403,6 +409,7 @@ function SignUpPage() {
                         )}
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("CONFIRM_PASSWORD")}</Form.Label>

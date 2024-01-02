@@ -141,7 +141,7 @@ function SupplierModal({
       handleIconClose();
     } else {
       addSuppliersData(formData);
-      setFilteredLists([...filteredLists, formData]);
+      // setFilteredLists([...filteredLists, formData]);
     }
     handleClose();
     setPhone();

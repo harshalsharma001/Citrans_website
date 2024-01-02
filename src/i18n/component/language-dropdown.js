@@ -23,18 +23,37 @@ const LanguageOption = (props) => {
         title={languages.find((lang) => lang.code === props.value).label}
         onSelect={(eventKey) => handleSelect(eventKey)}
       >
-        {languages.map((key) => (
-          <Dropdown.Item
-            key={key.code}
-            eventKey={key.code}
-            className={styles.languageOptions}
-          >
-            <span className={styles.langIcons}>
-              <Icon icon={key.icon} color="" width="22" height="22" />
-            </span>
-            {key.label}
-          </Dropdown.Item>
-        ))}
+        {languages.map((key) => {
+          console.log("key => ", key.code);
+          return (
+            <>
+              {key.code === selectedLanguage ? (
+                <Dropdown.Item
+                  key={key.code}
+                  eventKey={key.code}
+                  className={styles.languageOptions}
+                  style={{ backgroundColor: "#E3E5E7" }}
+                >
+                  <span className={styles.langIcons}>
+                    <Icon icon={key.icon} color="" width="22" height="22" />
+                  </span>
+                  {key.label}
+                </Dropdown.Item>
+              ) : (
+                <Dropdown.Item
+                  key={key.code}
+                  eventKey={key.code}
+                  className={styles.languageOptions}
+                >
+                  <span className={styles.langIcons}>
+                    <Icon icon={key.icon} color="" width="22" height="22" />
+                  </span>
+                  {key.label}
+                </Dropdown.Item>
+              )}
+            </>
+          );
+        })}
       </DropdownButton>
     </div>
   );
