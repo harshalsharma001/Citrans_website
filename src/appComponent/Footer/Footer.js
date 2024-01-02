@@ -46,8 +46,7 @@ function Footer() {
                     className={styles.footerImg}
                   />
                   <div className={styles.footerImgText}>
-                    <p>(829) 313-6387</p>
-                    <p>829-470-4967 </p>
+                    <p>{process.env.REACT_APP_CLIENT_CONTACT}</p>
                   </div>
                 </div>
                 <div className={styles.footerImageText}>
@@ -57,7 +56,7 @@ function Footer() {
                     className={styles.footerImg}
                   />
                   <div className={styles.footerImgText}>
-                    <p>ctgbrokersrl@gmail.com</p>
+                    <p>{process.env.REACT_APP_CLIENT_EMAIL}</p>
                   </div>
                 </div>
                 <div className={styles.footerImageText}>

@@ -6,13 +6,13 @@ export const sanitizeHtmlTags = () => ({
 export const validationSchema = {
   companyName: {
     required: "Please provide a company name.",
-    minLength: {
-      value: 5,
-      message: "Company name must be at least 5 characters.",
-    },
+    // minLength: {
+    //   value: 5,
+    //   message: "Company name must be at least 5 characters.",
+    // },
     maxLength: {
-      value: 40,
-      message: "Company name must be less than 40 characters.",
+      value: 50,
+      message: "Company name must be less than 50 characters.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -30,13 +30,13 @@ export const validationSchema = {
   },
   userName: {
     required: "Please provide a user name.",
-    minLength: {
-      value: 2,
-      message: "Username must be at least 2 characters.",
-    },
+    // minLength: {
+    //   value: 2,
+    //   message: "Username must be at least 2 characters.",
+    // },
     maxLength: {
-      value: 40,
-      message: "Username must be less than 40 characters.",
+      value: 30,
+      message: "Username must be less than 30 characters.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -46,23 +46,31 @@ export const validationSchema = {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
       message: "Please provide a valid email address.",
     },
+    minLength: {
+      value: 5,
+      message: "email must be at least 5 characters.",
+    },
     maxLength: {
-      value: 40,
-      message: "Email must be less than 40 characters.",
+      value: 100,
+      message: "Email must be less than 100 characters.",
     },
   },
   phoneNumber: {
     required: "Please provide phone number.",
     minLength: {
       value: 5,
-      message: "Phoe no must be at least 5 digit.",
+      message: "Phone no must be at least 5 digit.",
+    },
+    maxLength: {
+      value: 15,
+      message: "Phone no must be less than 100 characters.",
     },
   },
   taxId: {
     required: "Please provide taxId.",
     maxLength: {
-      value: 30,
-      message: "TaxId must be less than 30 characters.",
+      value: 20,
+      message: "TaxId must be less than 20 characters.",
     },
   },
   occupation: {
@@ -72,8 +80,8 @@ export const validationSchema = {
       message: "Occupation must be at least 5 characters.",
     },
     maxLength: {
-      value: 30,
-      message: "Occupation must be less than 30 characters.",
+      value: 50,
+      message: "Occupation must be less than 50 characters.",
     },
   },
   address: {
@@ -91,12 +99,12 @@ export const validationSchema = {
   password: {
     required: "Please enter password.",
     minLength: {
-      value: 7,
-      message: "Password must be at least 7 characters.",
+      value: 6,
+      message: "Password must be at least 6 characters.",
     },
     maxLength: {
-      value: 20,
-      message: "Password must be less than 20 characters.",
+      value: 12,
+      message: "Password must be less than 12 characters.",
     },
     pattern: {
       value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
@@ -110,11 +118,11 @@ export const validationSchema = {
   confirmPassword: {
     required: "Password not matched.",
     minLength: {
-      value: 7,
+      value: 6,
       message: "Password must be at least 7 characters.",
     },
     maxLength: {
-      value: 20,
+      value: 12,
       message: "Password must be less than 20 characters.",
     },
     pattern: {
@@ -132,13 +140,13 @@ export const validationSchema = {
   },
   PRODUCT_USE: {
     required: "Please provide product use.",
-    minLength: {
-      value: 5,
-      message: "Product use must be at least 5 characters.",
-    },
+    // minLength: {
+    //   value: 2,
+    //   message: "Product use must be at least 2 characters.",
+    // },
     maxLength: {
-      value: 40,
-      message: "Product use must be less than 40 characters.",
+      value: 150,
+      message: "Product use must be less than 150 characters.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -147,25 +155,25 @@ export const validationSchema = {
   },
   MATERIAL_REFERENCE: {
     required: "Please provide material reference.",
-    minLength: {
-      value: 5,
-      message: "Material reference must be at least 5 characters.",
-    },
+    // minLength: {
+    //   value: 5,
+    //   message: "Material reference must be at least 5 characters.",
+    // },
     maxLength: {
-      value: 40,
-      message: "Material reference must be less than 40 characters.",
+      value: 100,
+      message: "Material reference must be less than 100 characters.",
     },
     ...sanitizeHtmlTags(),
   },
   PRODUCT_CODE: {
     required: "Please provide product code.",
-    minLength: {
-      value: 5,
-      message: "Product code must be at least 5 characters.",
-    },
+    // minLength: {
+    //   value: 5,
+    //   message: "Product code must be at least 5 characters.",
+    // },
     maxLength: {
-      value: 20,
-      message: "Product code must be less than 20 characters.",
+      value: 50,
+      message: "Product code must be less than 50 characters.",
     },
   },
   Location: {
@@ -179,9 +187,13 @@ export const validationSchema = {
   },
   PRODUCT_DESCRIPTION: {
     required: "Please provide product description.",
-    minLength: {
-      value: 2,
-      message: "Product description must be at least 2 characters.",
+    // minLength: {
+    //   value: 2,
+    //   message: "Product description must be at least 2 characters.",
+    // },
+    maxLength: {
+      value: 200,
+      message: "Product reference must be less than 200 characters.",
     },
 
     ...sanitizeHtmlTags(),

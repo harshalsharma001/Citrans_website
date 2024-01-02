@@ -18,6 +18,7 @@ import Toster from "../../../Utils/Toster.js";
 import { STATUS_CODES } from "../../../Utils/StatusCode.js";
 import { STATUS_MSG } from "../../../Utils/StatusMsg.js";
 import Tooltip from "@mui/material/Tooltip";
+import { Icon } from "@iconify/react";
 
 function InventoryModal({
   show,
@@ -42,6 +43,7 @@ function InventoryModal({
   const [msdsupdate, setMsdsupdate] = useState("");
 
   const [dataSheetpreview, setDataSheetpreview] = useState("");
+  const [msdsSheetpreview, setMsdsSheetpreview] = useState("");
   const [msdspreview, setMsdspreview] = useState("");
   const dataSheetInputRef = useRef(null);
   const msdsfileInputRef = useRef(null);
@@ -124,6 +126,8 @@ function InventoryModal({
     }
   }, [data, isView, isEdit]);
 
+  console.log("data sheet preview ", dataSheetpreview);
+
   const handleUploadMsds = () => {
     msdsfileInputRef.current.click();
   };
@@ -136,6 +140,7 @@ function InventoryModal({
 
     if (file) {
       setDataSheetupdate(file);
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setDataSheetpreview(reader.result);
@@ -144,6 +149,28 @@ function InventoryModal({
     }
   };
 
+  const HandlePrviewImageForDataSheet = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setDataSheetpreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  const HandlePrviewImageForMsds = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setMsdsSheetpreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
   const handleFileChangeforMsds = (e) => {
     const file = e.target.files[0];
 
@@ -245,6 +272,10 @@ function InventoryModal({
         Toster(t("POST"), "success");
         handleGetInventoryList();
         handleClose();
+        setMsdsSheetpreview("");
+        setDataSheetpreview("");
+        setDataSheet("");
+        setMsds("");
       } else {
         Toster(t(ResponseCode), "error");
         handleGetInventoryList();
@@ -294,6 +325,7 @@ function InventoryModal({
     handleClose();
   };
 
+  console.log("dataSheetpreview ", dataSheetpreview);
   return (
     <>
       {isLoading ? (
@@ -482,26 +514,47 @@ function InventoryModal({
                   <div className={styles.UploadFile}>
                     {isView ? (
                       <div className={styles.UploadDocs}>
-                        <div
-                          className={styles.UploadBlock}
-                          onClick={() => window.open(dataSheetpreview)}
-                        >
-                          {isDataSheetImg ? (
-                            <img
-                              alt="Not found"
-                              src={dataSheetpreview}
-                              width="100%"
-                              height="100%"
-                              title="Click to preview"
-                            ></img>
+                        <div className={styles.UploadBlock}>
+                          {dataSheetpreview === null ? (
+                            <>
+                              <img
+                                alt="Not found"
+                                src={UploadImg}
+                                width="40px"
+                                height="40px"
+                                title="no preview available"
+                              ></img>
+                            </>
                           ) : (
-                            <img
-                              alt="Not found"
-                              src={UploadImg}
-                              width="40px"
-                              height="40px"
-                              title="Click to download"
-                            ></img>
+                            <>
+                              {isDataSheetImg ? (
+                                <img
+                                  alt="Not found"
+                                  src={dataSheetpreview}
+                                  width="100%"
+                                  height="100%"
+                                  title="Click to preview"
+                                  onClick={() => window.open(dataSheetpreview)}
+                                ></img>
+                              ) : (
+                                <Icon
+                                  icon="solar:document-bold"
+                                  color="rgba(130, 130, 130, 0.8509803921568627)"
+                                  width="100"
+                                  height="100"
+                                  onClick={() => window.open(dataSheetpreview)}
+                                  // vFlip={true}
+                                />
+                                // <img
+                                //   alt="Not found"
+                                //   src={UploadImg}
+                                //   width="40px"
+                                //   height="40px"
+                                //   title="Click to download"
+                                //   onClick={() => window.open(dataSheetpreview)}
+                                // ></img>
+                              )}
+                            </>
                           )}
                         </div>
 
@@ -521,17 +574,26 @@ function InventoryModal({
                                 type="file"
                                 ref={fileInputRef}
                                 style={{ display: "none" }}
-                                accept=".jpg, .jpeg, .gif, .png, .pdf, .doc, .docx"
+                                accept=".jpg, .jpeg, .png, .pdf, .doc, .docx"
                                 onChange={handleFileChangeforDataSheet}
                               />
-
-                              <img
-                                alt="Not found"
-                                src={dataSheetpreview}
-                                width="100%"
-                                height="100%"
-                                title="Click to re-upload"
-                              ></img>
+                              {isDataSheetImg ? (
+                                <img
+                                  alt="Not found"
+                                  src={dataSheetpreview}
+                                  width="100%"
+                                  height="100%"
+                                  title="Click to re-upload"
+                                ></img>
+                              ) : (
+                                <img
+                                  alt="Not found"
+                                  src={UploadImg}
+                                  width="40px"
+                                  height="40px"
+                                  title="Click to re-upload"
+                                ></img>
+                              )}
                             </div>
                             <div className={styles.UploadBlockLabel}>
                               <p>{`Re-${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
@@ -543,12 +605,35 @@ function InventoryModal({
                               className={styles.UploadBlock}
                               onClick={handleUploadDataSheet}
                             >
-                              <img
-                                alt="Not found"
-                                src={UploadImg}
-                                width="40px"
-                                height="40px"
-                              ></img>
+                              {dataSheet ? (
+                                <>
+                                  {dataSheet.type === "image/png" ? (
+                                    <img
+                                      alt="image"
+                                      src={dataSheetpreview}
+                                      width="100%"
+                                      height="100%"
+                                    ></img>
+                                  ) : (
+                                    <Icon
+                                      icon="solar:document-bold"
+                                      color="rgba(130, 130, 130, 0.8509803921568627)"
+                                      width="100"
+                                      height="100"
+                                      // vFlip={true}
+                                    />
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  <img
+                                    alt="Not found"
+                                    src={UploadImg}
+                                    width="40px"
+                                    height="40px"
+                                  ></img>
+                                </>
+                              )}
                             </div>
                             <div className={styles.UploadBlockLabel}>
                               <p>{`${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
@@ -558,7 +643,10 @@ function InventoryModal({
                               name="dataSheet"
                               ref={dataSheetInputRef}
                               style={{ display: "none" }}
-                              onChange={handleFileChange}
+                              onChange={(e) => {
+                                handleFileChange(e);
+                                HandlePrviewImageForDataSheet(e);
+                              }}
                               disabled={isView}
                             />
                             <p>{dataSheet?.name}</p>
@@ -567,29 +655,50 @@ function InventoryModal({
                       </>
                     )}
 
-                    {/* ============= */}
+                    {/* ======MSDS======= */}
                     {isView ? (
                       <div className={styles.UploadDocs}>
-                        <div
-                          className={styles.UploadBlock}
-                          onClick={() => window.open(msdspreview)}
-                        >
-                          {isMsdsSheetImg ? (
-                            <img
-                              alt="Not found"
-                              src={msdspreview}
-                              width="100%"
-                              height="100%"
-                              title="Click to preview"
-                            ></img>
+                        <div className={styles.UploadBlock}>
+                          {msdspreview === null ? (
+                            <>
+                              <img
+                                alt="Not found"
+                                src={UploadImg}
+                                width="40px"
+                                height="40px"
+                                title="no preview available"
+                              ></img>
+                            </>
                           ) : (
-                            <img
-                              alt="Not found"
-                              src={UploadImg}
-                              width="40px"
-                              height="40px"
-                              title="Click to download"
-                            ></img>
+                            <>
+                              {isMsdsSheetImg ? (
+                                <img
+                                  alt="Not found"
+                                  src={msdspreview}
+                                  width="100%"
+                                  height="100%"
+                                  title="Click to preview"
+                                  onClick={() => window.open(msdspreview)}
+                                ></img>
+                              ) : (
+                                <Icon
+                                  icon="solar:document-bold"
+                                  color="rgba(130, 130, 130, 0.8509803921568627)"
+                                  width="100"
+                                  height="100"
+                                  onClick={() => window.open(msdspreview)}
+                                  // vFlip={true}
+                                />
+                                // <img
+                                //   alt="Not found"
+                                //   src={UploadImg}
+                                //   width="40px"
+                                //   height="40px"
+                                //   title="Click to download"
+                                //   onClick={() => window.open(msdspreview)}
+                                // ></img>
+                              )}
+                            </>
                           )}
                         </div>
 
@@ -630,12 +739,33 @@ function InventoryModal({
                               className={styles.UploadBlock}
                               onClick={handleUploadMsds}
                             >
-                              <img
-                                alt="Not found"
-                                src={UploadImg}
-                                width="40px"
-                                height="40px"
-                              ></img>
+                              {msds ? (
+                                <>
+                                  {msds.type === "image/png" ? (
+                                    <img
+                                      alt="Not found"
+                                      src={msdsSheetpreview}
+                                      width="100%"
+                                      height="100%"
+                                    ></img>
+                                  ) : (
+                                    <Icon
+                                      icon="solar:document-bold"
+                                      color="rgba(130, 130, 130, 0.8509803921568627)"
+                                      width="100"
+                                      height="100"
+                                      // vFlip={true}
+                                    />
+                                  )}
+                                </>
+                              ) : (
+                                <img
+                                  alt="Not found"
+                                  src={UploadImg}
+                                  width="40px"
+                                  height="40px"
+                                ></img>
+                              )}
                             </div>
                             <div className={styles.UploadBlockLabel}>
                               <p>{`${t("UPLOAD")} ${t("MSDS")}`}</p>
@@ -645,7 +775,10 @@ function InventoryModal({
                               name="msds"
                               ref={msdsfileInputRef}
                               style={{ display: "none" }}
-                              onChange={handleFileChange}
+                              onChange={(e) => {
+                                handleFileChange(e);
+                                HandlePrviewImageForMsds(e);
+                              }}
                               disabled={isView}
                             />
                             <p>{msds?.name}</p>

@@ -28,6 +28,7 @@
   color: #dcdcdc;
   font-size: 15px;
   font-weight: 500;
+  word-break: break-all;
 }
 .topNavLogo {
   background-image: url(../../Assests/Images/top_head.png);

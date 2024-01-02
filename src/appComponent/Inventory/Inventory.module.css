@@ -24,6 +24,18 @@
   align-items: baseline;
 }
 
+.imgSet {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  /* background: #a5a5a554; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: auto;
+}
+
 @media screen and (max-width: 650px) {
   .InventoryCardHead {
     display: block;
@@ -161,10 +173,10 @@
   cursor: pointer;
 }
 .iconsClass .iconsClassSwitch {
-  width: 40px;
-  height: 40px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
-  background: #a5a5a554;
+
   display: flex;
   align-items: center;
   justify-content: center;

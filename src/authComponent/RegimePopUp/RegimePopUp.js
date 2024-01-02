@@ -15,9 +15,11 @@ function CustomsRegime({
     if (code == regimevalue) {
       setRegimefield("");
       setRegimevalue();
+      handleRegimeClose();
     } else {
       setRegimefield(value);
       setRegimevalue(code);
+      handleRegimeClose();
     }
   };
 

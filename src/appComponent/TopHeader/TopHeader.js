@@ -56,7 +56,10 @@ function TopHeader() {
                     />
                     <div className={styles.topNavText}>
                       <p className={styles.topText}>{t("EMAIL")}</p>
-                      <p className={styles.topText}>citrans@gmail.com</p>
+
+                      <p className={styles.topText}>
+                        {process.env.REACT_APP_CLIENT_EMAIL}
+                      </p>
                     </div>
                   </div>
                 </Col>
@@ -70,7 +73,9 @@ function TopHeader() {
                     />
                     <div className={styles.topNavText}>
                       <p className={styles.topText}>{t("CALL_US")}</p>
-                      <p className={styles.topText}>+1 254-585-576</p>
+                      <p className={styles.topText}>
+                        {process.env.REACT_APP_CLIENT_CONTACT}
+                      </p>
                     </div>
                   </div>
                 </Col>

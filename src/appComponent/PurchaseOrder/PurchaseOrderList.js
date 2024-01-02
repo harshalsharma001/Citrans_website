@@ -174,7 +174,7 @@ function PurchaseOrderList() {
         <Footer />
       </div>
       <ConfirmModal
-        title={"Are you sure to delete!"}
+        title={`${t("SURE_TO_DELETE")}!`}
         show={isDeleting.status}
         handleCloseConfirm={handleCloseConfirm}
         confirmClose={confirmClose}

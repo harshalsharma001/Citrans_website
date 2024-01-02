@@ -17,6 +17,8 @@ import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import { useDispatch } from "react-redux";
 import { STATUS_CODES } from "../../Utils/StatusCode.js";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
+import CrossImg from "../../Assests/Images/CrossImg.svg";
+import RightImg from "../../Assests/Images/RightImg.svg";
 
 function InventoryList() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
@@ -93,7 +95,7 @@ function InventoryList() {
       const ResponseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         if (status == 0) {
-          Toster(t("STATUS_INAVTIVE"), "error");
+          Toster(t("STATUS_INAVTIVE"), "success");
         } else {
           Toster(t("STATUS_UPDATED"), "success");
         }
@@ -188,7 +190,27 @@ function InventoryList() {
                             <p>{t(item.product_description)}</p>
                           </div>
                           <div className={styles.iconsClass}>
-                            <p className={styles.iconsClassSwitch}>
+                            <p className={styles.iconsClassDetails}>
+                              <Icon
+                                icon="tabler:list-details"
+                                color="#626262"
+                                width="24"
+                                height="24"
+                                onClick={() => handelView(item)}
+                              />
+                            </p>
+
+                            <p className={styles.iconsClassEdit}>
+                              <Icon
+                                icon="ic:round-edit"
+                                color="#626262"
+                                width="24"
+                                height="24"
+                                onClick={() => handelEdit(item)}
+                              />
+                            </p>
+
+                            {/* <p className={styles.iconsClassSwitch}>
                               <Form.Check // prettier-ignore
                                 type="switch"
                                 id="custom-switch"
@@ -200,25 +222,22 @@ function InventoryList() {
                                   );
                                 }}
                               />
-                            </p>
-
-                            <p className={styles.iconsClassDetails}>
-                              <Icon
-                                icon="tabler:list-details"
-                                color="#626262"
-                                width="24"
-                                height="24"
-                                onClick={() => handelView(item)}
-                              />
-                            </p>
-                            <p className={styles.iconsClassEdit}>
-                              <Icon
-                                icon="ic:round-edit"
-                                color="#626262"
-                                width="24"
-                                height="24"
-                                onClick={() => handelEdit(item)}
-                              />
+                            </p> */}
+                            <p className={styles.iconsClassSwitch}>
+                              <div className={styles.imgSet}>
+                                <img
+                                  src={CrossImg}
+                                  width="35px"
+                                  height="35px"
+                                  title={t("CLICK_TO_ACTIVE")}
+                                  onClick={() => {
+                                    handleUpdateStatus(
+                                      status_true,
+                                      item.inventory_id
+                                    );
+                                  }}
+                                ></img>
+                              </div>
                             </p>
                             {/* <p className={styles.iconsClassDelete}>
                               <Icon
@@ -255,21 +274,6 @@ function InventoryList() {
                             <p>{t(item.product_description)}</p>
                           </div>
                           <div className={styles.iconsClass}>
-                            <p className={styles.iconsClassSwitch}>
-                              <Form.Check // prettier-ignore
-                                type="switch"
-                                id="custom-switch"
-                                style={{ paddingLeft: "45px" }}
-                                defaultChecked="true"
-                                onChange={() => {
-                                  handleUpdateStatus(
-                                    status_false,
-                                    item.inventory_id
-                                  );
-                                }}
-                              />
-                            </p>
-
                             <p className={styles.iconsClassDetails}>
                               <Icon
                                 icon="tabler:list-details"
@@ -287,6 +291,36 @@ function InventoryList() {
                                 height="24"
                                 onClick={() => handelEdit(item)}
                               />
+                            </p>
+                            {/* <p className={styles.iconsClassSwitch}>
+                              <Form.Check // prettier-ignore
+                                type="switch"
+                                id="custom-switch"
+                                style={{ paddingLeft: "45px" }}
+                                defaultChecked="true"
+                                onChange={() => {
+                                  handleUpdateStatus(
+                                    status_false,
+                                    item.inventory_id
+                                  );
+                                }}
+                              />
+                            </p> */}
+                            <p className={styles.iconsClassSwitch}>
+                              <div className={styles.imgSet}>
+                                <img
+                                  src={RightImg}
+                                  width="35px"
+                                  height="35px"
+                                  title={t("CLICK_TO_INAVTIVE")}
+                                  onClick={() => {
+                                    handleUpdateStatus(
+                                      status_false,
+                                      item.inventory_id
+                                    );
+                                  }}
+                                ></img>
+                              </div>
                             </p>
                             {/* <p className={styles.iconsClassDelete}>
                               <Icon
@@ -321,7 +355,7 @@ function InventoryList() {
         handleGetInventoryList={handleGetInventoryList}
       />
       <ConfirmModal
-        title={"Are you sure to delete!"}
+        title={`${t("SURE_TO_DELETE")}!`}
         show={isDeleting.status}
         confirmClose={confirmClose}
       />

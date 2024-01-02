@@ -15,11 +15,14 @@ function CustomsTreatment({
     if (code == treatvalue) {
       setCustomfield("");
       setTreatvalue();
+      handleTreatmentClose();
     } else {
       setCustomfield(value);
       setTreatvalue(code);
+      handleTreatmentClose();
     }
   };
+
   return (
     <>
       <Modal

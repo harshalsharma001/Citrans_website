@@ -34,8 +34,10 @@ class CitransApi {
   static commonHeaders = {
     accept: "application/json",
     "api-key": process.env.REACT_APP_API_KEY_PAIR,
-    "device-token": process.env.REACT_APP_DEVICE_TOKEN_KEY,
-    "device-id": process.env.REACT_APP_DEVICE_ID_KEY,
+    "device-token": localStorage.getItem(
+      process.env.REACT_APP_DEVICE_TOKEN_KEY
+    ),
+    "device-id": localStorage.getItem(process.env.REACT_APP_DEVICE_ID_KEY),
     "device-type": process.env.REACT_APP_DEVICE_TYPE,
   };
 
