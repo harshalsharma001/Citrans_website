@@ -1,6 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import Home from "../appComponent/Home/Home";
 import LoginPage from "../authComponent/LoginPage/LoginPage";
 import SignUpPage from "../authComponent/SignupPage/SignupPage";
@@ -23,6 +29,16 @@ import TransportationSubmit from "../appComponent/Transportation/TransportationS
 import Dashboard from "../appComponent/Dashboard/Dashboard";
 
 export const Router = () => {
+  const ScrollToTop = () => {
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }, [pathname]);
+
+    return null;
+  };
+
   const isAuthenticated = useSelector((state) => state.user.userToken);
 
   const PublicRoute = ({ children }) => {
@@ -35,6 +51,7 @@ export const Router = () => {
 
   return (
     <BrowserRouter basename="/">
+      <ScrollToTop />
       <Routes>
         <Route exact path="/" element={<PublicRoute>{<Home />}</PublicRoute>} />
         <Route

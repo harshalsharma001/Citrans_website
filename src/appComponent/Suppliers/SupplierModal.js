@@ -9,6 +9,12 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { validation } from "./validation";
+import { useSelector } from "react-redux";
+import CitransApi from "../../helpers/Api";
+import { STATUS_MSG } from "../../Utils/StatusMsg";
+import { STATUS_CODES } from "../../Utils/StatusCode";
+import Loader from "../../Common/LoadingSpinner";
+import Toster from "../../Utils/Toster";
 
 function SupplierModal({
   show,
@@ -18,12 +24,17 @@ function SupplierModal({
   data,
   filteredLists,
   setFilteredLists,
+  fetchSuppliersList,
 }) {
   const { register, handleSubmit, setValue, formState, reset } = useForm({
     mode: "onChange",
   });
   const { t } = useTranslation();
   const [phone, setPhone] = useState("");
+  const [phone1, setPhone1] = useState("");
+  const [phone2, setPhone2] = useState("");
+  const userToken = useSelector((state) => state.user.userToken);
+  const [isloading, setIsloading] = useState(false);
 
   useEffect(() => {
     if (isEdit || isView) {
@@ -34,10 +45,24 @@ function SupplierModal({
 
       // Loop through the array and set values using setValue
       fieldValues.forEach(({ name, value }) => {
-        // console.log(name, value, "name, valuename, value");
-        setValue(name, t(value));
+        if (name == "authorized_persons") {
+          setValue("person_1_name", value[0].name);
+          setValue("person_2_name", value[1].name);
+          setValue("person_1_email", value[0].email);
+          setValue("person_2_email", value[1].email);
+          setValue("person_1_phn", value[0].phone_number);
+          setPhone1(value[0].phone_number);
+          setValue("person_2_phn", value[1].phone_number);
+          setPhone2(value[1].phone_number);
+        } else if (name == "telephone_number") {
+          setValue("telephoneNumber", t(value));
+        } else if (name == "phone_number") {
+          setValue("contactNumber", t(value));
+          setPhone(value);
+        } else {
+          setValue(name, value);
+        }
       });
-      setPhone(data.contactNumber);
     }
   }, [data, isView, isEdit]);
 
@@ -61,6 +86,42 @@ function SupplierModal({
     }
   };
 
+  const addSuppliersData = (formData) => {
+    setIsloading(true);
+    let postData = new FormData();
+    postData.append("supplier_name", formData.name);
+    postData.append("email", formData.email);
+    postData.append("address", formData.address);
+    postData.append("tax_id", formData.tax_id);
+    postData.append("code_supplier", formData.code_supplier);
+    postData.append("phn", formData.contactNumber);
+    postData.append("dialcd", "+91");
+    postData.append("telephone", formData.telephoneNumber);
+    postData.append("person_1_name", formData.person_1_name);
+    postData.append("person_2_name", formData.person_2_name);
+    postData.append("person_1_email", formData.person_1_email);
+    postData.append("person_2_email", formData.person_2_email);
+    postData.append("person_1_dialcd", "+91");
+    postData.append("person_2_dialcd", "+91");
+    postData.append("person_1_phn", formData.person_1_phn);
+    postData.append("person_2_phn", formData.person_2_phn);
+
+    let res = CitransApi.addSuppliersData(userToken, postData);
+    res.then((response) => {
+      setIsloading(false);
+      const responseCode = STATUS_MSG[response.data.code];
+      if (response.code === STATUS_CODES.SUCCESS) {
+        Toster(t("ADDED_SUCCESS"), "success");
+        fetchSuppliersList();
+        handleIconClose();
+      } else {
+        Toster(t(responseCode), "error");
+        fetchSuppliersList();
+        handleIconClose();
+      }
+    });
+  };
+
   const handelSubmit = (formData) => {
     if (isEdit) {
       const updatedData = {
@@ -79,6 +140,7 @@ function SupplierModal({
     } else if (isView) {
       handleIconClose();
     } else {
+      addSuppliersData(formData);
       setFilteredLists([...filteredLists, formData]);
     }
     handleClose();
@@ -90,15 +152,34 @@ function SupplierModal({
     reset();
     handleClose();
     setPhone();
+    setPhone1();
+    setPhone2();
   };
 
   const handelNumberChange = (phone) => {
     setPhone(phone);
-    setValue("contactNumber", phone);
+    setValue("contactNumber", phone, {
+      shouldValidate: true,
+    });
+  };
+
+  const handelNumberChange1 = (phone) => {
+    setPhone1(phone);
+    setValue("person_1_phn", phone, {
+      shouldValidate: true,
+    });
+  };
+
+  const handelNumberChange2 = (phone) => {
+    setPhone2(phone);
+    setValue("person_2_phn", phone, {
+      shouldValidate: true,
+    });
   };
 
   return (
     <>
+      {isloading && <Loader />}
       <Modal size="lg" show={show} onHide={handleIconClose}>
         <div className="SignupPopup AddPopUp">
           <Modal.Header>
@@ -149,6 +230,9 @@ function SupplierModal({
                     />
                     <div className="validateError">
                       {!phone && formState.errors.contactNumber?.message}
+                      {phone &&
+                        phone.length <= 4 &&
+                        "Phone number must have 5 characters"}
                     </div>
                   </Form.Group>
                 </Col>
@@ -189,22 +273,30 @@ function SupplierModal({
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("TAX_ID")}</Form.Label>
                     <Form.Control
+                      {...register("tax_id", validation.tax_id)}
+                      isInvalid={!!formState.errors.tax_id}
                       type="text"
-                      name="product"
                       placeholder={`${t("ENTER")} ${t("TAX_ID")}`}
                       disabled={isView}
                     />
+                    <Form.Control.Feedback type="invalid">
+                      {formState.errors.tax_id?.message}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("CODE_SUPPLIER")}</Form.Label>
                     <Form.Control
+                      {...register("code_supplier", validation.code_supplier)}
+                      isInvalid={!!formState.errors.code_supplier}
                       type="text"
-                      name="product"
                       placeholder={`${t("ENTER")} ${t("CODE_SUPPLIER")}`}
                       disabled={isView}
                     />
+                    <Form.Control.Feedback type="invalid">
+                      {formState.errors.code_supplier?.message}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
               </Row>
@@ -215,33 +307,51 @@ function SupplierModal({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("PERSON_NAME")}</Form.Label>
                       <Form.Control
+                        {...register("person_1_name", validation.person_1_name)}
+                        isInvalid={!!formState.errors.person_1_name}
                         type="text"
-                        name="product"
                         placeholder={`${t("ENTER")} ${t("PERSON_NAME")}`}
                         disabled={isView}
                       />
+                      <Form.Control.Feedback type="invalid">
+                        {formState.errors.person_1_name?.message}
+                      </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("EMAIL")}</Form.Label>
                       <Form.Control
+                        {...register(
+                          "person_1_email",
+                          validation.person_1_email
+                        )}
+                        isInvalid={!!formState.errors.person_1_email}
                         type="text"
-                        name="product"
                         placeholder={`${t("ENTER")} ${t("EMAIL")}`}
                         disabled={isView}
                       />
+                      <Form.Control.Feedback type="invalid">
+                        {formState.errors.person_1_email?.message}
+                      </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("CONTACT_NUMBER")}</Form.Label>
                       <PhoneInput
+                        {...register("person_1_phn", validation.person_1_phn)}
                         country={"us"}
-                        // value={phone}
-                        onChange={(phone) => console.log({ phone })}
+                        value={phone1}
+                        onChange={(phone) => handelNumberChange1(phone)}
                         disabled={isView}
                       />
+                      <div className="validateError">
+                        {!phone1 && formState.errors.person_1_phn?.message}
+                        {phone1 &&
+                          phone1.length <= 4 &&
+                          "Phone number must have 5 characters"}
+                      </div>
                     </Form.Group>
                   </Col>
                 </Row>
@@ -253,33 +363,51 @@ function SupplierModal({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("PERSON_NAME")}</Form.Label>
                       <Form.Control
+                        {...register("person_2_name", validation.person_2_name)}
+                        isInvalid={!!formState.errors.person_2_name}
                         type="text"
-                        name="product"
                         placeholder={`${t("ENTER")} ${t("PERSON_NAME")}`}
                         disabled={isView}
                       />
+                      <Form.Control.Feedback type="invalid">
+                        {formState.errors.person_2_name?.message}
+                      </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("EMAIL")}</Form.Label>
                       <Form.Control
+                        {...register(
+                          "person_2_email",
+                          validation.person_2_email
+                        )}
+                        isInvalid={!!formState.errors.person_2_email}
                         type="text"
-                        name="product"
                         placeholder={`${t("ENTER")} ${t("EMAIL")}`}
                         disabled={isView}
                       />
+                      <Form.Control.Feedback type="invalid">
+                        {formState.errors.person_2_email?.message}
+                      </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("CONTACT_NUMBER")}</Form.Label>
                       <PhoneInput
+                        {...register("person_2_phn", validation.person_2_phn)}
                         country={"us"}
-                        // value={phone}
-                        onChange={(phone) => console.log({ phone })}
+                        value={phone2}
+                        onChange={(phone) => handelNumberChange2(phone)}
                         disabled={isView}
                       />
+                      <div className="validateError">
+                        {!phone2 && formState.errors.person_2_phn?.message}
+                        {phone2 &&
+                          phone2.length <= 4 &&
+                          "Phone number must have 5 characters"}
+                      </div>
                     </Form.Group>
                   </Col>
                 </Row>

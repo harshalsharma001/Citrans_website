@@ -128,6 +128,44 @@ class CitransApi {
     );
     return res;
   }
+
+  // ------------ADD SUPPLIERS DATA------------
+
+  static async addSuppliersData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/supplier`, data, "post", header);
+    return res;
+  }
+
+  // ------------GET SUPPLIERS DATA------------
+
+  static async getSuppliersData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/supplier`, {}, "get", header);
+    return res;
+  }
+
+  // ------------UPDATE SUPPLIERS STATUS------------
+
+  static async updateSuppliersStatus(authToken, data, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/supplier/${id}/changeStatus`,
+      data,
+      "put",
+      header
+    );
+    return res;
+  }
+
+  // ------------GET SUPPLIERS DETAILS------------
+
+  static async getSuppliersDetails(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/supplier/${id}`, {}, "get", header);
+    return res;
+  }
+
   // ------------Fetch Profile data------------
 
   static async getProfileData(authToken, data) {

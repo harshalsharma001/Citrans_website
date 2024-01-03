@@ -108,6 +108,10 @@
   display: flex;
 }
 
+.contactBox span {
+  margin-left: 6px;
+}
+
 @media screen and (max-width: 412px) {
   .supplierBtn {
     font-size: 16px !important;
