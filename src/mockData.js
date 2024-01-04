@@ -222,37 +222,6 @@ export const inventoryListData = [
   },
 ];
 
-export const suppliersListData = [
-  {
-    name: "Elijah Smith",
-    email: "elijahsmith52@gmail.com",
-    address: "8779 Windsor St. Fuquay Varina, NC 27526",
-    contactNumber: "+91 - 7691902472",
-    telephoneNumber: "+91 - 8825451250",
-  },
-  {
-    name: "John Doe",
-    email: "johndoe@example.com",
-    address: "123 Main St. Anytown, USA",
-    contactNumber: "+1 - 555-1234",
-    telephoneNumber: "+1 - 555-5678",
-  },
-  {
-    name: "Alice Johnson",
-    email: "alicejohnson@email.com",
-    address: "456 Oak Ave. Springfield, IL 62701",
-    contactNumber: "+1 - 555-9876",
-    telephoneNumber: "+1 - 555-5432",
-  },
-  {
-    name: "Bob Miller",
-    email: "bobmiller@mail.com",
-    address: "789 Pine St. Cityville, CA 90210",
-    contactNumber: "+1 - 555-4321",
-    telephoneNumber: "+1 - 555-8765",
-  },
-];
-
 export const customTreatmentData = [
   { label: "Empresa Privada", value: "Empresa Privada" },
   { label: "Empresa Publica", value: "Empresa Publica" },

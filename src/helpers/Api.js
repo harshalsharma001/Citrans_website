@@ -55,44 +55,36 @@ class CitransApi {
   }
 
   /* ------SIGNUP API -----*/
-
   static async signUp(data) {
     let res = await this.request(`/sign-up`, data, "post");
     return res;
   }
 
   /* ------VERIFY EMAIL API -----*/
-
   static async verifyEmail(data) {
     let res = await this.request(`/verify-email`, data, "post");
     return res;
   }
 
   /* ------LOGIN API -----*/
-
   static async login(data) {
     let res = await this.request(`/company/login`, data, "post");
     return res;
   }
 
   /* ------FORGOT PASSWORD API -----*/
-
   static async forgotPassword(data) {
     let res = await this.request(`/company/forgot-password`, data, "post");
-    // console.log(res, "res of forget pass...");
     return res;
   }
 
   /* ------RESET PASSWORD API -----*/
-
   static async resetPassword(data) {
     let res = await this.request(`/company/reset-password`, data, "post");
-    // console.log(res, "res of forget pass...");
     return res;
   }
 
   /* ------VERIFY FORGOT PASSWORD API -----*/
-
   static async verifyForgotPassword(data) {
     let res = await this.request(`/verify-forgot-password`, data, "post");
     return res;
@@ -118,8 +110,8 @@ class CitransApi {
     let res = await this.request(`/inventory`, data, "post", header);
     return res;
   }
-  // ------------UPDATE INVENTORY data------------
 
+  // ------------UPDATE INVENTORY DATA------------
   static async UpdateInventoryStatus(authToken, data, id) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(
@@ -132,7 +124,6 @@ class CitransApi {
   }
 
   // ------------ADD SUPPLIERS DATA------------
-
   static async addSuppliersData(authToken, data) {
     let header = { "access-token": `${authToken}` };
     let res = await this.request(`/supplier`, data, "post", header);
@@ -140,7 +131,6 @@ class CitransApi {
   }
 
   // ------------GET SUPPLIERS DATA------------
-
   static async getSuppliersData(authToken, data) {
     let header = { "access-token": `${authToken}` };
     let res = await this.request(`/supplier`, {}, "get", header);
@@ -148,7 +138,6 @@ class CitransApi {
   }
 
   // ------------UPDATE SUPPLIERS STATUS------------
-
   static async updateSuppliersStatus(authToken, data, id) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(
@@ -161,21 +150,20 @@ class CitransApi {
   }
 
   // ------------GET SUPPLIERS DETAILS------------
-
   static async getSuppliersDetails(authToken, id) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(`/supplier/${id}`, {}, "get", header);
     return res;
   }
 
-  // ------------Fetch Profile data------------
-
+  // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(`/fetch-profile-data`, data, "get", header);
     return res;
   }
 
+  // ------------FETCH META DATA------------
   static async getMetaData(data) {
     const params = {
       meta_keys: data,
@@ -185,8 +173,8 @@ class CitransApi {
     return res;
   }
 
+  // ------------POST SIGNUP DATA------------
   static async postSignUpData(data) {
-    // let header = { "Content-Type": "multipart/form-data" };
     let res = await this.request(`/company/signup`, data, "post");
     return res;
   }

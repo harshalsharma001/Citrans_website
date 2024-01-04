@@ -3,10 +3,6 @@ import { sanitizeHtmlTags } from "../../Common/ValidationSchema";
 export const validation = {
   name: {
     required: "Please provide a supplier name.",
-    minLength: {
-      value: 3,
-      message: "Supplier name must be at least 3 characters.",
-    },
     maxLength: {
       value: 100,
       message: "Supplier name must be less than 100 characters.",
@@ -40,15 +36,11 @@ export const validation = {
     required: "Please provide telephone number.",
     maxLength: {
       value: 20,
-      message: "Number must be less than 20 characters.",
+      message: "Telephone number must be less than 20 characters.",
     },
   },
   address: {
     required: "Please provide address.",
-    minLength: {
-      value: 15,
-      message: "Address must be at least 15 characters.",
-    },
     maxLength: {
       value: 250,
       message: "Address must be less than 250 characters.",

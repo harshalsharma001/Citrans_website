@@ -62,7 +62,7 @@ function Sidebar() {
                   <FaArrowRight />
                 </NavLink>
                 <NavLink to="/suppliers" className="nav-link">
-                  {t("SUPPLIER")}
+                  {t("SUPPLIERS")}
                   <FaArrowRight />
                 </NavLink>
                 <NavLink to="/staff" className="nav-link">
