@@ -15,9 +15,11 @@ function CustomsRegime({
     if (code == regimevalue) {
       setRegimefield("");
       setRegimevalue();
+      handleRegimeClose();
     } else {
       setRegimefield(value);
       setRegimevalue(code);
+      handleRegimeClose();
     }
   };
 
@@ -32,16 +34,19 @@ function CustomsRegime({
 
           <Modal.Body>
             {customRegime?.map((checkbox) => (
-              <div key={checkbox.value_code} className="signupCheckbox">
+              <div
+                key={checkbox.value_code}
+                className="signupCheckbox"
+                onClick={(e) => {
+                  handleCheckboxChange(
+                    checkbox.value_desc,
+                    checkbox.value_code
+                  );
+                }}
+              >
                 <label>{checkbox.value_desc}</label>
                 <input
                   type="checkbox"
-                  onChange={(e) => {
-                    handleCheckboxChange(
-                      checkbox.value_desc,
-                      checkbox.value_code
-                    );
-                  }}
                   checked={regimevalue === checkbox.value_code}
                 />
               </div>

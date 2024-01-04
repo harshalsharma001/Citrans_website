@@ -6,7 +6,6 @@ import { Form, Row, Col } from "react-bootstrap";
 import { IoMdCloseCircle } from "react-icons/io";
 import { useEffect, useRef, useState } from "react";
 import UploadImg from "../../../Assests/Images/UploadImg.svg";
-import { materialTypes, locations, quantityUnits } from "../../../mockData.js";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { validationSchema } from "../../../Common/ValidationSchema.js";
@@ -17,7 +16,8 @@ import Loader from "../../../Common/LoadingSpinner.js";
 import Toster from "../../../Utils/Toster.js";
 import { STATUS_CODES } from "../../../Utils/StatusCode.js";
 import { STATUS_MSG } from "../../../Utils/StatusMsg.js";
-import Tooltip from "@mui/material/Tooltip";
+import { Icon } from "@iconify/react";
+import { MetaDetaKey } from "../../../metaDataKey/MetaDetaKey.js";
 
 function InventoryModal({
   show,
@@ -34,6 +34,9 @@ function InventoryModal({
     mode: "onChange",
   });
 
+  const isRequired = () => {
+    return isView ? null : <span className={styles.requiredAsterisk}>*</span>;
+  };
   const { t } = useTranslation();
   const [dataSheet, setDataSheet] = useState("");
   const [msds, setMsds] = useState("");
@@ -42,6 +45,7 @@ function InventoryModal({
   const [msdsupdate, setMsdsupdate] = useState("");
 
   const [dataSheetpreview, setDataSheetpreview] = useState("");
+  const [msdsSheetpreview, setMsdsSheetpreview] = useState("");
   const [msdspreview, setMsdspreview] = useState("");
   const dataSheetInputRef = useRef(null);
   const msdsfileInputRef = useRef(null);
@@ -58,14 +62,17 @@ function InventoryModal({
   const [materialTypeList, setMaterialTypeList] = useState([]);
   const [inventoryUnitList, setInventoryUnitList] = useState([]);
 
-  const [isLoading, setIsloading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [isDataSheetImg, SetIsDataSheetImg] = useState(false);
   const [isMsdsSheetImg, SetIsMsdsSheetImg] = useState(false);
 
+  const [isDatasheetUpload, setIsDatasheetUpload] = useState(false);
+  const [isMsdsUpload, setIsMsdsUpload] = useState(false);
+
   const validExtensions = [".png", ".jpeg", ".jpg"];
 
-  const MetadataKeys = "material_type,location,unit_of_inventory";
+  // const MetadataKeys = "material_type,location,unit_of_inventory";
 
   const handleUploadDataSheet = () => {
     dataSheetInputRef.current.click();
@@ -76,7 +83,9 @@ function InventoryModal({
   };
 
   useMemo(() => {
-    let res = CitransApi.getMetaData(MetadataKeys);
+    let res = CitransApi.getMetaData(
+      MetaDetaKey.KEY_FOR_MATERIAL_LOCATION_UNIT
+    );
     res.then((data) => {
       setLocationList(data.data.location);
       setMaterialTypeList(data.data.material_type);
@@ -131,11 +140,13 @@ function InventoryModal({
     fileInputRef.current.click();
   };
 
-  const handleFileChangeforDataSheet = (e) => {
+  const handleFileChangeForDataSheet = (e) => {
+    setIsDatasheetUpload(true);
     const file = e.target.files[0];
 
     if (file) {
       setDataSheetupdate(file);
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setDataSheetpreview(reader.result);
@@ -145,13 +156,39 @@ function InventoryModal({
   };
 
   const handleFileChangeforMsds = (e) => {
+    console.log("chala");
+    setIsMsdsUpload(true);
     const file = e.target.files[0];
 
     if (file) {
       setMsdsupdate(file);
       const reader = new FileReader();
       reader.onloadend = () => {
-        setMsdspreview(reader.result);
+        setMsdsSheetpreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const HandlePrviewImageForDataSheet = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setDataSheetpreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const HandlePrviewImageForMsds = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setMsdsSheetpreview(reader.result);
       };
       reader.readAsDataURL(file);
     }
@@ -224,7 +261,7 @@ function InventoryModal({
   };
 
   const handlePostData = (formData) => {
-    setIsloading(true);
+    setIsLoading(true);
     let Postdata = new FormData();
     Postdata.append("inventory_id", "");
     Postdata.append("product_use", formData.PRODUCT_USE);
@@ -239,12 +276,17 @@ function InventoryModal({
 
     let res = CitransApi.postInventoryData(isAuthenticated, Postdata);
     res.then((response) => {
-      setIsloading(false);
+      setIsLoading(false);
       const ResponseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         Toster(t("POST"), "success");
         handleGetInventoryList();
         handleClose();
+        setMsdsSheetpreview("");
+        setDataSheetpreview("");
+        setDataSheet("");
+        setIsDatasheetUpload(false);
+        setMsds("");
       } else {
         Toster(t(ResponseCode), "error");
         handleGetInventoryList();
@@ -254,7 +296,7 @@ function InventoryModal({
   };
 
   const handleUpdateData = (formData) => {
-    setIsloading(true);
+    setIsLoading(true);
     let Postdata = new FormData();
     Postdata.append("inventory_id", inventoryId);
     Postdata.append("product_use", formData.PRODUCT_USE);
@@ -269,13 +311,15 @@ function InventoryModal({
 
     let res = CitransApi.updateInventoryData(isAuthenticated, Postdata);
     res.then((response) => {
-      setIsloading(false);
+      setIsLoading(false);
       setMsds("");
       setDataSheet("");
       setMsdspreview("");
       setDataSheetpreview("");
       setDataSheetupdate();
       setMsdsupdate();
+      setDataSheet(null);
+      setIsDatasheetUpload(false);
       const ResponseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         Toster(t("INVENTORY_UPDATE"), "success");
@@ -294,6 +338,7 @@ function InventoryModal({
     handleClose();
   };
 
+  console.log("msdsSheetpreview ", msdsSheetpreview);
   return (
     <>
       {isLoading ? (
@@ -301,18 +346,37 @@ function InventoryModal({
           <Loader />
         </>
       ) : null}
-      <Modal size="lg" show={show} onHide={handleIconClose}>
+      <Modal
+        size="lg"
+        show={show}
+        onHide={() => {
+          handleIconClose();
+          setDataSheet("");
+          setMsdsupdate("");
+          setMsds("");
+        }}
+      >
         <div className="SignupPopup AddPopUp">
           <Modal.Header>
             <Modal.Title>{renderTitle()}</Modal.Title>
-            <IoMdCloseCircle onClick={handleIconClose} />
+            <IoMdCloseCircle
+              onClick={() => {
+                handleIconClose();
+                setDataSheet("");
+                setMsdsupdate("");
+                setMsds("");
+              }}
+            />
           </Modal.Header>
           <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
             <Modal.Body>
               <Row>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("PRODUCT_USE")}</Form.Label>
+                    <Form.Label>
+                      {t("PRODUCT_USE")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register("PRODUCT_USE", validationSchema.PRODUCT_USE)}
                       isInvalid={!!formState.errors.PRODUCT_USE}
@@ -328,13 +392,19 @@ function InventoryModal({
 
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("MATERIAL_TYPE")}</Form.Label>
+                    <Form.Label>
+                      {t("MATERIAL_TYPE")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Select
                       {...register(
                         "MATERIAL_TYPE",
                         validationSchema.MATERIAL_TYPE
                       )}
-                      isInvalid={!!formState.errors.MATERIAL_TYPE}
+                      isInvalid={
+                        !!formState.errors.MATERIAL_TYPE &&
+                        (!materialType || materialType === "")
+                      }
                       type="text"
                       disabled={isView}
                       onChange={(e) => setMaterialType(e.target.value)}
@@ -358,7 +428,10 @@ function InventoryModal({
 
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("MATERIAL_REFERENCE")}</Form.Label>
+                    <Form.Label>
+                      {t("MATERIAL_REFERENCE")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register(
                         "MATERIAL_REFERENCE",
@@ -378,7 +451,10 @@ function InventoryModal({
 
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("PRODUCT_CODE")}</Form.Label>
+                    <Form.Label>
+                      {t("PRODUCT_CODE")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register(
                         "PRODUCT_CODE",
@@ -397,11 +473,17 @@ function InventoryModal({
 
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("LOCATION")}</Form.Label>
+                    <Form.Label>
+                      {t("LOCATION")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Select
                       disabled={isView}
                       {...register("Location", validationSchema.Location)}
-                      isInvalid={!!formState.errors.Location}
+                      isInvalid={
+                        !!formState.errors.Location &&
+                        (!location || location === "")
+                      }
                       type="text"
                       onChange={(e) => setLocation(e.target.value)}
                     >
@@ -424,14 +506,20 @@ function InventoryModal({
 
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("UNIT_OF_INVENTORY")}</Form.Label>
+                    <Form.Label>
+                      {t("UNIT_OF_INVENTORY")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Select
                       disabled={isView}
                       {...register(
                         "Inventory_Unit",
                         validationSchema.Inventory_Unit
                       )}
-                      isInvalid={!!formState.errors.Inventory_Unit}
+                      isInvalid={
+                        !!formState.errors.Inventory_Unit &&
+                        (!inventoryUnit || inventoryUnit === "")
+                      }
                       type="text"
                       onChange={(e) => setInventoryUnit(e.target.value)}
                     >
@@ -456,7 +544,10 @@ function InventoryModal({
 
                 <Col lg={12}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("PRODUCT_DESCRIPTION")}</Form.Label>
+                    <Form.Label>
+                      {t("PRODUCT_DESCRIPTION")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register(
                         "PRODUCT_DESCRIPTION",
@@ -482,26 +573,47 @@ function InventoryModal({
                   <div className={styles.UploadFile}>
                     {isView ? (
                       <div className={styles.UploadDocs}>
-                        <div
-                          className={styles.UploadBlock}
-                          onClick={() => window.open(dataSheetpreview)}
-                        >
-                          {isDataSheetImg ? (
-                            <img
-                              alt="Not found"
-                              src={dataSheetpreview}
-                              width="100%"
-                              height="100%"
-                              title="Click to preview"
-                            ></img>
+                        <div className={styles.UploadBlock}>
+                          {dataSheetpreview === null ? (
+                            <>
+                              <img
+                                alt="Not found"
+                                src={UploadImg}
+                                width="40px"
+                                height="40px"
+                                title="no preview available"
+                              ></img>
+                            </>
                           ) : (
-                            <img
-                              alt="Not found"
-                              src={UploadImg}
-                              width="40px"
-                              height="40px"
-                              title="Click to download"
-                            ></img>
+                            <>
+                              {isDataSheetImg ? (
+                                <img
+                                  alt="Not found"
+                                  src={dataSheetpreview}
+                                  width="100%"
+                                  height="100%"
+                                  title="Click to preview"
+                                  onClick={() => window.open(dataSheetpreview)}
+                                ></img>
+                              ) : (
+                                <Icon
+                                  icon="solar:document-bold"
+                                  color="black"
+                                  width="100"
+                                  height="100"
+                                  onClick={() => window.open(dataSheetpreview)}
+                                  // vFlip={true}
+                                />
+                                // <img
+                                //   alt="Not found"
+                                //   src={UploadImg}
+                                //   width="40px"
+                                //   height="40px"
+                                //   title="Click to download"
+                                //   onClick={() => window.open(dataSheetpreview)}
+                                // ></img>
+                              )}
+                            </>
                           )}
                         </div>
 
@@ -512,43 +624,188 @@ function InventoryModal({
                     ) : (
                       <>
                         {isEdit ? (
-                          <div className={styles.UploadDocs}>
-                            <div
-                              className={styles.UploadBlock}
-                              onClick={handleFileSelect}
-                            >
-                              <input
-                                type="file"
-                                ref={fileInputRef}
-                                style={{ display: "none" }}
-                                accept=".jpg, .jpeg, .gif, .png, .pdf, .doc, .docx"
-                                onChange={handleFileChangeforDataSheet}
-                              />
-
-                              <img
-                                alt="Not found"
-                                src={dataSheetpreview}
-                                width="100%"
-                                height="100%"
-                                title="Click to re-upload"
-                              ></img>
-                            </div>
-                            <div className={styles.UploadBlockLabel}>
-                              <p>{`Re-${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
-                            </div>
-                          </div>
+                          <>
+                            {dataSheet === null || dataSheet === undefined ? (
+                              <>
+                                {isDatasheetUpload ? (
+                                  <div>
+                                    {dataSheetupdate.type === "image/png" ||
+                                    dataSheetupdate.type === "image/jpeg" ||
+                                    dataSheetupdate.type === "image/jpg" ? (
+                                      <div>
+                                        <div className={styles.EditDocs}>
+                                          <div
+                                            className={styles.CrossIcon}
+                                            onClick={() => {
+                                              setDataSheet(null);
+                                              setDataSheetupdate("");
+                                              setIsDatasheetUpload(false);
+                                            }}
+                                          >
+                                            <Icon
+                                              icon="akar-icons:cross"
+                                              color="black"
+                                              width="20"
+                                              height="20"
+                                            />
+                                          </div>
+                                        </div>
+                                        <div
+                                          className={styles.UploadBlockPreview}
+                                        >
+                                          <img
+                                            alt="img preview"
+                                            src={dataSheetpreview}
+                                            width="100%"
+                                            height="100%"
+                                          ></img>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div>
+                                        <div
+                                          className={styles.EditDocs}
+                                          onClick={() => {
+                                            setDataSheet(null);
+                                            setDataSheetupdate("");
+                                            setIsDatasheetUpload(false);
+                                          }}
+                                        >
+                                          <div className={styles.CrossIcon}>
+                                            <Icon
+                                              icon="akar-icons:cross"
+                                              color="black"
+                                              width="20"
+                                              height="20"
+                                            />
+                                          </div>
+                                        </div>
+                                        <div
+                                          className={styles.UploadBlockPreview}
+                                        >
+                                          <Icon
+                                            icon="solar:document-bold"
+                                            color="black"
+                                            width="100"
+                                            height="100"
+                                          />
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div>
+                                    <div
+                                      className={styles.UploadBlock}
+                                      onClick={handleFileSelect}
+                                    >
+                                      <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        style={{ display: "none" }}
+                                        accept=".jpg, .jpeg, .png, .pdf, .doc, .docx"
+                                        onChange={handleFileChangeForDataSheet}
+                                      />
+                                      <img
+                                        alt="Not found"
+                                        src={UploadImg}
+                                        width="40px"
+                                        height="40px"
+                                      ></img>
+                                    </div>
+                                    <div className={styles.UploadBlockLabel}>
+                                      <p>{`Re-${t("UPLOAD")} ${t(
+                                        "DATA_SHEETS"
+                                      )}`}</p>
+                                    </div>
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <div>
+                                <div className={styles.EditDocs}>
+                                  <div
+                                    className={styles.CrossIcon}
+                                    onClick={() => {
+                                      setDataSheet(null);
+                                      setDataSheetupdate("");
+                                    }}
+                                  >
+                                    <Icon
+                                      icon="akar-icons:cross"
+                                      color="black"
+                                      width="20"
+                                      height="20"
+                                    />
+                                  </div>
+                                </div>
+                                <div className={styles.UploadBlockPreview}>
+                                  <>
+                                    {isDataSheetImg ? (
+                                      <>
+                                        <img
+                                          alt="Not found"
+                                          src={dataSheetpreview}
+                                          width="100%"
+                                          height="100%"
+                                        ></img>
+                                      </>
+                                    ) : (
+                                      <Icon
+                                        icon="solar:document-bold"
+                                        color="black"
+                                        width="80"
+                                        height="80"
+                                      />
+                                    )}
+                                  </>
+                                </div>
+                                {/* <div className={styles.UploadBlockLabel}>
+                                  <p>{`Re-${t("UPLOAD")} ${t(
+                                    "DATA_SHEETS"
+                                  )}`}</p>
+                                </div> */}
+                              </div>
+                            )}
+                          </>
                         ) : (
+                          // ====Add======
                           <div className={styles.UploadDocs}>
                             <div
                               className={styles.UploadBlock}
                               onClick={handleUploadDataSheet}
                             >
-                              <img
-                                alt="Not found"
-                                src={UploadImg}
-                                width="40px"
-                                height="40px"
-                              ></img>
+                              {dataSheet ? (
+                                <>
+                                  {dataSheet.type === "image/png" ||
+                                  dataSheet.type === "image/jpeg" ||
+                                  dataSheet.type === "image/jpg" ? (
+                                    <img
+                                      alt="image"
+                                      src={dataSheetpreview}
+                                      width="100%"
+                                      height="100%"
+                                    ></img>
+                                  ) : (
+                                    <Icon
+                                      icon="solar:document-bold"
+                                      color="black"
+                                      width="100"
+                                      height="100"
+                                      // vFlip={true}
+                                    />
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  <img
+                                    alt="Not found"
+                                    src={UploadImg}
+                                    width="40px"
+                                    height="40px"
+                                  ></img>
+                                </>
+                              )}
                             </div>
                             <div className={styles.UploadBlockLabel}>
                               <p>{`${t("UPLOAD")} ${t("DATA_SHEETS")}`}</p>
@@ -558,38 +815,52 @@ function InventoryModal({
                               name="dataSheet"
                               ref={dataSheetInputRef}
                               style={{ display: "none" }}
-                              onChange={handleFileChange}
+                              onChange={(e) => {
+                                handleFileChange(e);
+                                HandlePrviewImageForDataSheet(e);
+                              }}
                               disabled={isView}
                             />
-                            <p>{dataSheet?.name}</p>
                           </div>
                         )}
                       </>
                     )}
 
-                    {/* ============= */}
+                    {/* ======MSDS======= */}
                     {isView ? (
                       <div className={styles.UploadDocs}>
-                        <div
-                          className={styles.UploadBlock}
-                          onClick={() => window.open(msdspreview)}
-                        >
-                          {isMsdsSheetImg ? (
-                            <img
-                              alt="Not found"
-                              src={msdspreview}
-                              width="100%"
-                              height="100%"
-                              title="Click to preview"
-                            ></img>
+                        <div className={styles.UploadBlock}>
+                          {msdspreview === null ? (
+                            <>
+                              <img
+                                alt="Not found"
+                                src={UploadImg}
+                                width="40px"
+                                height="40px"
+                                title="no preview available"
+                              ></img>
+                            </>
                           ) : (
-                            <img
-                              alt="Not found"
-                              src={UploadImg}
-                              width="40px"
-                              height="40px"
-                              title="Click to download"
-                            ></img>
+                            <>
+                              {isMsdsSheetImg ? (
+                                <img
+                                  alt="Not found"
+                                  src={msdspreview}
+                                  width="100%"
+                                  height="100%"
+                                  title="Click to preview"
+                                  onClick={() => window.open(msdspreview)}
+                                ></img>
+                              ) : (
+                                <Icon
+                                  icon="solar:document-bold"
+                                  color="black"
+                                  width="100"
+                                  height="100"
+                                  onClick={() => window.open(msdspreview)}
+                                />
+                              )}
+                            </>
                           )}
                         </div>
 
@@ -600,42 +871,187 @@ function InventoryModal({
                     ) : (
                       <>
                         {isEdit ? (
-                          <div className={styles.UploadDocs}>
-                            <div
-                              className={styles.UploadBlock}
-                              onClick={handleFileSelectforMsds}
-                            >
-                              <input
-                                type="file"
-                                ref={msdsUpdateRef}
-                                style={{ display: "none" }}
-                                onChange={handleFileChangeforMsds}
-                              />
-                              <img
-                                alt="Not found"
-                                src={msdspreview}
-                                width="100%"
-                                height="100%"
-                                accept=".jpg, .jpeg, .gif, .png, .pdf, .doc, .docx"
-                                title="Click to re-upload"
-                              ></img>
-                            </div>
-                            <div className={styles.UploadBlockLabel}>
-                              <p>{`Re-${t("UPLOAD")} ${t("MSDS")}`}</p>
-                            </div>
-                          </div>
+                          <>
+                            {msds === null ||
+                            msds === undefined ||
+                            msds === "" ? (
+                              <>
+                                {isMsdsUpload ? (
+                                  <div>
+                                    {msdsupdate?.type === "image/png" ||
+                                    msdsupdate?.type === "image/jpeg" ||
+                                    msdsupdate?.type === "image/jpg" ? (
+                                      <div>
+                                        <div className={styles.EditDocs}>
+                                          <div
+                                            className={styles.CrossIcon}
+                                            onClick={() => {
+                                              setMsds(null);
+                                              setMsdsupdate("");
+                                              setIsMsdsUpload(false);
+                                            }}
+                                          >
+                                            <Icon
+                                              icon="akar-icons:cross"
+                                              color="black"
+                                              width="20"
+                                              height="20"
+                                            />
+                                          </div>
+                                        </div>
+                                        <div
+                                          className={styles.UploadBlockPreview}
+                                        >
+                                          <img
+                                            alt="img preview"
+                                            src={msdsSheetpreview}
+                                            width="100%"
+                                            height="100%"
+                                          ></img>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div>
+                                        <div
+                                          className={styles.EditDocs}
+                                          onClick={() => {
+                                            setMsds(null);
+                                            setMsdsupdate("");
+                                            setIsMsdsUpload(false);
+                                          }}
+                                        >
+                                          <div className={styles.CrossIcon}>
+                                            <Icon
+                                              icon="akar-icons:cross"
+                                              color="black"
+                                              width="20"
+                                              height="20"
+                                            />
+                                          </div>
+                                        </div>
+                                        <div
+                                          className={styles.UploadBlockPreview}
+                                        >
+                                          <Icon
+                                            icon="solar:document-bold"
+                                            color="black"
+                                            width="100"
+                                            height="100"
+                                          />
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div>
+                                    <div
+                                      className={styles.UploadBlock}
+                                      onClick={handleFileSelectforMsds}
+                                      style={{ marginLeft: "15px" }}
+                                    >
+                                      <input
+                                        type="file"
+                                        ref={msdsUpdateRef}
+                                        style={{ display: "none" }}
+                                        accept=".jpg, .jpeg, .png, .pdf, .doc, .docx"
+                                        onChange={handleFileChangeforMsds}
+                                      />
+                                      <img
+                                        alt="Not found"
+                                        src={UploadImg}
+                                        width="40px"
+                                        height="40px"
+                                      ></img>
+                                    </div>
+                                    <div
+                                      className={styles.UploadBlockLabel}
+                                      style={{ marginLeft: "15px" }}
+                                    >
+                                      <p>{`Re-${t("UPLOAD")} ${t("MSDS")}`}</p>
+                                    </div>
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <div style={{ marginLeft: "10px" }}>
+                                <div className={styles.EditDocs}>
+                                  <div
+                                    className={styles.CrossIcon}
+                                    onClick={() => {
+                                      setMsds(null);
+                                      setMsdsupdate("");
+                                    }}
+                                  >
+                                    <Icon
+                                      icon="akar-icons:cross"
+                                      color="black"
+                                      width="20"
+                                      height="20"
+                                    />
+                                  </div>
+                                </div>
+                                <div
+                                  className={styles.UploadBlockPreview}
+                                  style={{ marginLeft: "10px" }}
+                                >
+                                  <>
+                                    {isMsdsSheetImg ? (
+                                      <>
+                                        <img
+                                          alt="Not found"
+                                          src={msdspreview}
+                                          width="100%"
+                                          height="100%"
+                                        ></img>
+                                      </>
+                                    ) : (
+                                      <Icon
+                                        icon="solar:document-bold"
+                                        color="black"
+                                        width="80"
+                                        height="80"
+                                      />
+                                    )}
+                                  </>
+                                </div>
+                              </div>
+                            )}
+                          </>
                         ) : (
                           <div className={styles.UploadDocs}>
                             <div
                               className={styles.UploadBlock}
                               onClick={handleUploadMsds}
                             >
-                              <img
-                                alt="Not found"
-                                src={UploadImg}
-                                width="40px"
-                                height="40px"
-                              ></img>
+                              {msds ? (
+                                <>
+                                  {msds.type === "image/png" ||
+                                  msds.type === "image/jpeg" ||
+                                  msds.type === "image/jpg" ? (
+                                    <img
+                                      alt="Not found"
+                                      src={msdsSheetpreview}
+                                      width="100%"
+                                      height="100%"
+                                    ></img>
+                                  ) : (
+                                    <Icon
+                                      icon="solar:document-bold"
+                                      color="black"
+                                      width="100"
+                                      height="100"
+                                      // vFlip={true}
+                                    />
+                                  )}
+                                </>
+                              ) : (
+                                <img
+                                  alt="Not found"
+                                  src={UploadImg}
+                                  width="40px"
+                                  height="40px"
+                                ></img>
+                              )}
                             </div>
                             <div className={styles.UploadBlockLabel}>
                               <p>{`${t("UPLOAD")} ${t("MSDS")}`}</p>
@@ -645,10 +1061,12 @@ function InventoryModal({
                               name="msds"
                               ref={msdsfileInputRef}
                               style={{ display: "none" }}
-                              onChange={handleFileChange}
+                              onChange={(e) => {
+                                handleFileChange(e);
+                                HandlePrviewImageForMsds(e);
+                              }}
                               disabled={isView}
                             />
-                            <p>{msds?.name}</p>
                           </div>
                         )}
                       </>

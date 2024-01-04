@@ -15,11 +15,14 @@ function CustomsTreatment({
     if (code == treatvalue) {
       setCustomfield("");
       setTreatvalue();
+      handleTreatmentClose();
     } else {
       setCustomfield(value);
       setTreatvalue(code);
+      handleTreatmentClose();
     }
   };
+
   return (
     <>
       <Modal
@@ -39,16 +42,19 @@ function CustomsTreatment({
           </Modal.Header>
           <Modal.Body>
             {customTreat?.map((checkbox) => (
-              <div key={checkbox.value_code} className="signupCheckbox">
+              <div
+                key={checkbox.value_code}
+                className="signupCheckbox"
+                onClick={(e) => {
+                  handleCheckboxChange(
+                    checkbox.value_desc,
+                    checkbox.value_code
+                  );
+                }}
+              >
                 <label>{checkbox.value_desc}</label>
                 <input
                   type="checkbox"
-                  onChange={(e) => {
-                    handleCheckboxChange(
-                      checkbox.value_desc,
-                      checkbox.value_code
-                    );
-                  }}
                   checked={treatvalue === checkbox.value_code}
                 />
               </div>
