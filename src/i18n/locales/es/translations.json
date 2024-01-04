@@ -302,5 +302,10 @@
   "SESSION_EXPIRED": "Sesión expirada. Por favor inicie sesión nuevamente",
 
   "STATUS_UPDATED": "Inventario activo con éxito",
-  "STATUS_INAVTIVE": "Inventario inactivo con éxito"
+  "STATUS_INAVTIVE": "Inventario inactivo con éxito",
+  "ACTIVE": "Activa",
+  "IN_ACTIVE": "En activo",
+  "STATUS_UPDATE": "Estado actualizado exitosamente.",
+  "RESULT_NOT_FOUND": "No encontró ningún resultado.!",
+  "ADDED_SUCCESS": "Agregado exitosamente."
 }
