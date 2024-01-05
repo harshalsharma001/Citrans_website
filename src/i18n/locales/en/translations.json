@@ -294,7 +294,7 @@
   "DEVICE_TYPE_NOT_ALLOWED": "Device type not allowed.",
   "TOKEN_REQUIRE_AUTHENTICATION": "A token is required for authentication.",
   "INVALID_TOKEN": "Invalid Token.",
-
+  "VALIDATION_ERROR_CODE": "Validation error.",
   "POST": "Inventory added successfully.",
   "INVENTORY_UPDATE": "Inventory updated successfully.",
 
@@ -313,5 +313,26 @@
   "IN_ACTIVE": "In active",
   "STATUS_UPDATE": "Status updated succesfully.",
   "RESULT_NOT_FOUND": "Does not found any results.!",
-  "ADDED_SUCCESS": "added succesfully."
+  "ADDED_SUCCESS": "added succesfully.",
+
+  "----------VALIDTIONS----------": "----------VALIDTIONS----------",
+
+  "PLEASE_PROVIDE_SUPPLIER_NAME": "Please provide a supplier name.",
+  "SUPPLIER_NAME_MUST_BE_LESS_THAN_100_CHARACTERS": "Supplier name must be less than 100 characters.",
+  "PLEASE_PROVIDE_AN_EMAIL_ADDRESS": "Please provide an email address.",
+  "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS": "Please provide a valid email address.",
+  "EMAIL_MUST_BE_LESS_THAN_40_CHARACTERS": "Email must be less than 40 characters.",
+  "PLEASE_PROVIDE_CONTACT_NUMBER": "Please provide contact number.",
+  "CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS": "Contact number must be at least 5 characters.",
+  "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS": "Contact number must be less than 15 characters.",
+  "PLEASE_PROVIDE_TELEPHONE_NUMBER": "Please provide telephone number.",
+  "TELEPHONE_NUMBER_MUST_BE_LESS_THAN_20_CHARACTERS": "Telephone number must be less than 20 characters.",
+  "PLEASE_PROVIDE_ADDRESS": "Please provide address.",
+  "ADDRESS_MUST_BE_LESS_THAN_250_CHARACTERS": "Address must be less than 250 characters.",
+  "PLEASE_PROVIDE_TAX_ID": "Please provide tax id.",
+  "TAX_ID_MUST_BE_LESS_THAN_20_CHARACTERS": "Tax id must be less than 20 characters.",
+  "PLEASE_PROVIDE_CODE_SUPPLIER": "Please provide code supplier.",
+  "CODE_SUPPLIER_MUST_BE_LESS_THAN_50_CHARACTERS.": "Code supplier must be less than 50 characters.",
+  "PLEASE_PROVIDE_PERSON_NAME": "Please provide person name.",
+  "PERSON_NAME_MUST_BE_LESS_THAN_50_CHARACTERS": "Person name must be less than 50 characters."
 }

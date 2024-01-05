@@ -2,121 +2,120 @@ import { sanitizeHtmlTags } from "../../Common/ValidationSchema";
 
 export const validation = {
   name: {
-    required: "Please provide a supplier name.",
+    required: "PLEASE_PROVIDE_SUPPLIER_NAME",
     maxLength: {
-      value: 100,
-      message: "Supplier name must be less than 100 characters.",
+      message: "SUPPLIER_NAME_MUST_BE_LESS_THAN_100_CHARACTERS",
     },
     ...sanitizeHtmlTags(),
   },
   email: {
-    required: "Please provide an email address.",
+    required: "PLEASE_PROVIDE_AN_EMAIL_ADDRESS",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-      message: "Please provide a valid email address.",
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
     },
     maxLength: {
       value: 40,
-      message: "Email must be less than 40 characters.",
+      message: "EMAIL_MUST_BE_LESS_THAN_40_CHARACTERS",
     },
     ...sanitizeHtmlTags(),
   },
   contactNumber: {
-    required: "Please provide contact number.",
+    required: "PLEASE_PROVIDE_CONTACT_NUMBER",
     minLength: {
       value: 5,
-      message: "Contact number must be at least 5 characters.",
+      message: "CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS",
     },
     maxLength: {
       value: 15,
-      message: "Contact number must be less than 15 characters.",
+      message: "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS",
     },
   },
   telephoneNumber: {
-    required: "Please provide telephone number.",
+    required: "PLEASE_PROVIDE_TELEPHONE_NUMBER",
     maxLength: {
       value: 20,
-      message: "Telephone number must be less than 20 characters.",
+      message: "TELEPHONE_NUMBER_MUST_BE_LESS_THAN_20_CHARACTERS",
     },
   },
   address: {
-    required: "Please provide address.",
+    required: "PLEASE_PROVIDE_ADDRESS",
     maxLength: {
       value: 250,
-      message: "Address must be less than 250 characters.",
+      message: "ADDRESS_MUST_BE_LESS_THAN_250_CHARACTERS",
     },
     ...sanitizeHtmlTags(),
   },
   tax_id: {
-    required: "Please provide tax id.",
+    required: "PLEASE_PROVIDE_TAX_ID",
     maxLength: {
       value: 20,
-      message: "Tax id must be less than 20 characters.",
+      message: "TAX_ID_MUST_BE_LESS_THAN_20_CHARACTERS",
     },
   },
   code_supplier: {
-    required: "Please provide code supplier.",
+    required: "PLEASE_PROVIDE_CODE_SUPPLIER",
     maxLength: {
       value: 50,
-      message: "Code supplier must be less than 50 characters.",
+      message: "CODE_SUPPLIER_MUST_BE_LESS_THAN_50_CHARACTERS",
     },
   },
   person_1_name: {
-    required: "Please provide person name.",
+    required: "PLEASE_PROVIDE_PERSON_NAME",
     maxLength: {
       value: 50,
-      message: "Person name must be less than 50 characters.",
+      message: "PERSON_NAME_MUST_BE_LESS_THAN_50_CHARACTERS",
     },
   },
   person_2_name: {
-    required: "Please provide person name.",
+    required: "PLEASE_PROVIDE_PERSON_NAME",
     maxLength: {
       value: 50,
-      message: "Person name must be less than 50 characters.",
+      message: "PERSON_NAME_MUST_BE_LESS_THAN_50_CHARACTERS",
     },
   },
   person_1_email: {
-    required: "Please provide email.",
+    required: "PLEASE_PROVIDE_AN_EMAIL_ADDRESS",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-      message: "Please provide a valid email address.",
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
     },
     maxLength: {
-      value: 50,
-      message: "Email must be less than 50 characters.",
+      value: 40,
+      message: "EMAIL_MUST_BE_LESS_THAN_40_CHARACTERS",
     },
   },
   person_2_email: {
-    required: "Please provide email.",
+    required: "PLEASE_PROVIDE_AN_EMAIL_ADDRESS",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-      message: "Please provide a valid email address.",
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
     },
     maxLength: {
-      value: 50,
-      message: "Email must be less than 50 characters.",
+      value: 40,
+      message: "EMAIL_MUST_BE_LESS_THAN_40_CHARACTERS",
     },
   },
   person_1_phn: {
-    required: "Please provide contact number.",
+    required: "PLEASE_PROVIDE_CONTACT_NUMBER",
     minLength: {
       value: 5,
-      message: "Contact number must be at least 5 characters.",
+      message: "CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS",
     },
     maxLength: {
       value: 15,
-      message: "Contact number must be less than 15 characters.",
+      message: "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS",
     },
   },
   person_2_phn: {
-    required: "Please provide contact number.",
+    required: "PLEASE_PROVIDE_CONTACT_NUMBER",
     minLength: {
       value: 5,
-      message: "Contact number must be at least 5 characters.",
+      message: "CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS",
     },
     maxLength: {
       value: 15,
-      message: "Contact number must be less than 15 characters.",
+      message: "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS",
     },
   },
   // Add validation rules for other fields...

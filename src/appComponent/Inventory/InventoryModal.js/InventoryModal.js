@@ -338,7 +338,6 @@ function InventoryModal({
     handleClose();
   };
 
-  console.log("msdsSheetpreview ", msdsSheetpreview);
   return (
     <>
       {isLoading ? (

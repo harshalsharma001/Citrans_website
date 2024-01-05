@@ -118,6 +118,11 @@ function Suppliers() {
     });
   };
 
+  const formateContact = (code, phone) => {
+    const number = `${code} ${phone.slice(code.length - 1).trim()}`;
+    return number;
+  };
+
   return (
     <>
       {isloading && <Loader />}
@@ -175,7 +180,12 @@ function Suppliers() {
                     >
                       <div className={styles.contactBox}>
                         <p>{t("CONTACT_NUMBER")} : </p>
-                        <span>{value.phone_number}</span>
+                        <span>
+                          {formateContact(
+                            value.phone_dial_code,
+                            value.phone_number
+                          )}
+                        </span>
                       </div>
 
                       <div className={styles.contactBox}>
