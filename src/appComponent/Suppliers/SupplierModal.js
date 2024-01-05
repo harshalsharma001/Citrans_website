@@ -22,8 +22,6 @@ function SupplierModal({
   isEdit,
   isView,
   data,
-  filteredLists,
-  setFilteredLists,
   fetchSuppliersList,
 }) {
   const { register, handleSubmit, setValue, formState, reset } = useForm({
@@ -89,6 +87,9 @@ function SupplierModal({
   const addSuppliersData = (formData) => {
     setIsloading(true);
     let postData = new FormData();
+    {
+      isEdit && postData.append("supplier_id", data.supplier_id);
+    }
     postData.append("supplier_name", formData.name);
     postData.append("email", formData.email);
     postData.append("address", formData.address);
@@ -111,7 +112,11 @@ function SupplierModal({
       setIsloading(false);
       const responseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
-        Toster(t("ADDED_SUCCESS"), "success");
+        if (isEdit) {
+          Toster(`${t("SUPPLIER")} ${t("UPDATE_SUCCESS")}`, "success");
+        } else {
+          Toster(`${t("SUPPLIER")} ${t("ADDED_SUCCESS")}`, "success");
+        }
         fetchSuppliersList();
         handleIconClose();
       } else {
@@ -124,36 +129,21 @@ function SupplierModal({
 
   const handelSubmit = (formData) => {
     if (isEdit) {
-      const updatedData = {
-        ...data,
-        ...formData,
-      };
-
-      const index = filteredLists.findIndex((item) => item.name === data.name);
-
-      if (index !== -1) {
-        const updatedList = [...filteredLists];
-        updatedList[index] = updatedData;
-
-        setFilteredLists(updatedList);
-      }
+      addSuppliersData(formData);
     } else if (isView) {
       handleIconClose();
     } else {
       addSuppliersData(formData);
-      // setFilteredLists([...filteredLists, formData]);
     }
-    handleClose();
-    setPhone();
-    reset();
+    handleIconClose();
   };
 
   const handleIconClose = () => {
     reset();
     handleClose();
-    setPhone();
-    setPhone1();
-    setPhone2();
+    setPhone("");
+    setPhone1("");
+    setPhone2("");
   };
 
   const handelNumberChange = (phone) => {
@@ -177,6 +167,10 @@ function SupplierModal({
     });
   };
 
+  const isRequired = () => {
+    return isView ? null : <span className={styles.requiredAsterisk}>*</span>;
+  };
+
   return (
     <>
       {isloading && <Loader />}
@@ -191,7 +185,10 @@ function SupplierModal({
               <Row className="formInputSpace">
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("SUPPLIER_NAME")}</Form.Label>
+                    <Form.Label>
+                      {t("SUPPLIER_NAME")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register("name", validation.name)}
                       isInvalid={!!formState.errors.name}
@@ -205,7 +202,10 @@ function SupplierModal({
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("EMAIL")}</Form.Label>
+                    <Form.Label>
+                      {t("EMAIL")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register("email", validation.email)}
                       isInvalid={!!formState.errors.email}
@@ -220,7 +220,10 @@ function SupplierModal({
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("CONTACT_NUMBER")}</Form.Label>
+                    <Form.Label>
+                      {t("CONTACT_NUMBER")}
+                      {isRequired()}
+                    </Form.Label>
                     <PhoneInput
                       disabled={isView}
                       {...register("contactNumber", validation.contactNumber)}
@@ -232,13 +235,16 @@ function SupplierModal({
                       {!phone && formState.errors.contactNumber?.message}
                       {phone &&
                         phone.length <= 4 &&
-                        "Phone number must have 5 characters"}
+                        "Contact number must be at least 5 characters."}
                     </div>
                   </Form.Group>
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("TELEPHONE_NUMBER")}</Form.Label>
+                    <Form.Label>
+                      {t("TELEPHONE_NUMBER")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register(
                         "telephoneNumber",
@@ -256,7 +262,10 @@ function SupplierModal({
                 </Col>{" "}
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("ADDRESS")}</Form.Label>
+                    <Form.Label>
+                      {t("ADDRESS")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register("address", validation.address)}
                       isInvalid={!!formState.errors.address}
@@ -271,7 +280,10 @@ function SupplierModal({
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("TAX_ID")}</Form.Label>
+                    <Form.Label>
+                      {t("TAX_ID")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register("tax_id", validation.tax_id)}
                       isInvalid={!!formState.errors.tax_id}
@@ -286,7 +298,10 @@ function SupplierModal({
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>{t("CODE_SUPPLIER")}</Form.Label>
+                    <Form.Label>
+                      {t("CODE_SUPPLIER")}
+                      {isRequired()}
+                    </Form.Label>
                     <Form.Control
                       {...register("code_supplier", validation.code_supplier)}
                       isInvalid={!!formState.errors.code_supplier}
@@ -305,7 +320,10 @@ function SupplierModal({
                 <Row className="formInputSpace">
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
-                      <Form.Label>{t("PERSON_NAME")}</Form.Label>
+                      <Form.Label>
+                        {t("PERSON_NAME")}
+                        {isRequired()}
+                      </Form.Label>
                       <Form.Control
                         {...register("person_1_name", validation.person_1_name)}
                         isInvalid={!!formState.errors.person_1_name}
@@ -320,7 +338,10 @@ function SupplierModal({
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
-                      <Form.Label>{t("EMAIL")}</Form.Label>
+                      <Form.Label>
+                        {t("EMAIL")}
+                        {isRequired()}
+                      </Form.Label>
                       <Form.Control
                         {...register(
                           "person_1_email",
@@ -338,7 +359,10 @@ function SupplierModal({
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
-                      <Form.Label>{t("CONTACT_NUMBER")}</Form.Label>
+                      <Form.Label>
+                        {t("CONTACT_NUMBER")}
+                        {isRequired()}
+                      </Form.Label>
                       <PhoneInput
                         {...register("person_1_phn", validation.person_1_phn)}
                         country={"us"}
@@ -350,7 +374,7 @@ function SupplierModal({
                         {!phone1 && formState.errors.person_1_phn?.message}
                         {phone1 &&
                           phone1.length <= 4 &&
-                          "Phone number must have 5 characters"}
+                          "Contact number must be at least 5 characters."}
                       </div>
                     </Form.Group>
                   </Col>
@@ -361,7 +385,10 @@ function SupplierModal({
                 <Row className="formInputSpace">
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
-                      <Form.Label>{t("PERSON_NAME")}</Form.Label>
+                      <Form.Label>
+                        {t("PERSON_NAME")}
+                        {isRequired()}
+                      </Form.Label>
                       <Form.Control
                         {...register("person_2_name", validation.person_2_name)}
                         isInvalid={!!formState.errors.person_2_name}
@@ -376,7 +403,10 @@ function SupplierModal({
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
-                      <Form.Label>{t("EMAIL")}</Form.Label>
+                      <Form.Label>
+                        {t("EMAIL")}
+                        {isRequired()}
+                      </Form.Label>
                       <Form.Control
                         {...register(
                           "person_2_email",
@@ -394,7 +424,10 @@ function SupplierModal({
                   </Col>
                   <Col lg={6}>
                     <Form.Group className="LoginInput">
-                      <Form.Label>{t("CONTACT_NUMBER")}</Form.Label>
+                      <Form.Label>
+                        {t("CONTACT_NUMBER")}
+                        {isRequired()}
+                      </Form.Label>
                       <PhoneInput
                         {...register("person_2_phn", validation.person_2_phn)}
                         country={"us"}
@@ -406,7 +439,7 @@ function SupplierModal({
                         {!phone2 && formState.errors.person_2_phn?.message}
                         {phone2 &&
                           phone2.length <= 4 &&
-                          "Phone number must have 5 characters"}
+                          "Contact number must be at least 5 characters."}
                       </div>
                     </Form.Group>
                   </Col>

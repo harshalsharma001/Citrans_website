@@ -219,7 +219,7 @@ function Dashboard() {
 
               <Accordion.Item eventKey="1" className="mb-3">
                 <Accordion.Header className={styles.accordianHeader}>
-                  <p>{t("SUPPLIER")}</p>
+                  <p>{t("SUPPLIERS")}</p>
                 </Accordion.Header>
 
                 <Accordion.Body>

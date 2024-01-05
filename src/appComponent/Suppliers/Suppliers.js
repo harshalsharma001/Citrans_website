@@ -6,7 +6,6 @@ import styles from "./Suppliers.module.css";
 import SupplierModal from "./SupplierModal";
 import Footer from "../Footer/Footer";
 import { useTranslation } from "react-i18next";
-import { suppliersListData } from "../../mockData";
 import ConfirmModal from "../../Common/ConfirmModal";
 import { Col, Form, Row } from "react-bootstrap";
 import CitransApi from "../../helpers/Api";
@@ -29,10 +28,6 @@ function Suppliers() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isEdit, setIsEdit] = useState(false);
   const [isView, setIsView] = useState(false);
-  const [isDeleting, setIsDeleting] = useState({
-    status: false,
-    deleteId: "",
-  });
   const [show, setShow] = useState(false);
 
   const fetchSuppliersList = () => {
@@ -90,24 +85,15 @@ function Suppliers() {
     });
   };
 
-  const handelEdit = (value) => {
-    setIsEdit(true);
-    setSelectedItem(value);
-    setShow(true);
-  };
-
-  const handelRemove = (contactNumber) => {
-    setIsDeleting({ status: true, deleteId: contactNumber });
-  };
-
-  const confirmClose = () => setIsDeleting(false);
-
-  const handleCloseConfirm = () => {
-    const updatedLists = filteredLists.filter(
-      (item) => item.contactNumber !== isDeleting.deleteId
-    );
-    setFilteredLists(updatedLists);
-    setIsDeleting({ ...isDeleting, status: false });
+  const handelEdit = (supplier_id) => {
+    setIsloading(true);
+    let res = CitransApi.getSuppliersDetails(userToken, supplier_id);
+    res.then((data) => {
+      setIsEdit(true);
+      setSelectedItem(data.data);
+      setShow(true);
+      setIsloading(false);
+    });
   };
 
   const changeSupplierStatus = (id, status) => {
@@ -119,7 +105,11 @@ function Suppliers() {
       setIsloading(false);
       const responseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
-        Toster(t("STATUS_UPDATE"), "success");
+        if (status) {
+          Toster(`${t("SUPPLIER")} ${t("ACTIVE_SUCCESS")}`, "success");
+        } else {
+          Toster(`${t("SUPPLIER")} ${t("IN_ACTIVE_SUCCESS")}`, "success");
+        }
         fetchSuppliersList();
       } else {
         Toster(t(responseCode), "error");
@@ -170,9 +160,8 @@ function Suppliers() {
                   </Form.Group>
                 </Col>
               </Row>
-
               {Array.isArray(filteredLists) &&
-                filteredLists?.map((value) => (
+                filteredLists.map((value) => (
                   <div className={styles.suppliersCard}>
                     <div className={styles.suppliersCardHead}>
                       <h3>{value.name}</h3>
@@ -210,12 +199,12 @@ function Suppliers() {
                             color="#626262"
                             width="24"
                             height="24"
-                            onClick={() => handelEdit(value)}
+                            onClick={() => handelEdit(value.supplier_id)}
                           />
                         </p>
                         {value.status === STATUS.ACTIVE ? (
                           <p
-                            className={styles.iconsClassDelete}
+                            className={styles.iconsClassDetails}
                             title={t("IN_ACTIVE")}
                           >
                             <Icon
@@ -255,7 +244,9 @@ function Suppliers() {
                     </div>
                   </div>
                 ))}
-              {filteredLists.length == 0 && <div>{t("RESULT_NOT_FOUND")}</div>}
+              {filteredLists.length == 0 && searchTerm && (
+                <div>{t("RESULT_NOT_FOUND")}</div>
+              )}
             </div>
           </div>
         </div>
@@ -268,15 +259,7 @@ function Suppliers() {
           handleClose={handleClose}
           show={show}
           data={selectedItem}
-          filteredLists={filteredLists}
-          setFilteredLists={setFilteredLists}
           fetchSuppliersList={fetchSuppliersList}
-        />
-        <ConfirmModal
-          title={"Are you sure to delete!"}
-          show={isDeleting.status}
-          handleCloseConfirm={handleCloseConfirm}
-          confirmClose={confirmClose}
         />
       </section>
     </>

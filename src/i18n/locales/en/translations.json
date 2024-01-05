@@ -203,7 +203,8 @@
   "START_DATE": "Start date",
   "END_DATE": "End date",
   "INVENTORY": "Inventory",
-  "SUPPLIER": "Suppliers",
+  "SUPPLIER": "Supplier",
+  "SUPPLIERS": "Suppliers",
   "REPORTS_FOR_TRANSPORTATION": "Reports for Transportation",
   "REPORTS_FOR_FINANCIAL": "Reports for Financial",
   "ENTER_EMAIL": "Enter email",
@@ -305,9 +306,12 @@
   "CLICK_TO_INACTIVE": "Click to inactive",
   "STATUS_UPDATED": "Inventory active succesfully",
   "STATUS_INAVTIVE": "Inventory inactive succesfully",
+  "ACTIVE_SUCCESS": "active successfully.!",
+  "IN_ACTIVE_SUCCESS": "inactive successfully.!",
+  "UPDATE_SUCCESS": "updated successfully.!",
   "ACTIVE": "Active",
   "IN_ACTIVE": "In active",
   "STATUS_UPDATE": "Status updated succesfully.",
   "RESULT_NOT_FOUND": "Does not found any results.!",
-  "ADDED_SUCCESS": "Added succesfully."
+  "ADDED_SUCCESS": "added succesfully."
 }
