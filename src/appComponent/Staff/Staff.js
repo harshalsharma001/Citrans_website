@@ -3,22 +3,38 @@ import TopHeader from "../TopHeader/TopHeader";
 import Sidebar from "../Sidebar/Sidebar";
 import Footer from "../Footer/Footer";
 import { Icon } from "@iconify/react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Row, Col } from "react-bootstrap";
 import AddStaff from "./AddStaff/AddStaff";
-import DetailOfStaff from "./DetailOfStaff";
 import { useTranslation } from "react-i18next";
 import DeleteAlert from "./AddStaff/DeleteAlert";
 import { Button } from "react-bootstrap";
 import Form from "react-bootstrap/Form";
 import { Stack } from "react-bootstrap";
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { userLogoutClear } from "../../Redux/Slices/userSlice";
+import CitransApi from "../../helpers/Api.js";
+import { STATUS_CODES } from "../../Utils/StatusCode.js";
+import { STATUS_MSG } from "../../Utils/StatusMsg.js";
+import Toster from "../../Utils/Toster.js";
+import Loader from "../../Common/LoadingSpinner.js";
+import { LOGGED_IN } from "../../Utils/Constants.js";
 
 function StaffList() {
+  const isAuthenticated = useSelector((state) => state.user.userToken);
+
+  const dispatch = useDispatch();
+
   const { t } = useTranslation();
 
   const [show, setShow] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
-  const [showDetail, setShowDetail] = useState(false);
+
+  const [dataForUpdate, setDataForUpdate] = useState();
+
+  const [staffList, setStaffList] = useState([]);
+  const [isloading, setIsloading] = useState(true);
 
   const [items, setItems] = useState([
     {
@@ -71,46 +87,28 @@ function StaffList() {
     },
   ]);
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("abc@demo.com");
-  const [contact, setContact] = useState();
-  const [location, setLocation] = useState("");
-  const [password, setPassword] = useState("");
-  const [con_password, setCon_password] = useState("");
-  const [editIndex, setEditIndex] = useState(-1);
+  const [editIndex, setEditIndex] = useState();
+  const [isView, setIsView] = useState(false);
+  const [staffId, setStaffId] = useState();
   const [deleteIndex, setDeleteIndex] = useState();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const filteredItems = items.filter((val) => {
-    const search = searchTerm.toLowerCase();
-    return (
-      val.name.toLowerCase().includes(search) ||
-      val.email.toLowerCase().includes(search) ||
-      val.number.toString().includes(search)
-    );
-  });
+
+  const filteredItems = Array.isArray(staffList)
+    ? staffList.filter((val) => {
+        const search = searchTerm.toLowerCase();
+        return (
+          val.name.toLowerCase().includes(search) ||
+          val.email.toLowerCase().includes(search) ||
+          val.phn.toString().includes(search)
+        );
+      })
+    : [];
 
   const handleClose = () => {
     setShow(false);
-    setEditIndex(-1);
-    setName("");
-    setEmail("");
-    setLocation("");
-    setContact();
-    setPassword();
-    setCon_password();
-  };
-  const handleShow = () => {
-    setShow(true);
-  };
-  const handleAdd = () => {
-    setShow(true);
-    setName("");
-    setEmail("");
-    setContact();
-    setLocation(" ");
-    setPassword("");
-    setCon_password("");
+    setEditIndex();
+    setDataForUpdate();
   };
 
   const handleCloseDelete = () => {
@@ -119,21 +117,6 @@ function StaffList() {
 
   const handleShowDelete = () => setShowDelete(true);
 
-  const handleCloseDetail = () => {
-    setShowDetail(false);
-  };
-
-  const handleShowDetail = (index) => {
-    const itemToEdit = items[index];
-    setName(itemToEdit.name);
-    setEmail(itemToEdit.email);
-    setLocation(itemToEdit.location);
-    setCon_password(itemToEdit.conform_password);
-    setPassword(itemToEdit.password);
-    setContact(itemToEdit.number);
-    setShowDetail(true);
-  };
-
   const handleDeleteItem = () => {
     const updatedItems = items.filter((_, i) => i !== deleteIndex);
     setItems(updatedItems);
@@ -141,20 +124,70 @@ function StaffList() {
     setEditIndex(-1);
   };
 
-  const handleEditItem = (index) => {
-    const itemToEdit = items[index];
-    setName(itemToEdit.name);
-    setEmail(itemToEdit.email);
-    setLocation(itemToEdit.location);
-    setCon_password(itemToEdit.conform_password);
-    setPassword(itemToEdit.password);
-    setContact(itemToEdit.number);
-    setEditIndex(index);
-    handleShow();
+  const handleEditItem = (data) => {
+    setEditIndex(-1);
+    setShow(true);
+    setIsView(false);
+    setDataForUpdate(data);
   };
+
+  const handleShowDetail = (data) => {
+    setEditIndex(0);
+    setShow(true);
+    setIsView(true);
+    setDataForUpdate(data);
+  };
+
+  const handleAdd = () => {
+    setEditIndex(1);
+    setShow(true);
+    setIsView(false);
+  };
+
+  const handleGetStaffDetail = () => {
+    let res = CitransApi.getStaffDetails(isAuthenticated);
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setStaffList(data.data);
+
+        setIsloading(false);
+      }
+    });
+  };
+
+  const handleResendInvitation = (id) => {
+    setIsloading(true);
+
+    let res = CitransApi.resendInvitation(isAuthenticated, id);
+    res.then((response) => {
+      setIsloading(false);
+      const ResponseCode = STATUS_MSG[response.data?.code];
+      if (response.code === STATUS_CODES.SUCCESS) {
+        setIsloading(false);
+        Toster(t("RESEND_INVITATION"), "success");
+        handleGetStaffDetail();
+        handleClose();
+      } else {
+        setIsloading(false);
+        Toster(t(ResponseCode), "error");
+        handleClose();
+      }
+    });
+  };
+
+  useEffect(() => {
+    handleGetStaffDetail();
+  }, []);
 
   return (
     <>
+      {isloading ? <Loader /> : null}
       <div>
         <TopHeader />
       </div>
@@ -189,71 +222,81 @@ function StaffList() {
 
           <div className={styles.ContentBody}>
             <Row>
-              {filteredItems.map((val, index) => {
-                return (
-                  <Col lg={6}>
-                    <div className={styles.CardBody}>
-                      <h5>{val.name}</h5>
-                      <p>{val.email}</p>
-                      <p>
-                        {t("CONTACT_NUMBER")} : <span>{val.number}</span>
-                      </p>
+              {Array.isArray(filteredItems) &&
+                filteredItems?.map((val, index) => {
+                  return (
+                    <Col lg={6}>
+                      <div className={styles.CardBody}>
+                        <h5>{val.name}</h5>
+                        <p>{val.email}</p>
+                        <p>
+                          {t("CONTACT_NUMBER")} : <span>+{val.phn}</span>
+                        </p>
 
-                      <div className={styles.iconsClass}>
-                        <Stack direction="horizontal" gap={0}>
-                          <div className="p-2">
-                            <p className={styles.iconsClassEdit}>
-                              <Icon
-                                icon="bxs:user-detail"
-                                color="#626262"
-                                width="24"
-                                height="24"
-                                onClick={() => {
-                                  handleShowDetail(index);
-                                }}
-                              />
-                            </p>
-                          </div>
-                          <div className="p-2">
-                            <p className={styles.iconsClassEdit}>
-                              <Icon
-                                icon="ic:round-edit"
-                                color="#626262"
-                                onClick={() => {
-                                  handleEditItem(index);
-                                }}
-                              />
-                            </p>
-                          </div>
-                          <div className="p-2">
-                            <p className={styles.iconsClassDelete}>
-                              <Icon
-                                icon="ic:baseline-delete"
-                                color="red"
-                                onClick={() => {
-                                  handleShowDelete();
-                                  setDeleteIndex(index);
-                                }}
-                              />
-                            </p>
-                          </div>
-                          <div className="p-2 ms-auto">
-                            {" "}
-                            <Button
-                              className={styles.ResendEmail}
-                              onClick={() => {
-                                alert("send email succesfully");
-                              }}
-                            >
-                              Resend email
-                            </Button>
-                          </div>
-                        </Stack>
+                        <div className={styles.iconsClass}>
+                          <Stack direction="horizontal" gap={0}>
+                            <div className="p-2">
+                              <p className={styles.iconsClassEdit}>
+                                <Icon
+                                  icon="bxs:user-detail"
+                                  color="#626262"
+                                  width="24"
+                                  height="24"
+                                  onClick={() => {
+                                    handleShowDetail(val);
+                                  }}
+                                />
+                              </p>
+                            </div>
+                            {/* <div className="p-2">
+                              <p className={styles.iconsClassEdit}>
+                                <Icon
+                                  icon="ic:round-edit"
+                                  color="#626262"
+                                  onClick={() => {
+                                    handleEditItem(val);
+                                  }}
+                                />
+                              </p>
+                            </div> */}
+                            <div className="p-2">
+                              <p className={styles.iconsClassDelete}>
+                                <Icon
+                                  icon="ic:baseline-delete"
+                                  color="red"
+                                  onClick={() => {
+                                    handleShowDelete();
+                                    setDeleteIndex(index);
+                                    setStaffId(val.id);
+                                  }}
+                                />
+                              </p>
+                            </div>
+
+                            {val.is_logged_in !== LOGGED_IN.IS_LOGED_IN ? (
+                              <div className="p-2 ms-auto">
+                                <Button
+                                  className={styles.ResendEmail}
+                                  onClick={() => {
+                                    handleResendInvitation(val.id);
+                                  }}
+                                >
+                                  {t("RESEND")}
+                                </Button>
+                              </div>
+                            ) : (
+                              ""
+                            )}
+                          </Stack>
+                        </div>
                       </div>
-                    </div>
-                  </Col>
-                );
-              })}
+                    </Col>
+                  );
+                })}
+
+              {filteredItems.length == 0 ? (
+                <div>{t("RESULT_NOT_FOUND")}</div>
+              ) : null}
             </Row>
           </div>
         </div>
@@ -264,37 +307,17 @@ function StaffList() {
       <AddStaff
         show={show}
         handleClose={handleClose}
-        items={items}
-        setItems={setItems}
-        name={name}
-        setName={setName}
-        email={email}
-        setEmail={setEmail}
-        contact={contact}
-        setContact={setContact}
-        location={location}
-        setLocation={setLocation}
-        setPassword={setPassword}
-        password={password}
-        setCon_password={setCon_password}
-        con_password={con_password}
         editIndex={editIndex}
-        setEditIndex={setEditIndex}
+        dataForUpdate={dataForUpdate}
+        isView={isView}
+        handleGetStaffDetail={handleGetStaffDetail}
       />
       <DeleteAlert
         show={showDelete}
         handleClose={handleCloseDelete}
         handleDeleteItem={handleDeleteItem}
-      />
-      <DetailOfStaff
-        show={showDetail}
-        handleClose={handleCloseDetail}
-        name={name}
-        email={email}
-        contact={contact}
-        location={location}
-        password={password}
-        con_password={con_password}
+        staffId={staffId}
+        handleGetStaffDetail={handleGetStaffDetail}
       />
     </>
   );

@@ -5,14 +5,14 @@ export const sanitizeHtmlTags = () => ({
 
 export const validationSchema = {
   companyName: {
-    required: "Please provide a company name.",
+    required: "PLEASE_PROVIDE_COMPANY_NAME",
     // minLength: {
     //   value: 5,
     //   message: "Company name must be at least 5 characters.",
     // },
     maxLength: {
       value: 50,
-      message: "Company name must be less than 50 characters.",
+      message: "COMPANY_NAME_MUST_NOT_LESS_THAN_50_CHARACTER",
     },
     ...sanitizeHtmlTags(),
   },
@@ -29,94 +29,93 @@ export const validationSchema = {
     ...sanitizeHtmlTags(),
   },
   userName: {
-    required: "Please provide a user name.",
+    required: "PROVIDE_USER_NAME",
     // minLength: {
     //   value: 2,
     //   message: "Username must be at least 2 characters.",
     // },
     maxLength: {
       value: 30,
-      message: "Username must be less than 30 characters.",
+      message: "USERNAME_NAME_MUST_LESS_THAN_50_CH",
     },
     ...sanitizeHtmlTags(),
   },
   email: {
-    required: "Please enter email address.",
+    required: "PLEASE_ENTER_EMAIL",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
       message: "Please provide a valid email address.",
     },
     minLength: {
       value: 5,
-      message: "email must be at least 5 characters.",
+      message: "EMAIL_MUST_BE_5_CHARACTER",
     },
     maxLength: {
       value: 100,
-      message: "Email must be less than 100 characters.",
+      message: "EMAIL_NOT_LESS_THAN_100_CHARACTER",
     },
   },
   phoneNumber: {
-    required: "Please provide phone number.",
+    required: "PROVIDE_PHONE_NO",
     minLength: {
       value: 5,
-      message: "Phone no must be at least 5 digit.",
+      message: "PHONE_ATLEAST_5_CH",
     },
     maxLength: {
       value: 15,
-      message: "Phone no must be less than 100 characters.",
+      message: "PHONE_NOT_MORE_THAN_100_CH",
     },
   },
   taxId: {
-    required: "Please provide taxId.",
+    required: "PROVIDE_TAX_ID",
     maxLength: {
       value: 20,
-      message: "TaxId must be less than 20 characters.",
+      message: "TAX_ID_MUST_LESS_THAN_20_CH",
     },
   },
   occupation: {
-    required: "Please provide occupation.",
+    required: "PROVIDE_OCCUPATION",
     minLength: {
       value: 5,
-      message: "Occupation must be at least 5 characters.",
+      message: "OCCUPATION_MUST_5_CH",
     },
     maxLength: {
       value: 50,
-      message: "Occupation must be less than 50 characters.",
+      message: "OCCUPATION_MUST_LESS_THAN_50_CH",
     },
   },
   address: {
-    required: "Please provide an address.",
+    required: "PROVIDE_ADDRESS",
     minLength: {
       value: 5,
-      message: "Address must be at least 5 characters.",
+      message: "ADDRESS_MUST_5_CH",
     },
     maxLength: {
       value: 70,
-      message: "Address must be less than 70 characters.",
+      message: "ADDRESS_NOT_MORE_THAN_70_CH",
     },
     ...sanitizeHtmlTags(),
   },
   password: {
-    required: "Please enter password.",
+    required: "ENTER_PASSWORD",
     minLength: {
       value: 6,
-      message: "Password must be at least 6 characters.",
+      message: "PASSWORD_MUST_6_CH",
     },
     maxLength: {
       value: 12,
-      message: "Password must be less than 12 characters.",
+      message: "PASSWORD_NOT_MORE_THAN_12_CH",
     },
     pattern: {
       value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
-      message:
-        "Password must contain, one uppercase letter, special character and digit",
+      message: "PASSWORD_MUST_CONTAIN",
     },
   },
   passwordForLogin: {
-    required: "Please enter password.",
+    required: "PLEASE_ENTER_PASSWORD",
   },
   confirmPassword: {
-    required: "Password not matched.",
+    required: "PASSWORD_NOT_MATCHED",
     minLength: {
       value: 6,
       message: "Password must be at least 7 characters.",
@@ -139,61 +138,61 @@ export const validationSchema = {
     },
   },
   PRODUCT_USE: {
-    required: "Please provide product use.",
+    required: "PROVIDE_PRODUCT_USE",
     // minLength: {
     //   value: 2,
     //   message: "Product use must be at least 2 characters.",
     // },
     maxLength: {
       value: 150,
-      message: "Product use must be less than 150 characters.",
+      message: "PRODUCT_NOT_MORE_THAN_15_CH",
     },
     ...sanitizeHtmlTags(),
   },
   MATERIAL_TYPE: {
-    required: "Please select material type.",
+    required: "SELECT_MATERIAL_TYPE",
   },
   MATERIAL_REFERENCE: {
-    required: "Please provide material reference.",
+    required: "PROVIDE_MATERIAL_REFERENCE",
     // minLength: {
     //   value: 5,
     //   message: "Material reference must be at least 5 characters.",
     // },
     maxLength: {
       value: 100,
-      message: "Material reference must be less than 100 characters.",
+      message: "MATERIAL_REF_NOT_MORE_THAN_100_CH",
     },
     ...sanitizeHtmlTags(),
   },
   PRODUCT_CODE: {
-    required: "Please provide product code.",
+    required: "PROVIDE_PRODUCT_CODE",
     // minLength: {
     //   value: 5,
     //   message: "Product code must be at least 5 characters.",
     // },
     maxLength: {
       value: 50,
-      message: "Product code must be less than 50 characters.",
+      message: "PRODUCT_CODE_NOT_MORE_THAN_50_CH",
     },
   },
   Location: {
-    required: "Please select location.",
+    required: "SELECT_LOCATION",
   },
   Position: {
     required: "Please select position.",
   },
   Inventory_Unit: {
-    required: "Please select unit of inventory.",
+    required: "INVENTORY_UNIT",
   },
   PRODUCT_DESCRIPTION: {
-    required: "Please provide product description.",
+    required: "PROVIDE_DESCRIPTION",
     // minLength: {
     //   value: 2,
     //   message: "Product description must be at least 2 characters.",
     // },
     maxLength: {
       value: 200,
-      message: "Product reference must be less than 200 characters.",
+      message: "PRODUCT_DESCRIPTION_NOT_MORE_THAN_200_CH",
     },
 
     ...sanitizeHtmlTags(),
@@ -234,5 +233,31 @@ export const validationSchema = {
   SpecialNote: {
     required: "Note is require",
   },
-  // Add validation rules for other fields...
+
+  // ==================STAFF================
+  StaffName: {
+    required: "PROVIDE_STAFF_NAME",
+    maxLength: {
+      value: 50,
+      message: "STAFF_NOT_MORE_THAN_50_CH",
+    },
+  },
+  StaffEmail: {
+    required: "PLEASE_ENTER_EMAIL",
+    pattern: {
+      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
+    },
+  },
+  StaffContact: {
+    required: "PROVIDE_PHONE_NO",
+    minLength: {
+      value: 5,
+      message: "PHONE_ATLEAST_5_CH",
+    },
+    maxLength: {
+      value: 15,
+      message: "PHONE_NOT_MORE_THAN_15_CH", // Adjusted to match the message key
+    },
+  },
 };

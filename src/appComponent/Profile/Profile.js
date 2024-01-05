@@ -10,8 +10,11 @@ import { Icon } from "@iconify/react";
 import AddMore from "./AddMore";
 import UploadImg from "../../Assests/Images/UploadImg.svg";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import { USER_TYPE } from "../../Utils/Constants";
 
 function Profile() {
+  const userDetail = useSelector((state) => state.user.currentUser);
   const { t } = useTranslation();
   const [key, setKey] = useState("first");
   const [showaddMore, setShowaddMore] = useState(false);
@@ -160,16 +163,24 @@ function Profile() {
                           {t("ACCOUNT_EMAIL")}
                         </Nav.Link>
                       </Nav.Item>
-                      <Nav.Item>
-                        <Nav.Link
-                          className={`${styles.profileTabsLink} ${
-                            key === "third" ? styles.profileTabsLinkActive : ""
-                          } `}
-                          eventKey="third"
-                        >
-                          {t("SIGNATURE")}
-                        </Nav.Link>
-                      </Nav.Item>
+
+                      {/* UPLOAD_SIGNATURE */}
+                      {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
+                        <Nav.Item>
+                          <Nav.Link
+                            className={`${styles.profileTabsLink} ${
+                              key === "third"
+                                ? styles.profileTabsLinkActive
+                                : ""
+                            } `}
+                            eventKey="third"
+                          >
+                            {t("SIGNATURE")}
+                          </Nav.Link>
+                        </Nav.Item>
+                      ) : (
+                        ""
+                      )}
                     </Nav>
                   </Col>
                 </Row>

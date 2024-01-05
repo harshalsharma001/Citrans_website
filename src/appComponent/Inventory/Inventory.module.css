@@ -219,11 +219,9 @@
 .CrossIcon {
   z-index: 1;
   color: red;
+  background-color: rgb(225, 225, 225);
 }
-.CrossIcon :hover {
-  color: red;
-  /* z-index: 1; */
-}
+
 .requiredAsterisk {
   color: rgba(238, 67, 67, 0.877);
 }

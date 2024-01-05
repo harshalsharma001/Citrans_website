@@ -213,19 +213,6 @@ function InventoryList() {
                               />
                             </p>
 
-                            {/* <p className={styles.iconsClassSwitch}>
-                              <Form.Check // prettier-ignore
-                                type="switch"
-                                id="custom-switch"
-                                style={{ paddingLeft: "45px" }}
-                                onChange={() => {
-                                  handleUpdateStatus(
-                                    status_true,
-                                    item.inventory_id
-                                  );
-                                }}
-                              />
-                            </p> */}
                             <p className={styles.iconsClassSwitch}>
                               <div className={styles.imgSet}>
                                 <img
@@ -242,15 +229,6 @@ function InventoryList() {
                                 ></img>
                               </div>
                             </p>
-                            {/* <p className={styles.iconsClassDelete}>
-                              <Icon
-                                icon="ic:baseline-delete"
-                                color="red"
-                                width="24"
-                                height="24"
-                                onClick={() => handelRemove(item.PRODUCT_CODE)}
-                              />
-                            </p> */}
                           </div>
                           <hr />
                         </div>
@@ -295,20 +273,7 @@ function InventoryList() {
                                 onClick={() => handelEdit(item)}
                               />
                             </p>
-                            {/* <p className={styles.iconsClassSwitch}>
-                              <Form.Check // prettier-ignore
-                                type="switch"
-                                id="custom-switch"
-                                style={{ paddingLeft: "45px" }}
-                                defaultChecked="true"
-                                onChange={() => {
-                                  handleUpdateStatus(
-                                    status_false,
-                                    item.inventory_id
-                                  );
-                                }}
-                              />
-                            </p> */}
+
                             <p className={styles.iconsClassSwitch}>
                               <div className={styles.imgSet}>
                                 <img
@@ -325,15 +290,6 @@ function InventoryList() {
                                 ></img>
                               </div>
                             </p>
-                            {/* <p className={styles.iconsClassDelete}>
-                              <Icon
-                                icon="ic:baseline-delete"
-                                color="red"
-                                width="24"
-                                height="24"
-                                onClick={() => handelRemove(item.PRODUCT_CODE)}
-                              />
-                            </p> */}
                           </div>
                           <hr />
                         </div>
@@ -343,7 +299,7 @@ function InventoryList() {
                 })}
               </>
             ) : null}
-            {filteredItems.length === 0 ? <p>no match found</p> : null}
+            {filteredItems.length === 0 ? <p>no data found</p> : null}
           </div>
         </div>
       </div>

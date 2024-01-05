@@ -29,6 +29,7 @@ import Loader from "../../Common/LoadingSpinner.js";
 import Toster from "../../Utils/Toster.js";
 import { STATUS_CODES } from "../../Utils/StatusCode.js";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
+import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey.js";
 
 function SignUpPage() {
   const { register, handleSubmit, setValue, formState, setError, getValues } =
@@ -65,9 +66,6 @@ function SignUpPage() {
   const [isVisible2, setIsVisible2] = useState(false);
   const [isLoading, setIsloading] = useState(false);
 
-  const customs_treatment = "customs_treatment";
-  const customs_regime = "customs_regime";
-
   const handelPhoneChange = (phone) => {
     setPhone(phone);
     setValue("phoneNumber", phone);
@@ -84,10 +82,10 @@ function SignUpPage() {
     console.log("chala");
     let res = CitransApi.getMetaData(dataKey);
     res.then((data) => {
-      if (dataKey == customs_treatment) {
+      if (dataKey == MetaDetaKey.CUSTOM_TREATMENT) {
         setCustomTreat(data.data.customs_treatment);
         setTreatmentPopUp(true);
-      } else if (dataKey == customs_regime) {
+      } else if (dataKey == MetaDetaKey.customs_regime) {
         setCustomRegime(data.data.customs_regime);
         setRegimePopUp(true);
       }
@@ -176,7 +174,7 @@ function SignUpPage() {
                           isInvalid={!!formState.errors.companyName}
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.companyName?.message}
+                          {t(formState.errors.companyName?.message)}
                         </Form.Control.Feedback>
                         <BsBuildings />
                       </Form.Group>
@@ -193,7 +191,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.userName?.message}
+                          {t(formState.errors.userName?.message)}
                         </Form.Control.Feedback>
                         <FiUser />
                       </Form.Group>
@@ -209,7 +207,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.email?.message}
+                          {t(formState.errors.email?.message)}
                         </Form.Control.Feedback>
                         <MdOutlineMail />
                       </Form.Group>
@@ -227,10 +225,10 @@ function SignUpPage() {
                           onChange={(phone) => handelPhoneChange(phone)}
                         />
                         <div className="validateError">
-                          {!phone && formState.errors.phoneNumber?.message}
+                          {!phone && t(formState.errors.phoneNumber?.message)}
                           {phone &&
                             phone.length <= 4 &&
-                            "Phone number must have 5 characters"}
+                            t("PHONE_ATLEAST_5_CH")}
                         </div>
                         <Icon
                           icon="solar:phone-outline"
@@ -248,12 +246,9 @@ function SignUpPage() {
 
                           <p
                             onClick={() => {
-                              HandlegetMetaData(customs_treatment);
+                              HandlegetMetaData(MetaDetaKey.CUSTOM_TREATMENT);
                             }}
                           >
-                            {/* {customs.treatment.length > 0
-                              ? customs.treatment.join(", ")
-                              : `${t("SELECT")} ${t("CUSTOMS_TREATMENT")}`} */}
                             {customfield === "" ? (
                               <>
                                 {t("SELECT")} {t("CUSTOMS_TREATMENT")}
@@ -264,7 +259,7 @@ function SignUpPage() {
                           </p>
                           {customfield === "" && formState.isSubmitted && (
                             <div className="validateError">
-                              Please select custom treatment.
+                              {t("SELECT_CUSTOM_TREATMENT")}
                             </div>
                           )}
                           <Icon
@@ -284,7 +279,7 @@ function SignUpPage() {
                           <Form.Label>{t("CUSTOMS_REGIME")}</Form.Label>
                           <p
                             onClick={() => {
-                              HandlegetMetaData(customs_regime);
+                              HandlegetMetaData(MetaDetaKey.customs_regime);
                             }}
                           >
                             {regimefield === "" ? (
@@ -297,7 +292,7 @@ function SignUpPage() {
                           </p>
                           {regimefield === "" && formState.isSubmitted && (
                             <div className="validateError">
-                              Please select custom regime.
+                              {t("SELECT_CUSTOM_REGIME")}
                             </div>
                           )}
                           <Icon
@@ -323,7 +318,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.taxId?.message}
+                          {t(formState.errors.taxId?.message)}
                         </Form.Control.Feedback>
                         <BsFileEarmarkBarGraph />
                       </Form.Group>
@@ -344,7 +339,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.occupation?.message}
+                          {t(formState.errors.occupation?.message)}
                         </Form.Control.Feedback>
                         <Icon
                           icon="mdi:user-search-outline"
@@ -367,7 +362,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.address?.message}
+                          {t(formState.errors.address?.message)}
                         </Form.Control.Feedback>
                         <Icon
                           icon="carbon:location"
@@ -400,7 +395,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.password?.message}
+                          {t(formState.errors.password?.message)}
                         </Form.Control.Feedback>
                         {isVisible ? (
                           <FaRegEye onClick={() => setIsVisible(false)} />

@@ -156,7 +156,6 @@ function InventoryModal({
   };
 
   const handleFileChangeforMsds = (e) => {
-    console.log("chala");
     setIsMsdsUpload(true);
     const file = e.target.files[0];
 
@@ -384,7 +383,7 @@ function InventoryModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.PRODUCT_USE?.message}
+                      {t(formState.errors.PRODUCT_USE?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -420,7 +419,7 @@ function InventoryModal({
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.MATERIAL_TYPE?.message}
+                      {t(formState.errors.MATERIAL_TYPE?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -443,7 +442,7 @@ function InventoryModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.MATERIAL_REFERENCE?.message}
+                      {t(formState.errors.MATERIAL_REFERENCE?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -465,7 +464,7 @@ function InventoryModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.PRODUCT_CODE?.message}
+                      {t(formState.errors.PRODUCT_CODE?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -498,7 +497,7 @@ function InventoryModal({
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.Location?.message}
+                      {t(formState.errors.Location?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -536,7 +535,7 @@ function InventoryModal({
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.Inventory_Unit?.message}
+                      {t(formState.errors.Inventory_Unit?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -560,7 +559,7 @@ function InventoryModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.PRODUCT_DESCRIPTION?.message}
+                      {t(formState.errors.PRODUCT_DESCRIPTION?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
