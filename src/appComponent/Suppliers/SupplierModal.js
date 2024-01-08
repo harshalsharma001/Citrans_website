@@ -31,11 +31,21 @@ function SupplierModal({
   const [phone, setPhone] = useState("");
   const [phone1, setPhone1] = useState("");
   const [phone2, setPhone2] = useState("");
+  const [dialCode, setDialCode] = useState({
+    dialcd: "",
+    person_1_dialcd: "",
+    person_2_dialcd: "",
+  });
   const userToken = useSelector((state) => state.user.userToken);
   const [isloading, setIsloading] = useState(false);
 
   useEffect(() => {
     if (isEdit || isView) {
+      setDialCode({
+        dialcd: data.phone_dial_code,
+        person_1_dialcd: data.authorized_persons[0].phone_dial_code,
+        person_2_dialcd: data.authorized_persons[1].phone_dial_code,
+      });
       const fieldValues = Object.entries(data).map(([name, value]) => ({
         name,
         value,
@@ -96,19 +106,20 @@ function SupplierModal({
     postData.append("tax_id", formData.tax_id);
     postData.append("code_supplier", formData.code_supplier);
     postData.append("phn", formData.contactNumber);
-    postData.append("dialcd", "+91");
+    postData.append("dialcd", dialCode.dialcd);
     postData.append("telephone", formData.telephoneNumber);
     postData.append("person_1_name", formData.person_1_name);
     postData.append("person_2_name", formData.person_2_name);
     postData.append("person_1_email", formData.person_1_email);
     postData.append("person_2_email", formData.person_2_email);
-    postData.append("person_1_dialcd", "+91");
-    postData.append("person_2_dialcd", "+91");
+    postData.append("person_1_dialcd", dialCode.person_1_dialcd);
+    postData.append("person_2_dialcd", dialCode.person_2_dialcd);
     postData.append("person_1_phn", formData.person_1_phn);
     postData.append("person_2_phn", formData.person_2_phn);
 
     let res = CitransApi.addSuppliersData(userToken, postData);
     res.then((response) => {
+      setDialCode({});
       setIsloading(false);
       const responseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
@@ -144,23 +155,27 @@ function SupplierModal({
     setPhone("");
     setPhone1("");
     setPhone2("");
+    setDialCode({});
   };
 
-  const handelNumberChange = (phone) => {
+  const handelNumberChange = (phone, data) => {
+    setDialCode({ ...dialCode, dialcd: "+" + data.dialCode });
     setPhone(phone);
     setValue("contactNumber", phone, {
       shouldValidate: true,
     });
   };
 
-  const handelNumberChange1 = (phone) => {
+  const handelNumberChange1 = (phone, data) => {
+    setDialCode({ ...dialCode, person_1_dialcd: "+" + data.dialCode });
     setPhone1(phone);
     setValue("person_1_phn", phone, {
       shouldValidate: true,
     });
   };
 
-  const handelNumberChange2 = (phone) => {
+  const handelNumberChange2 = (phone, data) => {
+    setDialCode({ ...dialCode, person_2_dialcd: "+" + data.dialCode });
     setPhone2(phone);
     setValue("person_2_phn", phone, {
       shouldValidate: true,
@@ -196,7 +211,7 @@ function SupplierModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.name?.message}
+                      {t(formState.errors.name?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -214,7 +229,7 @@ function SupplierModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.email?.message}
+                      {t(formState.errors.email?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -229,13 +244,15 @@ function SupplierModal({
                       {...register("contactNumber", validation.contactNumber)}
                       value={phone}
                       country={"us"}
-                      onChange={(phone) => handelNumberChange(phone)}
+                      onChange={(phone, data) =>
+                        handelNumberChange(phone, data)
+                      }
                     />
                     <div className="validateError">
-                      {!phone && formState.errors.contactNumber?.message}
+                      {!phone && t(formState.errors.contactNumber?.message)}
                       {phone &&
                         phone.length <= 4 &&
-                        "Contact number must be at least 5 characters."}
+                        t("CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS")}
                     </div>
                   </Form.Group>
                 </Col>
@@ -256,7 +273,7 @@ function SupplierModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.telephoneNumber?.message}
+                      {t(formState.errors.telephoneNumber?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>{" "}
@@ -274,7 +291,7 @@ function SupplierModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.address?.message}
+                      {t(formState.errors.address?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -292,7 +309,7 @@ function SupplierModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.tax_id?.message}
+                      {t(formState.errors.tax_id?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -310,7 +327,7 @@ function SupplierModal({
                       disabled={isView}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.code_supplier?.message}
+                      {t(formState.errors.code_supplier?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -332,7 +349,7 @@ function SupplierModal({
                         disabled={isView}
                       />
                       <Form.Control.Feedback type="invalid">
-                        {formState.errors.person_1_name?.message}
+                        {t(formState.errors.person_1_name?.message)}
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
@@ -353,7 +370,7 @@ function SupplierModal({
                         disabled={isView}
                       />
                       <Form.Control.Feedback type="invalid">
-                        {formState.errors.person_1_email?.message}
+                        {t(formState.errors.person_1_email?.message)}
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
@@ -367,14 +384,16 @@ function SupplierModal({
                         {...register("person_1_phn", validation.person_1_phn)}
                         country={"us"}
                         value={phone1}
-                        onChange={(phone) => handelNumberChange1(phone)}
+                        onChange={(phone, data) =>
+                          handelNumberChange1(phone, data)
+                        }
                         disabled={isView}
                       />
                       <div className="validateError">
-                        {!phone1 && formState.errors.person_1_phn?.message}
+                        {!phone1 && t(formState.errors.person_1_phn?.message)}
                         {phone1 &&
                           phone1.length <= 4 &&
-                          "Contact number must be at least 5 characters."}
+                          t("CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS")}
                       </div>
                     </Form.Group>
                   </Col>
@@ -397,7 +416,7 @@ function SupplierModal({
                         disabled={isView}
                       />
                       <Form.Control.Feedback type="invalid">
-                        {formState.errors.person_2_name?.message}
+                        {t(formState.errors.person_2_name?.message)}
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
@@ -418,7 +437,7 @@ function SupplierModal({
                         disabled={isView}
                       />
                       <Form.Control.Feedback type="invalid">
-                        {formState.errors.person_2_email?.message}
+                        {t(formState.errors.person_2_email?.message)}
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
@@ -432,14 +451,16 @@ function SupplierModal({
                         {...register("person_2_phn", validation.person_2_phn)}
                         country={"us"}
                         value={phone2}
-                        onChange={(phone) => handelNumberChange2(phone)}
+                        onChange={(phone, data) =>
+                          handelNumberChange2(phone, data)
+                        }
                         disabled={isView}
                       />
                       <div className="validateError">
-                        {!phone2 && formState.errors.person_2_phn?.message}
+                        {!phone2 && t(formState.errors.person_2_phn?.message)}
                         {phone2 &&
                           phone2.length <= 4 &&
-                          "Contact number must be at least 5 characters."}
+                          t("CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS")}
                       </div>
                     </Form.Group>
                   </Col>

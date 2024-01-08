@@ -294,7 +294,7 @@
   "DEVICE_TYPE_NOT_ALLOWED": "Tipo de dispositivo no permitido.",
   "TOKEN_REQUIRE_AUTHENTICATION": "Se requiere un token para la autenticación.",
   "INVALID_TOKEN": "Token inválido.",
-
+  "VALIDATION_ERROR_CODE": "Error de validacion.",
   "POST": "Inventario agregado exitosamente.",
   "INVENTORY_UPDATE": "Inventario actualizado exitosamente.",
 
@@ -313,5 +313,26 @@
   "IN_ACTIVE": "En activo",
   "STATUS_UPDATE": "Estado actualizado exitosamente.",
   "RESULT_NOT_FOUND": "No encontró ningún resultado.!",
-  "ADDED_SUCCESS": "Agregado exitosamente."
+  "ADDED_SUCCESS": "Agregado exitosamente.",
+
+  "----------VALIDTIONS----------": "----------VALIDTIONS----------",
+
+  "PLEASE_PROVIDE_SUPPLIER_NAME": "Por favor proporcione un nombre de proveedor.",
+  "SUPPLIER_NAME_MUST_BE_LESS_THAN_100_CHARACTERS": "El nombre del proveedor debe tener menos de 100 caracteres.",
+  "PLEASE_PROVIDE_AN_EMAIL_ADDRESS": "Por favor proporcione una dirección de correo electrónico.",
+  "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS": "Por favor ingrese su dirección de correo electrónico válida.",
+  "EMAIL_MUST_BE_LESS_THAN_40_CHARACTERS": "El correo electrónico debe tener menos de 40 caracteres.",
+  "PLEASE_PROVIDE_CONTACT_NUMBER": "Por favor proporcione el número de contacto.",
+  "CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS": "El número de contacto debe tener al menos 5 caracteres.",
+  "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS": "El número de contacto debe tener menos de 15 caracteres.",
+  "PLEASE_PROVIDE_TELEPHONE_NUMBER": "Por favor proporcione el número de teléfono.",
+  "TELEPHONE_NUMBER_MUST_BE_LESS_THAN_20_CHARACTERS": "El número de teléfono debe tener menos de 20 caracteres.",
+  "PLEASE_PROVIDE_ADDRESS": "Por favor proporcione la dirección.",
+  "ADDRESS_MUST_BE_LESS_THAN_250_CHARACTERS": "La dirección debe tener menos de 250 caracteres.",
+  "PLEASE_PROVIDE_TAX_ID": "Por favor proporcione identificación fiscal.",
+  "TAX_ID_MUST_BE_LESS_THAN_20_CHARACTERS": "La identificación fiscal debe tener menos de 20 caracteres.",
+  "PLEASE_PROVIDE_CODE_SUPPLIER": "Proporcione el código del proveedor.",
+  "CODE_SUPPLIER_MUST_BE_LESS_THAN_50_CHARACTERS.": "El proveedor del código debe tener menos de 50 caracteres.",
+  "PLEASE_PROVIDE_PERSON_NAME": "Por favor proporcione el nombre de la persona.",
+  "PERSON_NAME_MUST_BE_LESS_THAN_50_CHARACTERS": "El nombre de la persona debe tener menos de 50 caracteres."
 }

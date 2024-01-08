@@ -8,8 +8,6 @@ export default function Toster(text, status) {
       pauseOnHover: false,
     });
   } else if (status === "error") {
-    // console.log("texttexttext", text);
-
     return toast.error(text, {
       autoClose: 4000,
       toastId: text,

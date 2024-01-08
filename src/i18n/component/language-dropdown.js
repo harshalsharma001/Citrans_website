@@ -24,7 +24,6 @@ const LanguageOption = (props) => {
         onSelect={(eventKey) => handleSelect(eventKey)}
       >
         {languages.map((key) => {
-          console.log("key => ", key.code);
           return (
             <>
               {key.code === selectedLanguage ? (
