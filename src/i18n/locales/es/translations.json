@@ -302,7 +302,7 @@
   "DELETE_SUCCESSFULLY": "Detalle del personal eliminado con éxito",
   "INVENTORY_UPDATE": "Inventario actualizado exitosamente.",
 
-  "SEARCH_FIELD": "Buscar nombre de producto, tipo y más",
+  "SEARCH_FIELD": "Buscar nombre de producto, código y referencia de material",
 
   "SESSION_EXPIRED": "Sesión expirada. Por favor inicie sesión nuevamente.",
 
@@ -319,6 +319,16 @@
   "RESULT_NOT_FOUND": "No encontró ningún resultado.!",
   "ADDED_SUCCESS": "Agregado exitosamente.",
   "SHOWING": "Demostración",
+  "RECORDS": "registros",
+
+  "STAFF_ALREADY_LOGED_IN": "No se pudo reenviar la invitación debido a que el usuario ya inició sesión.",
+  "INVENTORY_FILE_EXTENSION": "Este tipo de archivo no está permitido cargar.",
+  "INVALID_FILE_SIZE": "No cargue archivos demasiado grandes.",
+  "FAILED_TO_SAVE": "¡Ups! No se pudieron agregar detalles debido a un problema con el servidor.",
+
+  "SHOWING": "Demostración",
+  "ENTITY": "entidad",
+  "PAGE": "página",
   "RECORDS": "registros",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
@@ -381,7 +391,5 @@
 
   "PROVIDE_STAFF_NAME": "Por favor proporciona el nombre del personal.",
   "STAFF_NOT_MORE_THAN_50_CH": "El nombre del personal debe tener menos de 50 caracteres.",
-  "RESEND_INVITATION": "Reenviar invitación exitosamente",
-
-  "STAFF_ALREADY_LOGED_IN": "No se pudo reenviar la invitación debido a que el usuario ya inició sesión."
+  "RESEND_INVITATION": "Reenviar invitación exitosamente"
 }

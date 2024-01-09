@@ -6,8 +6,8 @@ import styles from "./Language.module.css";
 const LanguageOption = (props) => {
   const [selectedLanguage, setSelectedLanguage] = useState("en");
   const languages = [
-    { code: "en", label: "English", icon: "circle-flags:us" },
-    { code: "es", label: "Spanish", icon: "circle-flags:es-variant" },
+    { id: "en", code: "en", label: "English", icon: "circle-flags:us" },
+    { id: "es", code: "es", label: "Spanish", icon: "circle-flags:es-variant" },
     // Add more languages as needed
   ];
 
@@ -23,36 +23,23 @@ const LanguageOption = (props) => {
         title={languages.find((lang) => lang.code === props.value).label}
         onSelect={(eventKey) => handleSelect(eventKey)}
       >
-        {languages.map((key) => {
-          return (
-            <>
-              {key.code === selectedLanguage ? (
-                <Dropdown.Item
-                  key={key.code}
-                  eventKey={key.code}
-                  className={styles.languageOptions}
-                  style={{ backgroundColor: "#E3E5E7" }}
-                >
-                  <span className={styles.langIcons}>
-                    <Icon icon={key.icon} color="" width="22" height="22" />
-                  </span>
-                  {key.label}
-                </Dropdown.Item>
-              ) : (
-                <Dropdown.Item
-                  key={key.code}
-                  eventKey={key.code}
-                  className={styles.languageOptions}
-                >
-                  <span className={styles.langIcons}>
-                    <Icon icon={key.icon} color="" width="22" height="22" />
-                  </span>
-                  {key.label}
-                </Dropdown.Item>
-              )}
-            </>
-          );
-        })}
+        {languages.map((lang) => (
+          <Dropdown.Item
+            key={lang.id}
+            eventKey={lang.code}
+            className={`${styles.languageOptions} ${
+              lang.code === selectedLanguage ? styles.selectedLanguage : ""
+            }`}
+            style={{
+              backgroundColor: lang.code === selectedLanguage ? "#E3E5E7" : "",
+            }}
+          >
+            <span className={styles.langIcons}>
+              <Icon icon={lang.icon} color="" width="22" height="22" />
+            </span>
+            {lang.label}
+          </Dropdown.Item>
+        ))}
       </DropdownButton>
     </div>
   );

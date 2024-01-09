@@ -25,6 +25,8 @@ function AddStaff({
   dataForUpdate,
   isView,
   handleGetStaffDetail,
+  setSearchKey,
+  pageNumber,
 }) {
   const { register, handleSubmit, setValue, reset, formState } = useForm({
     mode: "onChange",
@@ -81,13 +83,18 @@ function AddStaff({
       if (response.code === STATUS_CODES.SUCCESS) {
         setIsLoading(false);
         Toster(t("STAFF_POST"), "success");
-        handleGetStaffDetail();
+        handleGetStaffDetail(pageNumber);
         handleClose();
+        setSearchKey("");
         reset();
+        setLocation();
       } else {
         setIsLoading(false);
         Toster(t(ResponseCode), "error");
         handleClose();
+        setLocation();
+        handleGetStaffDetail(pageNumber);
+        setSearchKey("");
         reset();
       }
     });
@@ -209,7 +216,7 @@ function AddStaff({
                       disabled={isView}
                       onChange={(e) => setLocation(e.target.value)}
                     >
-                      <option value="" selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
                       {locationList?.map((val) => {

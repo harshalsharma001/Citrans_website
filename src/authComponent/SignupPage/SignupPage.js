@@ -79,7 +79,7 @@ function SignUpPage() {
 
   const HandlegetMetaData = (data) => {
     const dataKey = data;
-    console.log("chala");
+    // console.log("chala");
     let res = CitransApi.getMetaData(dataKey);
     res.then((data) => {
       if (dataKey == MetaDetaKey.CUSTOM_TREATMENT) {

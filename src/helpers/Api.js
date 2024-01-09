@@ -91,9 +91,24 @@ class CitransApi {
   }
 
   /* ------GET INVENTORY DATA API -----*/
-  static async getInventoryData(authToken) {
+  static async getInventoryData(authToken, pageNumber) {
     let header = { "access-token": ` ${authToken}` };
-    let res = await this.request(`/inventory`, "", "get", header);
+    let res = await this.request(
+      `/inventory?page_no=${pageNumber}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
+  static async searchgetInventoryData(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/inventory?search=${searchKey}`,
+      "",
+      "get",
+      header
+    );
     return res;
   }
 
@@ -180,9 +195,24 @@ class CitransApi {
     return res;
   }
   // ------------GET STAFF DATA------------
-  static async getStaffDetails(authToken) {
+  static async getStaffDetails(authToken, pageNumber) {
     let header = { "access-token": ` ${authToken}` };
-    let res = await this.request(`/staff`, {}, "get", header);
+    let res = await this.request(
+      `/staff?page_no=${pageNumber}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+  static async searchStaffDetails(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/staff?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
     return res;
   }
   // ------------DELETE STAFF DATA------------

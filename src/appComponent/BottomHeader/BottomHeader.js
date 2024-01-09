@@ -32,20 +32,15 @@ function BottomHeader() {
               {/* <div className={styles.navItems}> */}
               {HeaderData.map((item) => (
                 <div key={item.id}>
-                  <Nav.Link href="javascript:;">
-                    {item.name === selectedItem ? (
-                      <NavLink
-                        to={item.link}
-                        className={styles.navItemSelected}
-                      >
-                        {t(item.name)}
-                      </NavLink>
-                    ) : (
-                      <NavLink to={item.link} className={styles.navItems}>
-                        {t(item.name)}
-                      </NavLink>
-                    )}
-                  </Nav.Link>
+                  {item.name === selectedItem ? (
+                    <NavLink to={item.link} className={styles.navItemSelected}>
+                      {t(item.name)}
+                    </NavLink>
+                  ) : (
+                    <NavLink to={item.link} className={styles.navItems}>
+                      {t(item.name)}
+                    </NavLink>
+                  )}
                 </div>
               ))}
               {/* </div> */}

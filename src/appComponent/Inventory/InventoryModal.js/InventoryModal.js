@@ -25,8 +25,9 @@ function InventoryModal({
   isEdit,
   isView,
   data,
-
+  pageNumber,
   handleGetInventoryList,
+  setSearchKey,
 }) {
   const isAuthenticated = useSelector((state) => state.user.userToken);
 
@@ -279,16 +280,18 @@ function InventoryModal({
       const ResponseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         Toster(t("POST"), "success");
-        handleGetInventoryList();
+        handleGetInventoryList(pageNumber);
         handleClose();
         setMsdsSheetpreview("");
         setDataSheetpreview("");
         setDataSheet("");
         setIsDatasheetUpload(false);
+        setSearchKey("");
         setMsds("");
       } else {
         Toster(t(ResponseCode), "error");
-        handleGetInventoryList();
+        handleGetInventoryList(pageNumber);
+        setSearchKey("");
         handleClose();
       }
     });
@@ -318,15 +321,18 @@ function InventoryModal({
       setDataSheetupdate();
       setMsdsupdate();
       setDataSheet(null);
+      setSearchKey("");
       setIsDatasheetUpload(false);
       const ResponseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         Toster(t("INVENTORY_UPDATE"), "success");
-        handleGetInventoryList();
+        handleGetInventoryList(pageNumber);
+        setSearchKey("");
         handleClose();
       } else {
         Toster(t(ResponseCode), "error");
-        handleGetInventoryList();
+        handleGetInventoryList(pageNumber);
+        setSearchKey("");
         handleClose();
       }
     });
@@ -407,7 +413,7 @@ function InventoryModal({
                       disabled={isView}
                       onChange={(e) => setMaterialType(e.target.value)}
                     >
-                      <option value="" selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("MATERIAL_TYPE")}`}
                       </option>
                       {materialTypeList?.map((val) => {
@@ -485,7 +491,7 @@ function InventoryModal({
                       type="text"
                       onChange={(e) => setLocation(e.target.value)}
                     >
-                      <option value="" selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
                       {locationList?.map((val) => {
@@ -521,7 +527,7 @@ function InventoryModal({
                       type="text"
                       onChange={(e) => setInventoryUnit(e.target.value)}
                     >
-                      <option value="" selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("CALLED")}  ${t(
                           "UNIT_OF_INVENTORY"
                         )}`}

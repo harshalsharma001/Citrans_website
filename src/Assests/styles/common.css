@@ -104,6 +104,10 @@
   color: rgba(130, 130, 130, 0.85);
 }
 
+.SearchInput .form-control {
+  padding-right: 8px !important;
+}
+
 .modal-content {
   border-radius: 20px;
   background: #fff;

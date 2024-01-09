@@ -82,14 +82,12 @@ function Footer() {
                 <div className={styles.navigations}>
                   {navigate.map((item) => (
                     <div className={styles.items} key={item.id}>
-                      <Nav.Link href="javascript:;">
-                        <NavLink
-                          className={styles.footerNavigation}
-                          to={item.link}
-                        >
-                          {t(item.name)}
-                        </NavLink>
-                      </Nav.Link>
+                      <NavLink
+                        className={styles.footerNavigation}
+                        to={item.link}
+                      >
+                        {t(item.name)}
+                      </NavLink>
                     </div>
                   ))}
                 </div>

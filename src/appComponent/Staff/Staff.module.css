@@ -77,7 +77,19 @@
   border: 1px solid #3270a0;
   font-size: 14px;
 }
-
+.tableDetail {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.totalRecord {
+  font-size: 15px;
+  color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 @media screen and (max-width: 991px) {
   .SearchField {
     width: 100%;
