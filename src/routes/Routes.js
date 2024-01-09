@@ -27,6 +27,7 @@ import CustomsDetail from "../appComponent/Customs/CustomsDetail";
 import PaymentDetail from "../appComponent/Customs/PaymentDetail";
 import TransportationSubmit from "../appComponent/Transportation/TransportationSubmit";
 import Dashboard from "../appComponent/Dashboard/Dashboard";
+import { USER_TYPE } from "../Utils/Constants";
 
 export const Router = () => {
   const ScrollToTop = () => {
@@ -40,6 +41,7 @@ export const Router = () => {
   };
 
   const isAuthenticated = useSelector((state) => state.user.userToken);
+  const userDetail = useSelector((state) => state.user.currentUser);
 
   const PublicRoute = ({ children }) => {
     return !isAuthenticated ? children : <Navigate to="/dashboard" />;
@@ -69,11 +71,20 @@ export const Router = () => {
           path="/inventory"
           element={<PrivateRoute>{<InventoryList />}</PrivateRoute>}
         />
-        <Route
+        {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
+          <Route
+            exact
+            path="/staff"
+            element={<PrivateRoute>{<StaffList />}</PrivateRoute>}
+          />
+        ) : (
+          ""
+        )}
+        {/* <Route
           exact
           path="/staff"
           element={<PrivateRoute>{<StaffList />}</PrivateRoute>}
-        />
+        /> */}
         <Route
           exact
           path="/suppliers"

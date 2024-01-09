@@ -89,11 +89,7 @@ function LoginPage() {
             </div>
             <div className={styles.LoginSection}>
               <h3>{t("LOGIN_TO_YOUR_ACCOUNT")}</h3>
-              <Form
-                // className={styles.LoginForm}
-                noValidate
-                onSubmit={handleSubmit(handelSubmit)}
-              >
+              <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
                 <Form.Group className="LoginInput">
                   <Form.Label>{t("EMAIL_ID")}</Form.Label>
                   <Form.Control
@@ -108,7 +104,7 @@ function LoginPage() {
                     }}
                   />
                   <Form.Control.Feedback type="invalid">
-                    {formState.errors.email?.message}
+                    {t(formState.errors.email?.message)}
                   </Form.Control.Feedback>
                   <MdOutlineMail />
                 </Form.Group>
@@ -122,18 +118,9 @@ function LoginPage() {
                     isInvalid={!!formState.errors.passwordForLogin}
                     type={isVisible ? "text" : "password"}
                     placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
-                    // onChange={(e) => {
-                    //   setValue(
-                    //     "passwordForLogin",
-                    //     e.target.value.replace(/\s/g, ""),
-                    //     {
-                    //       shouldValidate: true,
-                    //     }
-                    //   );
-                    // }}
                   />
                   <Form.Control.Feedback type="invalid">
-                    {formState.errors.passwordForLogin?.message}
+                    {t(formState.errors.passwordForLogin?.message)}
                   </Form.Control.Feedback>
                   {isVisible ? (
                     <FaRegEye onClick={() => setIsVisible(false)} />

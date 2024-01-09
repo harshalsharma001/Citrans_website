@@ -1,197 +1,140 @@
 import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import { Form, Row, Col } from "react-bootstrap";
 import { IoMdCloseCircle } from "react-icons/io";
-import { Icon } from "@iconify/react";
-import InputGroup from "react-bootstrap/InputGroup";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
-import { locations } from "../../../mockData";
 import { useTranslation } from "react-i18next";
 import { Stack } from "react-bootstrap";
 import { useForm } from "react-hook-form";
-import { sanitizeHtmlTags } from "../../../Common/ValidationSchema";
+import { useSelector } from "react-redux";
+import CitransApi from "../../../helpers/Api.js";
+import { validationSchema } from "../../../Common/ValidationSchema";
+import { MetaDetaKey } from "../../../metaDataKey/MetaDetaKey.js";
+import { STATUS_CODES } from "../../../Utils/StatusCode.js";
+import { STATUS_MSG } from "../../../Utils/StatusMsg.js";
+import Loader from "../../../Common/LoadingSpinner.js";
+import Toster from "../../../Utils/Toster.js";
 
 function AddStaff({
   show,
   handleClose,
-  items,
-  setItems,
   editIndex,
-  setEditIndex,
-  name: initialName,
-  setName,
-  email: initialEmail,
-  setEmail,
-  location: initialLocation,
-  setLocation,
-  contact: initialContact,
-  setContact,
-  password: initialPassword,
-  setPassword,
-  con_password: initialCon_password,
-  setCon_password,
+  dataForUpdate,
+  isView,
+  handleGetStaffDetail,
 }) {
-  const { register, handleSubmit, setValue, formState, setError, getValues } =
-    useForm({
-      mode: "onChange", // Trigger validation on blur
-    });
-
-  const validationSchema = {
-    userName: {
-      required: "Please provide a staff name.",
-      minLength: {
-        value: 5,
-        message: "Staff name must be at least 5 characters.",
-      },
-      maxLength: {
-        value: 40,
-        message: "Staff name must be less than 40 characters.",
-      },
-      ...sanitizeHtmlTags(),
-    },
-    emailval: {
-      required: "Please provide an email address.",
-      pattern: {
-        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-        message: "Please provide a valid email address.",
-      },
-    },
-    passwordval: {
-      required: "Please provide an password",
-      minLength: {
-        value: 5,
-        message: "password must be at least 5 characters.",
-      },
-      maxLength: {
-        value: 14,
-        message: "password should not have more than 14 character",
-      },
-      pattern: {
-        value: /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/,
-        message:
-          "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character.",
-      },
-    },
-    conpasswordval: {
-      required: "Please provide an password",
-      minLength: {
-        value: 5,
-        message: "password must be at least 5 characters.",
-      },
-      maxLength: {
-        value: 14,
-        message: "password should not have more than 14 character",
-      },
-      // pattern: {
-      //   value: /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/,
-      //   message:
-      //     "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character.",
-      // },
-    },
-    phoneNumber: {
-      required: "Please provide phone number.",
-    },
-  };
+  const { register, handleSubmit, setValue, reset, formState } = useForm({
+    mode: "onChange",
+  });
 
   const { t } = useTranslation();
 
-  const [name1, setName1] = useState(initialName || "");
-  const [email1, setEmail1] = useState(initialEmail || "");
-  const [contact1, setContact1] = useState(initialContact);
-  const [location1, setLocation1] = useState(initialLocation || "");
+  const isAuthenticated = useSelector((state) => state.user.userToken);
 
-  const [password1, setPassword1] = useState(initialPassword || "");
-  const [con_password1, setCon_password1] = useState(initialCon_password || "");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const [validated, setValidated] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [dialcode, setDialcode] = useState();
+  const [locationList, setLocationList] = useState([]);
+  const [location, setLocation] = useState();
 
-  const [showPassword, setShowPassword] = useState(false);
+  const handelPhoneChange = (phone, country) => {
+    setPhone(phone);
+    setValue("phoneNumber", phone);
+    setDialcode(country.dialCode);
+  };
 
-  const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
+  useMemo(() => {
+    let res = CitransApi.getMetaData(MetaDetaKey.KEY_FOR_LOCATION);
+    res.then((data) => {
+      setLocationList(data.data.location);
+    });
+  }, []);
+
+  const handleAddItem = (data) => {
+    if (editIndex == 1) {
+      handlePostStaffData(data);
+    } else if (editIndex == -1) {
+      alert("edited");
+    } else {
+      handleClose();
+      reset();
+    }
+  };
+
+  const handlePostStaffData = (formData) => {
+    setIsLoading(true);
+    let Postdata = new FormData();
+    Postdata.append("name", formData.StaffName);
+    Postdata.append("email", formData.StaffEmail);
+    Postdata.append("dialcd", dialcode);
+    Postdata.append("phn", formData.phoneNumber);
+    Postdata.append("location", location);
+
+    let res = CitransApi.addStaffData(isAuthenticated, Postdata);
+    res.then((response) => {
+      setIsLoading(false);
+      const ResponseCode = STATUS_MSG[response.data?.code];
+      if (response.code === STATUS_CODES.SUCCESS) {
+        setIsLoading(false);
+        Toster(t("STAFF_POST"), "success");
+        handleGetStaffDetail();
+        handleClose();
+        reset();
+      } else {
+        setIsLoading(false);
+        Toster(t(ResponseCode), "error");
+        handleClose();
+        reset();
+      }
+    });
   };
 
   useEffect(() => {
-    setName1(initialName);
-    setContact1(initialContact);
-    setEmail1(initialEmail);
-    setLocation1(initialLocation);
-    setPassword1(initialPassword);
-    setCon_password1(initialCon_password);
-  }, [
-    initialName,
-    initialContact,
-    initialEmail,
-    initialLocation,
-    initialCon_password,
-    initialPassword,
-  ]);
-
-  const handleAddItem = () => {
-    // Check if the form is valid
-
-    const newItem = {
-      name: name1,
-      email: email1,
-      number: contact1,
-      location: location1,
-      password: password1,
-      conform_password: con_password1,
-    };
-
-    const updateItem = {
-      name: name1,
-      email: email1,
-      number: contact1,
-      location: location1,
-      password: password1,
-      conform_password: con_password1,
-    };
-
-    if (editIndex !== -1) {
-      const updatedItems = items.map((item, index) =>
-        index === editIndex ? updateItem : item
-      );
-      setItems(updatedItems);
-      setEditIndex(-1);
-    } else {
-      setItems([...items, newItem]);
+    if (editIndex == 0 || editIndex == -1) {
+      setValue("StaffName", dataForUpdate?.name);
+      setValue("StaffEmail", dataForUpdate?.email);
+      setValue("phoneNumber", dataForUpdate?.phn);
+      setValue("Location", dataForUpdate?.location);
+      setPhone(dataForUpdate?.location);
     }
+  }, [dataForUpdate, editIndex]);
 
-    // Reset form values and errors after successful submission
-    setName("");
-    setEmail("");
-    setLocation("");
-    setContact("");
-    setPassword("");
-    setCon_password("");
-    setValue();
-    handleClose();
-  };
-  // console.log("Contact => ", contact1);
   return (
     <>
+      {isLoading ? (
+        <>
+          <Loader />
+        </>
+      ) : null}
       <Modal
         size="lg"
         show={show}
         onHide={() => {
           handleClose(setValue);
+          reset();
+          setPhone();
         }}
       >
         <div className="SignupPopup AddPopUp">
           <Modal.Header>
             <Modal.Title>
-              {editIndex === -1 ? (
+              {editIndex === 1 ? (
                 <>{t("ADD_STAFF")}</>
-              ) : (
+              ) : editIndex === -1 ? (
                 <>{t("UPDATE_STAFF")}</>
+              ) : (
+                <>{t("STAFF_DETAIL")}</>
               )}
             </Modal.Title>
             <IoMdCloseCircle
               onClick={() => {
                 handleClose(setValue);
+                setPhone();
+                reset();
               }}
             />
           </Modal.Header>
@@ -204,24 +147,16 @@ function AddStaff({
                     controlId="validationCustom01"
                   >
                     <Form.Label>{t("STAFF_NAME")}</Form.Label>
-
                     <Form.Control
-                      {...register("userName", validationSchema.userName)}
-                      required
+                      {...register("StaffName", validationSchema.StaffName)}
+                      isInvalid={!!formState.errors.StaffName}
+                      disabled={isView}
                       type="text"
                       placeholder={`${t("ENTER")} ${t("STAFF_NAME")}`}
                       autoComplete="off"
-                      isInvalid={!!formState.errors.userName}
-                      value={name1}
-                      onChange={(e) => {
-                        setName(e.target.value); // Update 'name' state
-                        setValue("userName", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.userName?.message}
+                      {t(formState.errors.StaffName?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -230,21 +165,14 @@ function AddStaff({
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("EMAIL")}</Form.Label>
                     <Form.Control
-                      {...register("emailval", validationSchema.emailval)}
-                      required
+                      {...register("StaffEmail", validationSchema.StaffEmail)}
+                      isInvalid={!!formState.errors.StaffEmail}
+                      disabled={isView}
                       type="email"
-                      value={email1}
                       placeholder={`${t("ENTER")} ${t("EMAIL")}`}
-                      onChange={(e) => {
-                        setEmail(e.target.value); // Update 'name' state
-                        setValue("emailval", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
-                      isInvalid={!!formState.errors.emailval}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.emailval?.message}
+                      {t(formState.errors.StaffEmail?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -252,18 +180,18 @@ function AddStaff({
                 <Col lg={6}>
                   <Form.Group className="LoginInput" required>
                     <Form.Label>{t("PHONE_NUMBER")}</Form.Label>
-
                     <PhoneInput
                       {...register("phoneNumber", validationSchema.phoneNumber)}
-                      country={"in"}
-                      value={initialContact}
-                      onChange={(phone) => {
-                        setContact(phone);
-                        setValue("phoneNumber", phone);
+                      disabled={isView}
+                      country={"do"}
+                      value={dataForUpdate?.phn}
+                      onChange={(phone, country) => {
+                        handelPhoneChange(phone, country);
                       }}
                     />
                     <div className="validateError">
-                      {!contact1 && formState.errors.phoneNumber?.message}
+                      {!phone && t(formState.errors.phoneNumber?.message)}
+                      {phone && phone.length <= 4 && t("PHONE_ATLEAST_5_CH")}
                     </div>
                   </Form.Group>
                 </Col>
@@ -272,85 +200,28 @@ function AddStaff({
                   <Form.Group className="LoginInput">
                     <Form.Label>{t("LOCATION")}</Form.Label>
                     <Form.Select
-                      onChange={(e) => {
-                        const selectedLocation = e.target.value;
-                        setLocation(selectedLocation);
-                      }}
+                      {...register("Location", validationSchema.Location)}
+                      isInvalid={
+                        !!formState.errors.Location &&
+                        (!location || location === "")
+                      }
+                      type="text"
+                      disabled={isView}
+                      onChange={(e) => setLocation(e.target.value)}
                     >
-                      <option disabled>
+                      <option value="" selected>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
-                      {locations.map((val, index) => (
-                        <option key={index} value={val.value}>
-                          {val.label}
-                        </option>
-                      ))}
+                      {locationList?.map((val) => {
+                        return (
+                          <option value={val.value_code} key={val.value_code}>
+                            {val.value_desc}
+                          </option>
+                        );
+                      })}
                     </Form.Select>
-                  </Form.Group>
-                </Col>
-
-                <Col lg={6}>
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("PASSWORD")}</Form.Label>
-                    <Form.Control
-                      {...register("passwordval", validationSchema.passwordval)}
-                      required
-                      type={showPassword ? "text" : "password"} // Toggle between 'text' and 'password'
-                      placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
-                      value={password1}
-                      onChange={(e) => {
-                        const inputValue = e.target.value.replace(/\s/g, ""); // Remove spaces from input value
-                        setPassword(inputValue); // Update 'name' state
-                        setValue("passwordval", inputValue, {
-                          shouldValidate: true,
-                        });
-                      }}
-                      autoComplete="off"
-                      isInvalid={!!formState.errors.passwordval}
-                    />
-                    <Icon
-                      icon="solar:lock-password-line-duotone"
-                      color="rgba(130, 130, 130, 0.8509803921568627)"
-                      onClick={togglePasswordVisibility}
-                      width="25"
-                      height="25"
-                    />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.passwordval?.message}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-
-                <Col lg={6}>
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("CONFIRM_PASSWORD")}</Form.Label>
-                    <Form.Control
-                      {...register(
-                        "conpasswordval",
-                        validationSchema.conpasswordval
-                      )}
-                      required
-                      type="password"
-                      placeholder={`${t("ENTER")} ${t("CONFIRM_PASSWORD")}`}
-                      value={con_password1}
-                      onChange={(e) => {
-                        const inputValue = e.target.value.replace(/\s/g, "");
-                        setCon_password(inputValue); // Update 'name' state
-                        setValue("conpasswordval", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
-                      autoComplete="off"
-                      isInvalid={!!formState.errors.conpasswordval}
-                    />
-                    <Icon
-                      icon="solar:lock-password-line-duotone"
-                      color="rgba(130, 130, 130, 0.8509803921568627)"
-                      width="25"
-                      height="25"
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {formState.errors.conpasswordval?.message}
+                      {t(formState.errors.Location?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -366,10 +237,12 @@ function AddStaff({
                         marginTop: "20px",
                       }}
                     >
-                      {editIndex === -1 ? (
+                      {editIndex === 1 ? (
                         <>{t("ADD_STAFF")}</>
-                      ) : (
+                      ) : editIndex === -1 ? (
                         <>{t("UPDATE_STAFF")}</>
+                      ) : (
+                        <>{t("CLOSE")}</>
                       )}
                     </Button>
                   </div>

@@ -10,6 +10,7 @@ const initialState = {
   success: false,
   errorCode: null,
   error: null,
+  user_type: null,
 };
 
 // Thunk for user login
@@ -51,20 +52,19 @@ const userSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // user login
+    // user login===============
     builder.addCase(userLogin.pending, (state) => {
       state.isLoading = true;
     });
 
     builder.addCase(userLogin.fulfilled, (state, action) => {
       const response = action.payload;
-      // console.log("response login ", response);
       const responseErrorCode = response.data.code;
+      console.log("response of login => ", response);
 
       state.isLoading = false;
 
       if (response.code === STATUS_CODES.SUCCESS) {
-        // Toster("User login sucessfully", "success");
         state.userToken = response.data.token;
         state.currentUser = response.data;
         state.errorCode = response.data.code;

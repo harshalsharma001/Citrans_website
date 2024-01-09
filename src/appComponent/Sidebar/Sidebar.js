@@ -10,8 +10,11 @@ import navbarLogo from "../../Assests/Images/navbarLogo.png";
 import { useDispatch } from "react-redux";
 import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import Toster from "../../Utils/Toster";
+import { useSelector } from "react-redux";
+import { USER_TYPE } from "../../Utils/Constants";
 
 function Sidebar() {
+  const userDetail = useSelector((state) => state.user.currentUser);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -65,10 +68,15 @@ function Sidebar() {
                   {t("SUPPLIERS")}
                   <FaArrowRight />
                 </NavLink>
-                <NavLink to="/staff" className="nav-link">
-                  {t("STAFF")}
-                  <FaArrowRight />
-                </NavLink>
+                {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
+                  <NavLink to="/staff" className="nav-link">
+                    {t("STAFF")}
+                    <FaArrowRight />
+                  </NavLink>
+                ) : (
+                  ""
+                )}
+
                 <NavLink to="/purchase-order" className="nav-link">
                   {t("CREATE_PURCHASE_ORDER")}
                   <FaArrowRight />

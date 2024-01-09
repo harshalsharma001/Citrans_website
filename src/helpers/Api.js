@@ -156,6 +156,36 @@ class CitransApi {
     return res;
   }
 
+  // ------------ADD STAFF DATA------------
+  static async addStaffData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/staff`, data, "post", header);
+    return res;
+  }
+  // ------------GET STAFF DATA------------
+  static async getStaffDetails(authToken) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/staff`, {}, "get", header);
+    return res;
+  }
+  // ------------DELETE STAFF DATA------------
+  static async deleteStaffDetails(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/staff/${id}`, {}, "delete", header);
+    return res;
+  }
+  // ------------RESEND INVITATION------------
+  static async resendInvitation(authToken, id) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(
+      `/staff/${id}/resendInvitation`,
+      {},
+      "post",
+      header
+    );
+    return res;
+  }
+
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };
