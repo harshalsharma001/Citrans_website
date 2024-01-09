@@ -15,6 +15,8 @@ import { STATUS_MSG } from "../../Utils/StatusMsg";
 import { STATUS_CODES } from "../../Utils/StatusCode";
 import Loader from "../../Common/LoadingSpinner";
 import Toster from "../../Utils/Toster";
+import ReactFlagsSelect from "react-flags-select";
+import countryList from "react-select-country-list";
 
 function SupplierModal({
   show,
@@ -23,6 +25,8 @@ function SupplierModal({
   isView,
   data,
   fetchSuppliersList,
+  pageNumber,
+  setSearchTerm,
 }) {
   const { register, handleSubmit, setValue, formState, reset } = useForm({
     mode: "onChange",
@@ -38,6 +42,9 @@ function SupplierModal({
   });
   const userToken = useSelector((state) => state.user.userToken);
   const [isloading, setIsloading] = useState(false);
+  const [countryCode, setCountryCode] = useState("" || "US");
+  const countryLists = countryList().getData();
+  var selectedCountry = countryLists.find((val) => val?.value == countryCode);
 
   useEffect(() => {
     if (isEdit || isView) {
@@ -46,6 +53,7 @@ function SupplierModal({
         person_1_dialcd: data.authorized_persons[0].phone_dial_code,
         person_2_dialcd: data.authorized_persons[1].phone_dial_code,
       });
+      setCountryCode(data.country_code || "US");
       const fieldValues = Object.entries(data).map(([name, value]) => ({
         name,
         value,
@@ -107,7 +115,8 @@ function SupplierModal({
     postData.append("code_supplier", formData.code_supplier);
     postData.append("phn", formData.contactNumber);
     postData.append("dialcd", dialCode.dialcd);
-    postData.append("telephone", formData.telephoneNumber);
+    postData.append("country_code", selectedCountry?.value);
+    postData.append("country_name", selectedCountry?.label);
     postData.append("person_1_name", formData.person_1_name);
     postData.append("person_2_name", formData.person_2_name);
     postData.append("person_1_email", formData.person_1_email);
@@ -119,7 +128,9 @@ function SupplierModal({
 
     let res = CitransApi.addSuppliersData(userToken, postData);
     res.then((response) => {
+      setSearchTerm("");
       setDialCode({});
+      setCountryCode("US");
       setIsloading(false);
       const responseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
@@ -128,11 +139,11 @@ function SupplierModal({
         } else {
           Toster(`${t("SUPPLIER")} ${t("ADDED_SUCCESS")}`, "success");
         }
-        fetchSuppliersList();
+        fetchSuppliersList(pageNumber);
         handleIconClose();
       } else {
         Toster(t(responseCode), "error");
-        fetchSuppliersList();
+        fetchSuppliersList(pageNumber);
         handleIconClose();
       }
     });
@@ -153,9 +164,11 @@ function SupplierModal({
     reset();
     handleClose();
     setPhone("");
+    setValue("contactNumber", "");
     setPhone1("");
     setPhone2("");
     setDialCode({});
+    setCountryCode("US");
   };
 
   const handelNumberChange = (phone, data) => {
@@ -258,23 +271,18 @@ function SupplierModal({
                 </Col>
                 <Col lg={6}>
                   <Form.Group className="LoginInput">
-                    <Form.Label>
-                      {t("TELEPHONE_NUMBER")}
-                      {isRequired()}
-                    </Form.Label>
-                    <Form.Control
-                      {...register(
-                        "telephoneNumber",
-                        validation.telephoneNumber
-                      )}
-                      isInvalid={!!formState.errors.telephoneNumber}
-                      type="text"
-                      placeholder={`${t("ENTER")} ${t("TELEPHONE_NUMBER")}`}
-                      disabled={isView}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.telephoneNumber?.message)}
-                    </Form.Control.Feedback>
+                    <div className={styles.countryField}>
+                      <Form.Label>
+                        {t("COUNTRY_NAME")}
+                        {isRequired()}
+                      </Form.Label>
+                      <ReactFlagsSelect
+                        disabled={isView}
+                        className={styles.flagSelect}
+                        selected={countryCode}
+                        onSelect={(code) => setCountryCode(code)}
+                      />
+                    </div>
                   </Form.Group>
                 </Col>{" "}
                 <Col lg={6}>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import TopHeader from "../TopHeader/TopHeader";
 import Sidebar from "../Sidebar/Sidebar";
 import { Icon } from "@iconify/react";
@@ -6,7 +6,6 @@ import styles from "./Suppliers.module.css";
 import SupplierModal from "./SupplierModal";
 import Footer from "../Footer/Footer";
 import { useTranslation } from "react-i18next";
-import ConfirmModal from "../../Common/ConfirmModal";
 import { Col, Form, Row } from "react-bootstrap";
 import CitransApi from "../../helpers/Api";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,7 +14,9 @@ import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import Loader from "../../Common/LoadingSpinner";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 import { STATUS_CODES } from "../../Utils/StatusCode";
-import { STATUS } from "../../Utils/Constants";
+import { PAGINATE, STATUS } from "../../Utils/Constants";
+import ReactPaginate from "react-paginate";
+import _, { debounce } from "lodash";
 
 function Suppliers() {
   const { t } = useTranslation();
@@ -29,10 +30,13 @@ function Suppliers() {
   const [isEdit, setIsEdit] = useState(false);
   const [isView, setIsView] = useState(false);
   const [show, setShow] = useState(false);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [totalRecords, setTotalRecords] = useState();
+  const itemsPerPage = PAGINATE.PER_PAGE;
 
-  const fetchSuppliersList = () => {
+  const fetchSuppliersList = (page_no) => {
     setIsloading(true);
-    let res = CitransApi.getSuppliersData(userToken);
+    let res = CitransApi.getSuppliersData(userToken, page_no);
     res.then((data) => {
       if (
         data.code == STATUS_CODES.INVALID_TOKEN ||
@@ -42,16 +46,22 @@ function Suppliers() {
         Toster(t("SESSION_EXPIRED"), "error");
         setIsloading(false);
       } else {
-        setSuppliersList(data.data);
-        setFilteredLists(data.data);
+        setSuppliersList(data.data.supplierList);
+        setFilteredLists(data.data.supplierList);
+        setTotalRecords(data.data.count);
         setIsloading(false);
       }
     });
   };
 
   useEffect(() => {
-    fetchSuppliersList();
-  }, []);
+    fetchSuppliersList(pageNumber);
+  }, [pageNumber]);
+
+  const handlePageChange = (selectedPage) => {
+    const newPageNumber = selectedPage.selected + 1;
+    setPageNumber(newPageNumber);
+  };
 
   const handleClose = () => {
     setShow(false);
@@ -62,16 +72,37 @@ function Suppliers() {
 
   const handleShow = () => setShow(true);
 
+  const searchSuppliersData = (event) => {
+    let res = CitransApi.searchSuppliersData(userToken, event);
+
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setSuppliersList(data.data.supplierList);
+        setTotalRecords(data.data.count);
+        const keyIsEmpty = _.isEmpty(data.data.supplierList);
+        setFilteredLists(!keyIsEmpty ? data.data.supplierList : []);
+        setIsloading(false);
+      }
+    });
+  };
+
+  const delayedSearch = useCallback(
+    debounce((event) => {
+      searchSuppliersData(event);
+    }, 600),
+    []
+  );
+
   const handleSearch = (e) => {
     const term = e.target.value;
     setSearchTerm(term);
-
-    const filtered = suppliersList.filter(
-      (suppliers) =>
-        suppliers.name.toLowerCase().includes(term.toLowerCase()) ||
-        suppliers.email.toLowerCase().includes(term.toLowerCase())
-    );
-    setFilteredLists(filtered);
+    delayedSearch(term);
   };
 
   const handelView = (supplier_id) => {
@@ -110,10 +141,10 @@ function Suppliers() {
         } else {
           Toster(`${t("SUPPLIER")} ${t("IN_ACTIVE_SUCCESS")}`, "success");
         }
-        fetchSuppliersList();
+        fetchSuppliersList(pageNumber);
       } else {
         Toster(t(responseCode), "error");
-        fetchSuppliersList();
+        fetchSuppliersList(pageNumber);
       }
     });
   };
@@ -157,7 +188,7 @@ function Suppliers() {
                     <Form.Control
                       type="search"
                       name="searchBox"
-                      placeholder="Search by suppliers name/email"
+                      placeholder="Search by suppliers name/email/phone number"
                       autoComplete="off"
                       value={searchTerm}
                       onChange={handleSearch}
@@ -166,8 +197,8 @@ function Suppliers() {
                 </Col>
               </Row>
               {Array.isArray(filteredLists) &&
-                filteredLists.map((value) => (
-                  <div className={styles.suppliersCard}>
+                filteredLists.map((value, ind) => (
+                  <div key={ind} className={styles.suppliersCard}>
                     <div className={styles.suppliersCardHead}>
                       <h3>{value.name}</h3>
                       <p>{value.email}</p>
@@ -189,8 +220,8 @@ function Suppliers() {
                       </div>
 
                       <div className={styles.contactBox}>
-                        <p>{t("TELEPHONE_NUMBER")} : </p>
-                        <span>{value.telephone_number}</span>
+                        <p>{t("COUNTRY_NAME")} : </p>
+                        <span>{value.country_name}</span>
                       </div>
 
                       <div className={styles.iconsClass}>
@@ -254,8 +285,37 @@ function Suppliers() {
                     </div>
                   </div>
                 ))}
+
               {filteredLists.length == 0 && searchTerm && (
                 <div>{t("RESULT_NOT_FOUND")}</div>
+              )}
+
+              {totalRecords > itemsPerPage && (
+                <div className="paginateWrapper">
+                  <div>
+                    {t("SHOWING")} {1 + pageNumber * 10 - 10}-
+                    {(pageNumber - 1) * 10 + filteredLists.length} of{" "}
+                    {totalRecords} {t("RECORDS")}
+                  </div>
+                  <div>
+                    <ReactPaginate
+                      previousLabel="Previous"
+                      nextLabel="Next"
+                      pageClassName="page-item"
+                      pageLinkClassName="page-link"
+                      previousLinkClassName="page-link"
+                      nextLinkClassName="page-link"
+                      breakLabel="..."
+                      breakLinkClassName="page-link"
+                      containerClassName="pagination"
+                      activeClassName="active"
+                      pageCount={Math.ceil(totalRecords / itemsPerPage)}
+                      marginPagesDisplayed={2}
+                      pageRangeDisplayed={5}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                </div>
               )}
             </div>
           </div>
@@ -270,6 +330,8 @@ function Suppliers() {
           show={show}
           data={selectedItem}
           fetchSuppliersList={fetchSuppliersList}
+          pageNumber={pageNumber}
+          setSearchTerm={setSearchTerm}
         />
       </section>
     </>

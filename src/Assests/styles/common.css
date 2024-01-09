@@ -791,3 +791,18 @@
   border: none;
   outline: none;
 }
+
+.paginateWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pagination {
+  gap: 10px;
+  margin-bottom: 0px;
+}
+
+.page-link {
+  border-radius: 10px;
+}

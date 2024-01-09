@@ -143,6 +143,7 @@
   "SUPPLIER_NAME": "Nombre del proveedor",
   "CONTACT_NUMBER": "Número de contacto",
   "TELEPHONE_NUMBER": "Número de teléfono",
+  "COUNTRY_NAME": "Nombre del país",
   "CODE_SUPPLIER": "Código de proveedor",
   "PERSON_NAME": "Nombre de la persona",
   "AUTHORIZED_PERSON": "Persona autorizada",
@@ -317,6 +318,8 @@
   "STATUS_UPDATE": "Estado actualizado exitosamente.",
   "RESULT_NOT_FOUND": "No encontró ningún resultado.!",
   "ADDED_SUCCESS": "Agregado exitosamente.",
+  "SHOWING": "Demostración",
+  "RECORDS": "registros",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
@@ -328,8 +331,6 @@
   "PLEASE_PROVIDE_CONTACT_NUMBER": "Por favor proporcione el número de contacto.",
   "CONTACT_NUMBER_MUST_BE_AT_LEAST_5_CHARACTERS": "El número de contacto debe tener al menos 5 caracteres.",
   "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS": "El número de contacto debe tener menos de 15 caracteres.",
-  "PLEASE_PROVIDE_TELEPHONE_NUMBER": "Por favor proporcione el número de teléfono.",
-  "TELEPHONE_NUMBER_MUST_BE_LESS_THAN_20_CHARACTERS": "El número de teléfono debe tener menos de 20 caracteres.",
   "PLEASE_PROVIDE_ADDRESS": "Por favor proporcione la dirección.",
   "ADDRESS_MUST_BE_LESS_THAN_250_CHARACTERS": "La dirección debe tener menos de 250 caracteres.",
   "PLEASE_PROVIDE_TAX_ID": "Por favor proporcione identificación fiscal.",
