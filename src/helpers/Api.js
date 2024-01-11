@@ -131,9 +131,26 @@ class CitransApi {
   }
 
   // ------------GET SUPPLIERS DATA------------
-  static async getSuppliersData(authToken, data) {
+  static async getSuppliersData(authToken, page_no) {
     let header = { "access-token": `${authToken}` };
-    let res = await this.request(`/supplier`, {}, "get", header);
+    let res = await this.request(
+      `/supplier?page_no=${page_no}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  // ------------SEARCH SUPPLIERS DATA------------
+  static async searchSuppliersData(authToken, searchKey) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(
+      `/supplier?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
     return res;
   }
 

@@ -135,3 +135,11 @@
 .requiredAsterisk {
   color: rgba(238, 67, 67, 0.877);
 }
+
+.countryField svg {
+  position: unset;
+}
+
+.flagSelect button {
+  height: 50px;
+}

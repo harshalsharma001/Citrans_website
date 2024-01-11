@@ -31,13 +31,6 @@ export const validation = {
       message: "CONTACT_NUMBER_MUST_BE_LESS_THAN_15_CHARACTERS",
     },
   },
-  telephoneNumber: {
-    required: "PLEASE_PROVIDE_TELEPHONE_NUMBER",
-    maxLength: {
-      value: 20,
-      message: "TELEPHONE_NUMBER_MUST_BE_LESS_THAN_20_CHARACTERS",
-    },
-  },
   address: {
     required: "PLEASE_PROVIDE_ADDRESS",
     maxLength: {
