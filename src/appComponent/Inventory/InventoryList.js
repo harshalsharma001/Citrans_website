@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import React from "react";
+import { useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
 import styles from "./Inventory.module.css";
 import TopHeader from "../TopHeader/TopHeader";
@@ -19,31 +20,36 @@ import { STATUS_CODES } from "../../Utils/StatusCode.js";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import CrossImg from "../../Assests/Images/CrossImg.svg";
 import RightImg from "../../Assests/Images/RightImg.svg";
+import ReactPaginate from "react-paginate";
+import { debounce } from "lodash";
+import { PAGINATE, STATUS } from "../../Utils/Constants.js";
 
 function InventoryList() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const itemsPerPage = PAGINATE.PER_PAGE;
+
   const [selectedItem, setSelectedItem] = useState(null);
   const [isEdit, setIsEdit] = useState(false);
   const [isView, setIsView] = useState(false);
   const [isloading, setIsloading] = useState(true);
   const [inventoryListarr, setInventoryListarr] = useState([]);
-
-  const [searchTerm, setSearchTerm] = useState("");
-  const status_true = 1;
-  const status_false = 0;
+  const [pageNumber, setPageNumber] = useState(1);
+  const [searchKey, setSearchKey] = useState("");
+  const [totalRecords, setTotalRecords] = useState();
 
   const [show, setShow] = useState(false);
+
+  const handlePageChange = (selectedPage) => {
+    const newPageNumber = selectedPage.selected + 1;
+    setPageNumber(newPageNumber);
+  };
 
   const [isDeleting, setIsDeleting] = useState({
     status: false,
     deleteId: "",
   });
-
-  const handelRemove = (PRODUCT_CODE) => {
-    setIsDeleting({ status: true, deleteId: PRODUCT_CODE });
-  };
 
   const handelEdit = (item) => {
     setIsEdit(true);
@@ -66,8 +72,9 @@ function InventoryList() {
   const handleShow = () => setShow(true);
   const confirmClose = () => setIsDeleting(false);
 
-  const handleGetInventoryList = () => {
-    let res = CitransApi.getInventoryData(isAuthenticated);
+  const handleGetInventoryList = (pageNumber) => {
+    setIsloading(true);
+    let res = CitransApi.getInventoryData(isAuthenticated, pageNumber);
     res.then((data) => {
       if (
         data.code == STATUS_CODES.INVALID_TOKEN ||
@@ -76,15 +83,32 @@ function InventoryList() {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        setInventoryListarr(data.data);
+        setInventoryListarr(data.data.inventoryList);
+        setIsloading(false);
+        setTotalRecords(data.data.count);
+      }
+    });
+  };
+
+  const searchInventoryList = (event) => {
+    let res = CitransApi.searchgetInventoryData(isAuthenticated, event);
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setInventoryListarr(data.data.inventoryList);
         setIsloading(false);
       }
     });
   };
 
   useEffect(() => {
-    handleGetInventoryList();
-  }, []);
+    handleGetInventoryList(pageNumber);
+  }, [pageNumber]);
 
   const handleUpdateStatus = (status, id) => {
     setIsloading(true);
@@ -102,33 +126,32 @@ function InventoryList() {
         } else {
           Toster(t("STATUS_UPDATED"), "success");
         }
-        handleGetInventoryList();
+        handleGetInventoryList(pageNumber);
         handleClose();
       } else {
         Toster(t(ResponseCode), "error");
         handleGetInventoryList();
-        handleClose();
+        handleClose(pageNumber);
       }
     });
   };
 
-  const filteredItems = Array.isArray(inventoryListarr)
-    ? inventoryListarr.filter((val) => {
-        const search = searchTerm.toLowerCase();
-        return (
-          val.product_use.toLowerCase().includes(search) ||
-          val.meta_material_type_desc.toLowerCase().includes(search) ||
-          val.material_reference.toLowerCase().includes(search) ||
-          val.product_description.toLowerCase().includes(search) ||
-          val.product_code.toLowerCase().includes(search)
-        );
-      })
-    : [];
+  const delayedSearch = useCallback(
+    debounce((event) => {
+      searchInventoryList(event);
+    }, 600),
+    []
+  );
+
+  const handleChange = (event) => {
+    setSearchKey(event);
+    delayedSearch(event);
+  };
 
   return (
     <>
       {isloading ? <Loader /> : null}
-      {/* <Loader /> */}
+
       <div>
         <TopHeader />
       </div>
@@ -152,24 +175,26 @@ function InventoryList() {
           <div className="ContentBody">
             <Row>
               <Col lg={6}>
-                <Form.Group className="LoginInput">
+                <Form.Group className="SearchInput LoginInput">
                   <Form.Label>{t("SEARCH")}</Form.Label>
                   <Form.Control
                     type="search"
                     name="searchBox"
                     placeholder={t("SEARCH_FIELD")}
                     autoComplete="off"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    value={searchKey}
+                    onChange={(e) => {
+                      handleChange(e.target.value);
+                    }}
                   />
                 </Form.Group>
               </Col>
             </Row>
             {inventoryListarr.length > 0 ? (
               <>
-                {filteredItems?.map((item) => {
+                {inventoryListarr?.map((item, index) => {
                   return (
-                    <>
+                    <React.Fragment key={index}>
                       {item.status == 0 ? (
                         <div className={styles.InventoryCard}>
                           <div className={styles.InventoryCardHead}>
@@ -213,21 +238,19 @@ function InventoryList() {
                               />
                             </p>
 
-                            <p className={styles.iconsClassSwitch}>
-                              <div className={styles.imgSet}>
-                                <img
-                                  src={CrossImg}
-                                  width="35px"
-                                  height="35px"
-                                  title={t("CLICK_TO_ACTIVE")}
-                                  onClick={() => {
-                                    handleUpdateStatus(
-                                      status_true,
-                                      item.inventory_id
-                                    );
-                                  }}
-                                ></img>
-                              </div>
+                            <p className={styles.iconsClassEdit}>
+                              <img
+                                src={CrossImg}
+                                width="35px"
+                                height="35px"
+                                title={t("CLICK_TO_ACTIVE")}
+                                onClick={() => {
+                                  handleUpdateStatus(
+                                    STATUS.ACTIVE,
+                                    item.inventory_id
+                                  );
+                                }}
+                              ></img>
                             </p>
                           </div>
                           <hr />
@@ -274,32 +297,61 @@ function InventoryList() {
                               />
                             </p>
 
-                            <p className={styles.iconsClassSwitch}>
-                              <div className={styles.imgSet}>
-                                <img
-                                  src={RightImg}
-                                  width="35px"
-                                  height="35px"
-                                  title={t("CLICK_TO_INACTIVE")}
-                                  onClick={() => {
-                                    handleUpdateStatus(
-                                      status_false,
-                                      item.inventory_id
-                                    );
-                                  }}
-                                ></img>
-                              </div>
+                            <p className={styles.iconsClassEdit}>
+                              <img
+                                src={RightImg}
+                                width="35px"
+                                height="35px"
+                                title={t("CLICK_TO_INACTIVE")}
+                                onClick={() => {
+                                  handleUpdateStatus(
+                                    STATUS.IN_ACTIVE,
+                                    item.inventory_id
+                                  );
+                                }}
+                              ></img>
                             </p>
                           </div>
                           <hr />
                         </div>
                       )}
-                    </>
+                    </React.Fragment>
                   );
                 })}
               </>
             ) : null}
-            {filteredItems.length === 0 ? <p>no data found</p> : null}
+            {inventoryListarr.length === 0 ? <p>no data found</p> : null}
+            {searchKey === "" ? (
+              <div className={styles.tableDetail}>
+                <div className={styles.totalRecord}>
+                  {t("SHOWING")} {1 + pageNumber * 10 - 10}-
+                  {(pageNumber - 1) * 10 + inventoryListarr.length} of{" "}
+                  {totalRecords} {t("RECORDS")}
+                </div>
+                <div className={styles.pagination}>
+                  {totalRecords > itemsPerPage && (
+                    <ReactPaginate
+                      previousLabel="Previous"
+                      nextLabel="Next"
+                      pageClassName="page-item"
+                      pageLinkClassName="page-link"
+                      previousLinkClassName="page-link"
+                      nextLinkClassName="page-link"
+                      breakLabel="..."
+                      breakLinkClassName="page-link"
+                      containerClassName="pagination"
+                      activeClassName="active"
+                      pageCount={Math.ceil(totalRecords / itemsPerPage)}
+                      marginPagesDisplayed={2}
+                      pageRangeDisplayed={5}
+                      onPageChange={handlePageChange}
+                    />
+                  )}
+                </div>
+              </div>
+            ) : (
+              ""
+            )}
           </div>
         </div>
       </div>
@@ -314,6 +366,8 @@ function InventoryList() {
         data={selectedItem}
         inventoryListarr={inventoryListarr}
         handleGetInventoryList={handleGetInventoryList}
+        pageNumber={pageNumber}
+        setSearchKey={setSearchKey}
       />
       <ConfirmModal
         title={`${t("SURE_TO_DELETE")}!`}

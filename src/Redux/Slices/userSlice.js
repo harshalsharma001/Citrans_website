@@ -60,7 +60,7 @@ const userSlice = createSlice({
     builder.addCase(userLogin.fulfilled, (state, action) => {
       const response = action.payload;
       const responseErrorCode = response.data.code;
-      console.log("response of login => ", response);
+      // console.log("response of login => ", response);
 
       state.isLoading = false;
 

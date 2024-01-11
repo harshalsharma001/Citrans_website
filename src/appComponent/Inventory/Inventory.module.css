@@ -36,6 +36,25 @@
   padding: auto;
 }
 
+.tableDetail {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  /* margin-top: 20px; */
+}
+.totalRecord {
+  font-size: 15px;
+  color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 @media screen and (max-width: 650px) {
   .InventoryCardHead {
     display: block;

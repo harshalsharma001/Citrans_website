@@ -7,17 +7,17 @@ export const HeaderData = [
   {
     id: "2",
     name: "SERVICES",
-    link: "javascript:;",
+    link: "",
   },
   {
     id: "3",
     name: "ABOUT US",
-    link: "javascript:;",
+    link: "",
   },
   {
     id: "4",
     name: "CONTACT US",
-    link: "javascript:;",
+    link: "",
   },
   {
     id: "5",

@@ -11,7 +11,14 @@ import Toster from "../../../Utils/Toster.js";
 
 import { useTranslation } from "react-i18next";
 
-function DeleteAlert({ staffId, show, handleClose, handleGetStaffDetail }) {
+function DeleteAlert({
+  staffId,
+  show,
+  handleClose,
+  handleGetStaffDetail,
+  pageNumber,
+  setSearchKey,
+}) {
   const isAuthenticated = useSelector((state) => state.user.userToken);
   const { t } = useTranslation();
 
@@ -22,18 +29,21 @@ function DeleteAlert({ staffId, show, handleClose, handleGetStaffDetail }) {
 
     let res = CitransApi.deleteStaffDetails(isAuthenticated, staffId);
     res.then((response) => {
-      console.log(response);
-      console.log("response of delete ", response);
+      // console.log(response);
+      // console.log("response of delete ", response);
       setIsLoading(false);
       const ResponseCode = STATUS_MSG[response.data?.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         setIsLoading(false);
         Toster(t("DELETE_SUCCESSFULLY"), "success");
-        handleGetStaffDetail();
+        handleGetStaffDetail(pageNumber);
+        setSearchKey("");
         handleClose();
       } else {
         setIsLoading(false);
         Toster(t(ResponseCode), "error");
+        handleGetStaffDetail(pageNumber);
+        setSearchKey("");
         handleClose();
       }
     });

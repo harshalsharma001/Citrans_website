@@ -3,7 +3,7 @@ import TopHeader from "../TopHeader/TopHeader";
 import Sidebar from "../Sidebar/Sidebar";
 import Footer from "../Footer/Footer";
 import { Icon } from "@iconify/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Row, Col } from "react-bootstrap";
 import AddStaff from "./AddStaff/AddStaff";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,9 @@ import { STATUS_CODES } from "../../Utils/StatusCode.js";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import Toster from "../../Utils/Toster.js";
 import Loader from "../../Common/LoadingSpinner.js";
-import { LOGGED_IN } from "../../Utils/Constants.js";
+import { LOGGED_IN, PAGINATE } from "../../Utils/Constants.js";
+import ReactPaginate from "react-paginate";
+import { debounce } from "lodash";
 
 function StaffList() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
@@ -27,6 +29,7 @@ function StaffList() {
   const dispatch = useDispatch();
 
   const { t } = useTranslation();
+  const itemsPerPage = PAGINATE.PER_PAGE;
 
   const [show, setShow] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
@@ -35,75 +38,18 @@ function StaffList() {
 
   const [staffList, setStaffList] = useState([]);
   const [isloading, setIsloading] = useState(true);
-
-  const [items, setItems] = useState([
-    {
-      name: "Elijah Smith",
-      email: "elijahsmith52@gmail.com",
-      number: "7869885432",
-      location: "USA",
-      password: "12345",
-      conform_password: "12345",
-    },
-    {
-      name: "Sophia Johnson",
-      email: "sophia@example.com",
-      number: "9876543210",
-      location: "Canada",
-      password: "abcde",
-      conform_password: "abcde",
-    },
-    {
-      name: "John Doe",
-      email: "johndoe@example.com",
-      number: "1234567890",
-      location: "Australia",
-      password: "password",
-      conform_password: "password",
-    },
-    {
-      name: "Emma Brown",
-      email: "emma@example.com",
-      number: "5551234567",
-      location: "Germany",
-      password: "pass123",
-      conform_password: "pass123",
-    },
-    {
-      name: "William Taylor",
-      email: "will@example.com",
-      number: "9870123456",
-      location: "France",
-      password: "securepass",
-      conform_password: "securepass",
-    },
-    {
-      name: "Olivia Anderson",
-      email: "olivia@example.com",
-      number: "3219876543",
-      location: "Japan",
-      password: "testpass",
-      conform_password: "testpass",
-    },
-  ]);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [searchKey, setSearchKey] = useState("");
 
   const [editIndex, setEditIndex] = useState();
   const [isView, setIsView] = useState(false);
   const [staffId, setStaffId] = useState();
-  const [deleteIndex, setDeleteIndex] = useState();
+  const [totalRecords, setTotalRecords] = useState();
 
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const filteredItems = Array.isArray(staffList)
-    ? staffList.filter((val) => {
-        const search = searchTerm.toLowerCase();
-        return (
-          val.name.toLowerCase().includes(search) ||
-          val.email.toLowerCase().includes(search) ||
-          val.phn.toString().includes(search)
-        );
-      })
-    : [];
+  const handlePageChange = (selectedPage) => {
+    const newPageNumber = selectedPage.selected + 1;
+    setPageNumber(newPageNumber);
+  };
 
   const handleClose = () => {
     setShow(false);
@@ -118,8 +64,6 @@ function StaffList() {
   const handleShowDelete = () => setShowDelete(true);
 
   const handleDeleteItem = () => {
-    const updatedItems = items.filter((_, i) => i !== deleteIndex);
-    setItems(updatedItems);
     setShowDelete(false);
     setEditIndex(-1);
   };
@@ -144,8 +88,10 @@ function StaffList() {
     setIsView(false);
   };
 
-  const handleGetStaffDetail = () => {
-    let res = CitransApi.getStaffDetails(isAuthenticated);
+  const handleGetStaffDetail = (pageNumber) => {
+    setIsloading(true);
+    let res = CitransApi.getStaffDetails(isAuthenticated, pageNumber);
+
     res.then((data) => {
       if (
         data.code == STATUS_CODES.INVALID_TOKEN ||
@@ -154,7 +100,25 @@ function StaffList() {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        setStaffList(data.data);
+        setStaffList(data.data.staffList);
+        setTotalRecords(data.data.count);
+        setIsloading(false);
+      }
+    });
+  };
+
+  const searchStaffDetail = (event) => {
+    let res = CitransApi.searchStaffDetails(isAuthenticated, event);
+
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setStaffList(data.data.staffList);
 
         setIsloading(false);
       }
@@ -171,7 +135,7 @@ function StaffList() {
       if (response.code === STATUS_CODES.SUCCESS) {
         setIsloading(false);
         Toster(t("RESEND_INVITATION"), "success");
-        handleGetStaffDetail();
+        handleGetStaffDetail(pageNumber);
         handleClose();
       } else {
         setIsloading(false);
@@ -182,8 +146,20 @@ function StaffList() {
   };
 
   useEffect(() => {
-    handleGetStaffDetail();
-  }, []);
+    handleGetStaffDetail(pageNumber);
+  }, [pageNumber]);
+
+  const delayedSearch = useCallback(
+    debounce((event) => {
+      searchStaffDetail(event);
+    }, 300),
+    []
+  );
+
+  const handleChange = (event) => {
+    setSearchKey(event);
+    delayedSearch(event);
+  };
 
   return (
     <>
@@ -212,20 +188,21 @@ function StaffList() {
             <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
               <Form.Control
                 className={styles.SearchField}
-                type="text"
+                type="search"
                 placeholder="Search by name, email, or contact"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  handleChange(e.target.value);
+                }}
               />
             </Form.Group>
           </Form>
 
           <div className={styles.ContentBody}>
             <Row>
-              {Array.isArray(filteredItems) &&
-                filteredItems?.map((val, index) => {
+              {Array.isArray(staffList) &&
+                staffList?.map((val, index) => {
                   return (
-                    <Col lg={6}>
+                    <Col lg={6} key={index}>
                       <div className={styles.CardBody}>
                         <h5>{val.name}</h5>
                         <p>{val.email}</p>
@@ -248,17 +225,7 @@ function StaffList() {
                                 />
                               </p>
                             </div>
-                            {/* <div className="p-2">
-                              <p className={styles.iconsClassEdit}>
-                                <Icon
-                                  icon="ic:round-edit"
-                                  color="#626262"
-                                  onClick={() => {
-                                    handleEditItem(val);
-                                  }}
-                                />
-                              </p>
-                            </div> */}
+
                             <div className="p-2">
                               <p className={styles.iconsClassDelete}>
                                 <Icon
@@ -266,7 +233,6 @@ function StaffList() {
                                   color="red"
                                   onClick={() => {
                                     handleShowDelete();
-                                    setDeleteIndex(index);
                                     setStaffId(val.id);
                                   }}
                                 />
@@ -294,9 +260,42 @@ function StaffList() {
                   );
                 })}
 
-              {filteredItems.length == 0 ? (
+              {staffList.length == 0 ? (
                 <div>{t("RESULT_NOT_FOUND")}</div>
               ) : null}
+              {searchKey === "" ? (
+                <div className={styles.tableDetail}>
+                  <div className={styles.totalRecord}>
+                    <p>
+                      {t("SHOWING")} {1 + pageNumber * 10 - 10}-
+                      {(pageNumber - 1) * 10 + staffList.length} of{" "}
+                      {totalRecords} {t("RECORDS")}
+                    </p>
+                  </div>
+                  <div>
+                    {totalRecords > itemsPerPage && (
+                      <ReactPaginate
+                        previousLabel="Previous"
+                        nextLabel="Next"
+                        pageClassName="page-item"
+                        pageLinkClassName="page-link"
+                        previousLinkClassName="page-link"
+                        nextLinkClassName="page-link"
+                        breakLabel="..."
+                        breakLinkClassName="page-link"
+                        containerClassName="pagination"
+                        activeClassName="active"
+                        pageCount={Math.ceil(totalRecords / itemsPerPage)}
+                        marginPagesDisplayed={2}
+                        pageRangeDisplayed={5}
+                        onPageChange={handlePageChange}
+                      />
+                    )}
+                  </div>
+                </div>
+              ) : (
+                ""
+              )}
             </Row>
           </div>
         </div>
@@ -311,6 +310,8 @@ function StaffList() {
         dataForUpdate={dataForUpdate}
         isView={isView}
         handleGetStaffDetail={handleGetStaffDetail}
+        setSearchKey={setSearchKey}
+        pageNumber={pageNumber}
       />
       <DeleteAlert
         show={showDelete}
@@ -318,6 +319,8 @@ function StaffList() {
         handleDeleteItem={handleDeleteItem}
         staffId={staffId}
         handleGetStaffDetail={handleGetStaffDetail}
+        setSearchKey={setSearchKey}
+        pageNumber={pageNumber}
       />
     </>
   );

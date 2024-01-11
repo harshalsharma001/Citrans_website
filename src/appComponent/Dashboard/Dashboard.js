@@ -55,8 +55,8 @@ function Dashboard() {
                         {t("SELECT")} {t("DAY")}
                       </option>
 
-                      {daysInMonth.map((day) => (
-                        <option key={day} value={day}>
+                      {daysInMonth.map((day, index) => (
+                        <option key={index} value={day}>
                           {day}
                         </option>
                       ))}
@@ -78,8 +78,8 @@ function Dashboard() {
                       <option value="">
                         {t("SELECT")} {t("MONTH")}
                       </option>
-                      {monthsArray.map((day) => (
-                        <option key={day} value={day}>
+                      {monthsArray.map((day, index) => (
+                        <option key={index} value={day}>
                           {day}
                         </option>
                       ))}
@@ -286,7 +286,7 @@ function Dashboard() {
                   </Row>
 
                   {Array.from(Array(2)).map((_, index) => (
-                    <>
+                    <div key={index}>
                       <p className={styles.authorizedPerson}>
                         {t("AUTHORIZED_PERSON")} {index + 1}
                       </p>
@@ -322,7 +322,7 @@ function Dashboard() {
                           </Form.Group>
                         </Col>
                       </Row>
-                    </>
+                    </div>
                   ))}
 
                   <BarChart />
@@ -398,7 +398,7 @@ function Dashboard() {
                   </Row>
 
                   {Array.from(Array(2)).map((_, index) => (
-                    <>
+                    <div key={index}>
                       <p className={styles.authorizedPerson}>
                         {t("AUTHORIZED_PERSON")} {index + 1}
                       </p>
@@ -434,7 +434,7 @@ function Dashboard() {
                           </Form.Group>
                         </Col>
                       </Row>
-                    </>
+                    </div>
                   ))}
 
                   <BarChart />
@@ -510,7 +510,7 @@ function Dashboard() {
                   </Row>
 
                   {Array.from(Array(2)).map((_, index) => (
-                    <>
+                    <div key={index}>
                       <p className={styles.authorizedPerson}>
                         {t("AUTHORIZED_PERSON")} {index + 1}
                       </p>
@@ -546,7 +546,7 @@ function Dashboard() {
                           </Form.Group>
                         </Col>
                       </Row>
-                    </>
+                    </div>
                   ))}
 
                   <BarChart />
@@ -622,7 +622,7 @@ function Dashboard() {
                   </Row>
 
                   {Array.from(Array(2)).map((_, index) => (
-                    <>
+                    <div key={index}>
                       <p className={styles.authorizedPerson}>
                         {t("AUTHORIZED_PERSON")} {index + 1}
                       </p>
@@ -658,7 +658,7 @@ function Dashboard() {
                           </Form.Group>
                         </Col>
                       </Row>
-                    </>
+                    </div>
                   ))}
 
                   <BarChart />
