@@ -320,6 +320,7 @@
   "ADDED_SUCCESS": "added succesfully.",
   "SHOWING": "Showing",
   "RECORDS": "records",
+  "SURE_TO_DELETE": "Are you sure to delete.",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
@@ -387,8 +388,6 @@
   "INVENTORY_FILE_EXTENSION": "This type of file is not allowed to upload.",
   "INVALID_FILE_SIZE": "Do not upload too large file.",
   "FAILED_TO_SAVE": "Oops! failed to add detail due to server issue.",
-  "SHOWING": "Showing",
   "ENTITY": "entity",
-  "PAGE": "page",
-  "RECORDS": "records"
+  "PAGE": "page"
 }

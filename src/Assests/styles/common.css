@@ -748,6 +748,7 @@
 
 .form-control.is-invalid {
   background-image: none;
+  border-color: #dc3545;
 }
 
 .otpbox {

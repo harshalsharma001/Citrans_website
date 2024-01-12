@@ -323,11 +323,13 @@ function InventoryList() {
             {inventoryListarr.length === 0 ? <p>no data found</p> : null}
             {searchKey === "" ? (
               <div className={styles.tableDetail}>
-                <div className={styles.totalRecord}>
-                  {t("SHOWING")} {1 + pageNumber * 10 - 10}-
-                  {(pageNumber - 1) * 10 + inventoryListarr.length} of{" "}
-                  {totalRecords} {t("RECORDS")}
-                </div>
+                {totalRecords && (
+                  <div className={styles.totalRecord}>
+                    {t("SHOWING")} {1 + pageNumber * 10 - 10}-
+                    {(pageNumber - 1) * 10 + inventoryListarr.length} of{" "}
+                    {totalRecords} {t("RECORDS")}
+                  </div>
+                )}
                 <div className={styles.pagination}>
                   {totalRecords > itemsPerPage && (
                     <ReactPaginate

@@ -12,6 +12,7 @@ import UploadImg from "../../Assests/Images/UploadImg.svg";
 // import Garbage from "../../Assests/Images/Garbage.svg";
 import Select from "react-select";
 import makeAnimated from "react-select/animated";
+import { useLocation } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
 import { validationSchema } from "../../Common/ValidationSchema";
@@ -34,13 +35,34 @@ function PurchaseOrder() {
   });
 
   const { t } = useTranslation();
+  const location = useLocation();
 
   const [randomId, setRandomId] = useState("");
   const [signature, setSignature] = useState(null);
   const signatureInputRef = useRef(null);
+  const [preFillData, setPreFillData] = useState(location.state);
 
   useEffect(() => {
     fillRandomId();
+    setValue("SelectOrderId", fillRandomId());
+  }, []);
+
+  useEffect(() => {
+    if (preFillData) {
+      const currencyType = currencyTypes.find(
+        (val) => val.value === preFillData.orderAmounnt.charAt(0)
+      );
+      setValue("Registered_user_company", preFillData.title);
+      setValue("OrderType", preFillData.orderType);
+      setValue("Applicant_area", preFillData.applicantArea);
+      setValue("TotalQuantity", preFillData.totalQuantity);
+      setValue("OrderCurrency", currencyType.value);
+      setValue("OrderAmount", preFillData.orderAmounnt);
+      setValue("SpecialNote", preFillData.specialNote);
+    }
+    return () => {
+      setPreFillData(null);
+    };
   }, []);
 
   const fillRandomId = () => {
@@ -52,6 +74,7 @@ function PurchaseOrder() {
 
     const formattedId = `#ORD${randomInteger.toString().slice(0, 6)}`;
     setRandomId(formattedId);
+    return formattedId;
   };
 
   const handleUploadSignature = () => {
@@ -332,8 +355,12 @@ function PurchaseOrder() {
                       <option value="" disabled selected>
                         {`${t("SELECT")} ${t("TYPE_OF_ORDER")}`}
                       </option>
-                      {orderTypes.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
+                      {orderTypes.map((val, index) => {
+                        return (
+                          <option value={val.value} key={index}>
+                            {val.label}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
@@ -361,8 +388,12 @@ function PurchaseOrder() {
                       <option value="" disabled selected>
                         {`${t("SELECT")} ${t("APPLICANT_AREA")}`}
                       </option>
-                      {applicantAreas.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
+                      {applicantAreas.map((val, ind) => {
+                        return (
+                          <option value={val.value} key={ind}>
+                            {val.label}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
@@ -382,6 +413,7 @@ function PurchaseOrder() {
                       required
                       isInvalid={!!formState.errors.TotalQuantity}
                       type="number"
+                      min={1}
                       name="ORDER_ID"
                       placeholder={`${t("ENTER")} ${t("QUANTITY")}`}
                       onChange={(e) => {
@@ -417,8 +449,12 @@ function PurchaseOrder() {
                       <option value="" disabled selected>
                         {`${t("SELECT")} ${t("CURRENCY_OF_THE_ORDER")}`}
                       </option>
-                      {currencyTypes.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
+                      {currencyTypes.map((val, ind) => {
+                        return (
+                          <option value={val.value} key={ind}>
+                            {val.label}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
@@ -440,7 +476,6 @@ function PurchaseOrder() {
                           required
                           isInvalid={!!formState.errors.OrderAmount}
                           type="text"
-                          name="email"
                           placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
                           onChange={(e) => {
                             setValue("OrderAmount", e.target.value, {
@@ -456,41 +491,10 @@ function PurchaseOrder() {
                     </Col>
 
                     <Col lg={12}>
-                      <div className={styles.uploadWrapper}>
-                        <div className={styles.UploadDocs}>
-                          <div
-                            className={styles.UploadBlock}
-                            onClick={handleUploadSignature}
-                          >
-                            <img
-                              alt="Not found"
-                              src={UploadImg}
-                              width="40px"
-                              height="40px"
-                            ></img>
-                            <p>{`${t("UPLOAD")} ${t("SIGNATURE")}`}</p>
-                          </div>
-                          <div className={styles.UploadBlockLabel}></div>
-                          <input
-                            type="file"
-                            name="SIGNATURE"
-                            ref={signatureInputRef}
-                            style={{ display: "none" }}
-                            accept=".pdf, image/*, .doc, .docx"
-                            onChange={handleFileChange}
-                          />
-                        </div>
-                        <div className={styles.signatureField}>
-                          {signature && (
-                            <img
-                              src={signature}
-                              alt="Uploaded Preview"
-                              title={t("View Image")}
-                              onClick={() => handleOpenFullImage()}
-                            />
-                          )}
-                        </div>
-                      </div>
+                      <Form.Group className="LoginInput">
+                        <Form.Label>{t("Signature")}</Form.Label>
+                        <div className={styles.showSignature}></div>
+                      </Form.Group>
                     </Col>
                   </Row>
                 </Col>
