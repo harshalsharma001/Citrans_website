@@ -142,9 +142,18 @@ function SupplierModal({
         fetchSuppliersList(pageNumber);
         handleIconClose();
       } else {
-        Toster(t(responseCode), "error");
-        fetchSuppliersList(pageNumber);
-        handleIconClose();
+        if (
+          response.code == STATUS_CODES.VALIDATION_ERROR ||
+          response.data.code == STATUS_CODES.VALIDATION_ERROR
+        ) {
+          Toster(response.data.message, "error");
+          fetchSuppliersList(pageNumber);
+          handleIconClose();
+        } else {
+          Toster(t(responseCode), "error");
+          fetchSuppliersList(pageNumber);
+          handleIconClose();
+        }
       }
     });
   };

@@ -66,6 +66,9 @@ export const validationSchema = {
       message: "PHONE_NOT_MORE_THAN_100_CH",
     },
   },
+  perUnitPrice: {
+    required: "PROVIDE_PER_UNIT_PRICE",
+  },
   taxId: {
     required: "PROVIDE_TAX_ID",
     maxLength: {

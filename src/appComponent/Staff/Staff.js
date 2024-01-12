@@ -266,12 +266,14 @@ function StaffList() {
               {searchKey === "" ? (
                 <div className={styles.tableDetail}>
                   <div className={styles.totalRecord}>
-                    {totalRecords && (
+                    {totalRecords !== 0 ? (
                       <p>
                         {t("SHOWING")} {1 + pageNumber * 10 - 10}-
                         {(pageNumber - 1) * 10 + staffList.length} of{" "}
                         {totalRecords} {t("RECORDS")}
                       </p>
+                    ) : (
+                      ""
                     )}
                   </div>
                   <div>

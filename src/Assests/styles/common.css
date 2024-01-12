@@ -724,7 +724,18 @@
   border-bottom: 0;
   border-left: 0.3em solid transparent;
 }
-/* BOTTOM HEADER ==========================> */
+.dropdownPurchaseOrder .dropdown-toggle::after {
+  display: inline-block;
+  margin-left: 0.255em;
+  vertical-align: 0.255em;
+  content: "";
+  border-top: 7px solid;
+  border-right: 7px solid transparent;
+  border-bottom: 0;
+  border-left: 7px solid transparent;
+}
+/* 
+ HEADER ==========================> */
 .test .navbar-toggler {
   background-color: #333333;
   margin-right: 11px;
