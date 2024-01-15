@@ -320,16 +320,15 @@
   "ADDED_SUCCESS": "Agregado exitosamente.",
   "SHOWING": "Demostración",
   "RECORDS": "registros",
+  "SURE_TO_DELETE": "¿Estás segura de eliminar?",
 
   "STAFF_ALREADY_LOGED_IN": "No se pudo reenviar la invitación debido a que el usuario ya inició sesión.",
   "INVENTORY_FILE_EXTENSION": "Este tipo de archivo no está permitido cargar.",
   "INVALID_FILE_SIZE": "No cargue archivos demasiado grandes.",
   "FAILED_TO_SAVE": "¡Ups! No se pudieron agregar detalles debido a un problema con el servidor.",
 
-  "SHOWING": "Demostración",
   "ENTITY": "entidad",
   "PAGE": "página",
-  "RECORDS": "registros",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 

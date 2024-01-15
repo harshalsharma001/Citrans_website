@@ -37,6 +37,11 @@ function PurchaseOrderList() {
     if (key === "delete") {
       setIsDeleting({ status: true, deleteId: item.orderId });
     }
+    if (key === "reload") {
+      navigate("/purchase-order", {
+        state: item,
+      });
+    }
   };
 
   const confirmClose = () => setIsDeleting(false);
@@ -78,8 +83,9 @@ function PurchaseOrderList() {
                 </Form.Group>
               </Col>
             </Row>
-            {filteredOrders.map((item) => (
+            {filteredOrders.map((item, index) => (
               <div
+                key={index}
                 className={styles.suppliersCard}
                 onClick={() => navigate("/purchase-order-details")}
               >
@@ -122,7 +128,7 @@ function PurchaseOrderList() {
                       className={styles.iconsClassReload}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handelClickIcon();
+                        handelClickIcon(item, "reload");
                       }}
                     >
                       <Icon

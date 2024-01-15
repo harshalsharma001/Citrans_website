@@ -31,7 +31,7 @@ function BottomHeader() {
             <Nav className="me-auto">
               {/* <div className={styles.navItems}> */}
               {HeaderData.map((item) => (
-                <div key={item.id}>
+                <div key={item.id} className={styles.navLinks}>
                   {item.name === selectedItem ? (
                     <NavLink to={item.link} className={styles.navItemSelected}>
                       {t(item.name)}

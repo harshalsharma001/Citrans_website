@@ -20,6 +20,12 @@
   padding: 10px;
   margin-right: 10px;
 }
+
+@media screen and (max-width: 991px) {
+  .navLinks {
+    padding: 8px;
+  }
+}
 .navItemSelected {
   text-decoration: none;
   background-color: white;

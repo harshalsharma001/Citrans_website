@@ -277,6 +277,7 @@ function SupplierModal({
                         {isRequired()}
                       </Form.Label>
                       <ReactFlagsSelect
+                        searchable
                         disabled={isView}
                         className={styles.flagSelect}
                         selected={countryCode}

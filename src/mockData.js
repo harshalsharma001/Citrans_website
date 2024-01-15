@@ -14,15 +14,15 @@ export const locations = [
 
 export const orderTypes = [
   { label: "Spare parts", value: "Spare parts" },
-  { label: "raw material", value: "raw material" },
-  { label: "technology", value: "technology" },
-  { label: "maintenance", value: "maintenance" },
+  { label: "Raw material", value: "Raw material" },
+  { label: "Technology", value: "Technology" },
+  { label: "Maintenance", value: "Maintenance" },
 ];
 
 export const applicantAreas = [
-  { label: "Rural", value: "rural" },
-  { label: "Urban", value: "urban" },
-  { label: "Local", value: "local" },
+  { label: "Rural", value: "Rural" },
+  { label: "Urban", value: "Urban" },
+  { label: "Local", value: "Local" },
 ];
 
 export const quantityUnits = [
@@ -98,43 +98,51 @@ export const positionNames = [
 export const purchaseOrderLists = [
   {
     title: "Company Name 1",
-    orderId: "CITNEW22331",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22331",
+    applicantArea: "Urban",
     quantityUnit: "55kg",
     orderNumber: "56254562RNEW",
-    orderType: "Laptop",
+    orderType: "Spare parts",
     orderStatus: "Pending",
-    orderAmounnt: "$150.00",
+    orderAmounnt: "₹1500.00",
+    totalQuantity: "20",
+    specialNote: "Write something here...",
   },
   {
     title: "Company Name 2",
-    orderId: "CITNEW22332",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22332",
+    applicantArea: "Rural",
     quantityUnit: "55kg",
     orderNumber: "635814REM",
-    orderType: "Laptop",
+    orderType: "Raw material",
     orderStatus: "Complete",
     orderAmounnt: "$150.00",
+    totalQuantity: "21",
+    specialNote: "Write something here...",
   },
   {
     title: "Company Name 3",
-    orderId: "CITNEW22333",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22333",
+    applicantArea: "Local",
     quantityUnit: "55kg",
     orderNumber: "8449904",
-    orderType: "Laptop",
+    orderType: "Technology",
     orderStatus: "Pending",
-    orderAmounnt: "$150.00",
+    orderAmounnt: "€160.00",
+    totalQuantity: "22",
+    specialNote: "Write something here...",
   },
   {
     title: "Company Name 4",
-    orderId: "CITNEW22334",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22334",
+    applicantArea: "Urban",
     quantityUnit: "55kg",
     orderNumber: "456664NEW",
-    orderType: "Laptop",
+    orderType: "Maintenance",
     orderStatus: "Complete",
-    orderAmounnt: "$150.00",
+    orderAmounnt: "£350.00",
+    totalQuantity: "23",
+    specialNote: "Write something here...",
   },
 ];
 
