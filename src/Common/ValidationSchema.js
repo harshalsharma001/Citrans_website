@@ -341,10 +341,10 @@ export const validationSchema = {
   },
   EmailHolderAddress: {
     required: "PROVIDE_ADDRESS",
-    minLength: {
-      value: 5,
-      message: "ADDRESS_MUST_5_CH",
-    },
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
     maxLength: {
       value: 250,
       message: "Address should not more than 250 character.",

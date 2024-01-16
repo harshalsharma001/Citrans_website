@@ -274,6 +274,8 @@ export default function Shipment({ show, handleClose }) {
                   );
                 })}
               </Row>
+
+              {/* ADD ROW ===================================== */}
               <div className={styles.shipmentProduct}>
                 <div>
                   <div className={styles.productCount}>{t("PRODUCT")}</div>

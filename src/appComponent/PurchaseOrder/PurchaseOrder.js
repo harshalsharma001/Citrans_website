@@ -284,7 +284,12 @@ function PurchaseOrder() {
       Postdata.append("order_id", purchaseOrderList.order_id);
     }
     Postdata.append("supplier_id", supplierId);
-    Postdata.append("custom_order_id", formData.SelectOrderId);
+    if (purchaseOrder_isedit == 1) {
+      Postdata.append("custom_order_id", purchaseOrderList.custom_order_id);
+    } else {
+      Postdata.append("custom_order_id", formData.SelectOrderId);
+    }
+
     Postdata.append(
       "registered_user_company",
       formData.Registered_user_company
@@ -673,33 +678,44 @@ function PurchaseOrder() {
                 <Col lg={6}>
                   <Form.Group className={styles.LoginInput}>
                     <Form.Label>{t("ORDER_ID")}</Form.Label>
-                    <Form.Control
-                      {...register(
-                        "SelectOrderId",
-                        validationSchema.SelectOrderId
-                      )}
-                      required
-                      isInvalid={!!formState.errors.SelectOrderId}
-                      type="text"
-                      name="ORDER_ID"
-                      placeholder={`${t("ENTER")} ${t("ORDER_ID")}`}
-                      value={randomId}
-                      onChange={(e) => {
-                        setRandomId(e.target.value);
-                        setValue("SelectOrderId", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
-                      style={{ height: "50px" }}
-                      autoComplete="off"
-                    />
-                    <Icon
-                      icon="icon-park-outline:reload"
-                      color="rgba(130, 130, 130, 0.8509803921568627)"
-                      width="22"
-                      height="22"
-                      onClick={() => fillRandomId()}
-                    />
+                    {purchaseOrder_isedit === 1 ? (
+                      <Form.Control
+                        type="text"
+                        value={purchaseOrderList?.custom_order_id}
+                        style={{ height: "50px" }}
+                      />
+                    ) : (
+                      <>
+                        <Form.Control
+                          {...register(
+                            "SelectOrderId",
+                            validationSchema.SelectOrderId
+                          )}
+                          required
+                          isInvalid={!!formState.errors.SelectOrderId}
+                          type="text"
+                          name="ORDER_ID"
+                          placeholder={`${t("ENTER")} ${t("ORDER_ID")}`}
+                          value={randomId}
+                          onChange={(e) => {
+                            setRandomId(e.target.value);
+                            setValue("SelectOrderId", e.target.value, {
+                              shouldValidate: true,
+                            });
+                          }}
+                          style={{ height: "50px" }}
+                          autoComplete="off"
+                        />
+                        <Icon
+                          icon="icon-park-outline:reload"
+                          color="rgba(130, 130, 130, 0.8509803921568627)"
+                          width="22"
+                          height="22"
+                          onClick={() => fillRandomId()}
+                        />
+                      </>
+                    )}
+
                     <Form.Control.Feedback type="invalid">
                       {t(formState.errors.SelectOrderId?.message)}
                     </Form.Control.Feedback>
