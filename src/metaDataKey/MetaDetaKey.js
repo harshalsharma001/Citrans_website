@@ -3,4 +3,7 @@ export const MetaDetaKey = {
   KEY_FOR_LOCATION: "location",
   CUSTOM_TREATMENT: "customs_treatment",
   customs_regime: "customs_regime",
+  TYPE_OF_ORDER: "type_of_order",
+  APPLICANT_AREA: "applicant_area",
+  CURRENCY_OF_ORDER: "currency_of_order",
 };

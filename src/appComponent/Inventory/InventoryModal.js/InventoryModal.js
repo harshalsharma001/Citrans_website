@@ -437,7 +437,7 @@ function InventoryModal({
                       disabled={isView}
                       onChange={(e) => setMaterialType(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("MATERIAL_TYPE")}`}
                       </option>
                       {materialTypeList?.map((val) => {
@@ -515,7 +515,7 @@ function InventoryModal({
                       type="text"
                       onChange={(e) => setLocation(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
                       {locationList?.map((val) => {
@@ -551,7 +551,7 @@ function InventoryModal({
                       type="text"
                       onChange={(e) => setInventoryUnit(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("CALLED")}  ${t(
                           "UNIT_OF_INVENTORY"
                         )}`}

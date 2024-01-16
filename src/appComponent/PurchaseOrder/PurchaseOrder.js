@@ -1,5 +1,5 @@
 import React from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import styles from "./PurchaseOrder.module.css";
 import TopHeader from "../TopHeader/TopHeader";
 import Sidebar from "../Sidebar/Sidebar";
@@ -26,6 +26,7 @@ import { STATUS_CODES } from "../../Utils/StatusCode.js";
 import CitransApi from "../../helpers/Api.js";
 import Toster from "../../Utils/Toster.js";
 import SignatureImg from "../../Assests/Images/SignatureImg.svg";
+import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 
 function PurchaseOrder() {
   const { register, handleSubmit, setValue, formState } = useForm({
@@ -46,9 +47,14 @@ function PurchaseOrder() {
   const [selectedItems, setSelectedItems] = useState([]);
   const [supplierName, setSupplierName] = useState("");
   const [supplierId, setSupplierId] = useState();
-  const signatureInputRef = useRef(null);
+  // const signatureInputRef = useRef(null);
   const [preFillData, setPreFillData] = useState(location.state);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [orderType, setOrderType] = useState([]);
+  const [applicantArea, setApplicantArea] = useState([]);
+  const [orderCurrency, setOrderCurrency] = useState([]);
+
+  const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER}`;
 
   useEffect(() => {
     fillRandomId();
@@ -83,40 +89,6 @@ function PurchaseOrder() {
     const formattedId = `#ORD${randomInteger.toString().slice(0, 6)}`;
     setRandomId(formattedId);
     return formattedId;
-  };
-
-  const handleUploadSignature = () => {
-    signatureInputRef.current.click();
-  };
-
-  const handleFileChange = (event) => {
-    const selectedFile = event.target.files[0];
-    if (selectedFile) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setSignature(reader.result);
-      };
-      reader.readAsDataURL(selectedFile);
-    }
-    setSignature(selectedFile);
-  };
-
-  const handleOpenFullImage = () => {
-    if (signature) {
-      const byteCharacters = atob(signature.split(",")[1]);
-      const byteNumbers = new Array(byteCharacters.length);
-
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-
-      const byteArray = new Uint8Array(byteNumbers);
-      const blob = new Blob([byteArray], { type: "signature/png" });
-
-      const blobUrl = URL.createObjectURL(blob);
-
-      window.open(blobUrl, "_blank");
-    }
   };
 
   const handleGetInventoryList = () => {
@@ -170,8 +142,9 @@ function PurchaseOrder() {
     handleGetSuppliersList();
   }, [pageNumberSupplier]);
 
-  const handleCreate = () => {
+  const handleCreate = (formData) => {
     alert("created");
+    console.log("formData ", formData);
   };
 
   const handleCheckboxChange = (item) => {
@@ -180,6 +153,7 @@ function PurchaseOrder() {
       inventory_id: item.inventory_id,
       meta_unit_of_inventory_desc: item.meta_unit_of_inventory_desc,
       unit_price: item.unit_price,
+      product_quantity: "",
     };
 
     const isSelected = selectedItems.some(
@@ -210,7 +184,17 @@ function PurchaseOrder() {
     }
   };
 
-  const handleChangeSupplierName = (name, index) => {
+  const handleProductQuantityChange = (inventory_id, value) => {
+    setSelectedItems((prevSelectedItems) =>
+      prevSelectedItems.map((item) =>
+        item.inventory_id === inventory_id
+          ? { ...item, product_quantity: value }
+          : item
+      )
+    );
+  };
+
+  const handleChangeSupplierName = (name, id) => {
     // if (index == supplierId) {
     //   setSupplierName("");
     //   setSupplierId();
@@ -219,8 +203,23 @@ function PurchaseOrder() {
     //   setSupplierId(index);
     // }
     setSupplierName(name);
-    setSupplierId(index);
+    setSupplierId(id);
   };
+
+  const getMetaData = () => {
+    let res = CitransApi.getMetaData(metaDataApiKey);
+    res.then((data) => {
+      setApplicantArea(data.data.applicant_area);
+      setOrderCurrency(data.data.currency_of_order);
+      setOrderType(data.data.type_of_order);
+    });
+  };
+
+  useMemo(() => {
+    getMetaData();
+  }, []);
+
+  console.log("selectedItems ", selectedItems);
 
   return (
     <>
@@ -302,6 +301,7 @@ function PurchaseOrder() {
                                     selectedItem.product_use ===
                                       item.product_use
                                 )}
+                                onChange={(e) => {}}
                               />
                             </ListGroup.Item>
                           ))}
@@ -373,7 +373,7 @@ function PurchaseOrder() {
                                   onClick={() => {
                                     handleChangeSupplierName(
                                       person.name,
-                                      index
+                                      person.supplier_id
                                     );
                                     setDropdownOpen(false);
                                   }}
@@ -422,6 +422,13 @@ function PurchaseOrder() {
                                     "0px 2px 9px 0px rgba(130, 130, 130, 0.17)",
                                 }}
                                 type="text"
+                                value={item.product_quantity}
+                                onChange={(e) =>
+                                  handleProductQuantityChange(
+                                    item.inventory_id,
+                                    e.target.value
+                                  )
+                                }
                               ></input>{" "}
                               {item.meta_unit_of_inventory_desc}
                             </p>
@@ -548,13 +555,13 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("TYPE_OF_ORDER")}`}
                       </option>
-                      {orderTypes.map((val, index) => {
+                      {orderType?.map((val, index) => {
                         return (
-                          <option key={index} value={val.value}>
-                            {val.label}
+                          <option key={index} value={val.value_code}>
+                            {val.value_desc}
                           </option>
                         );
                       })}
@@ -581,13 +588,13 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("APPLICANT_AREA")}`}
                       </option>
-                      {applicantAreas.map((val, index) => {
+                      {applicantArea.map((val, index) => {
                         return (
-                          <option key={index} value={val.value}>
-                            {val.label}
+                          <option key={index} value={val.value_code}>
+                            {val.value_desc}
                           </option>
                         );
                       })}
@@ -642,13 +649,13 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("CURRENCY_OF_THE_ORDER")}`}
                       </option>
-                      {currencyTypes.map((val, index) => {
+                      {orderCurrency.map((val, index) => {
                         return (
-                          <option key={index} value={val.value}>
-                            {val.label}
+                          <option key={index} value={val.value_code}>
+                            {val.value_desc}
                           </option>
                         );
                       })}
