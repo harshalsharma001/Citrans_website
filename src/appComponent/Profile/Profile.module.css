@@ -145,7 +145,8 @@
 
 .signatureField img {
   height: 120px;
-  width: 120px;
+  width: 200px;
+  border: 0.5px solid #ddd;
   border-radius: 7px;
   cursor: pointer;
 }
@@ -174,4 +175,57 @@
     font-weight: 500;
     line-height: normal;
   }
+}
+.editBtnSection {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.iconsClassEdit {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #a5a5a554;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-bottom: 0px;
+}
+
+.changePassBtn {
+  display: flex;
+  justify-content: center;
+  height: 42px;
+}
+
+.BackBtn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 80px;
+  margin-bottom: 25px;
+  cursor: pointer;
+}
+
+.BackBtn svg {
+  font-size: 30px;
+}
+
+.BackBtn span {
+  color: #000;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.updateFooter {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+
+.updateFooter button {
+  width: 150px;
 }

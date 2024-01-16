@@ -72,6 +72,13 @@ class CitransApi {
     return res;
   }
 
+  /* ------CHANGE PASSWORD API -----*/
+  static async changePassword(authToken, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/changePassword`, data, "put", header);
+    return res;
+  }
+
   /* ------FORGOT PASSWORD API -----*/
   static async forgotPassword(data) {
     let res = await this.request(`/company/forgot-password`, data, "post");
@@ -236,7 +243,28 @@ class CitransApi {
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };
-    let res = await this.request(`/fetch-profile-data`, data, "get", header);
+    let res = await this.request(`/profile`, data, "get", header);
+    return res;
+  }
+
+  // ------------UPDATE PROFILE DATA------------
+  static async updateProfileData(authToken, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/profile`, data, "put", header);
+    return res;
+  }
+
+  // ------------POST PROFILE SIGNATURE------------
+  static async postProfileSignature(authToken, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/profile/signature`, data, "post", header);
+    return res;
+  }
+
+  // ------------GET PROFILE SIGNATURE------------
+  static async getProfileSignature(authToken, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/profile/signature`, data, "get", header);
     return res;
   }
 

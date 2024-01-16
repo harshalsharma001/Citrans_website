@@ -114,6 +114,21 @@ export const validationSchema = {
       message: "PASSWORD_MUST_CONTAIN",
     },
   },
+  OLD_PASSWORD: {
+    required: "ENTER_PASSWORD",
+    minLength: {
+      value: 6,
+      message: "PASSWORD_MUST_6_CH",
+    },
+    maxLength: {
+      value: 12,
+      message: "PASSWORD_NOT_MORE_THAN_12_CH",
+    },
+    pattern: {
+      value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      message: "PASSWORD_MUST_CONTAIN",
+    },
+  },
   passwordForLogin: {
     required: "PLEASE_ENTER_PASSWORD",
   },
