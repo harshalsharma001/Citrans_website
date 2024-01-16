@@ -240,6 +240,85 @@ class CitransApi {
     return res;
   }
 
+  // ------------GET ORDER  DATA------------
+  static async getOrderDetails(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order?page_no=${pageNumber}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async searchOrderDetails(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  // ------------ADD STAFF DATA------------
+  static async addOrderData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/order`, data, "post", header);
+    return res;
+  }
+  // ------------GET SINGLE ORDER  DATA------------
+  static async getSingleOrderDetails(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/order/${id}`, {}, "get", header);
+    return res;
+  }
+
+  // ------------GET SIGNATURE------------
+  static async getSignature(authToken) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/profile/signature`, {}, "get", header);
+    return res;
+  }
+
+  // ------------DELETE ORDER  DATA------------
+  static async deleteOrderDetails(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/order/${id}`, {}, "delete", header);
+    return res;
+  }
+
+  // ------------ADD EMAIL DATA------------
+  static async addEmailData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/emails`, data, "post", header);
+    return res;
+  }
+  // ------------GET EMAIL DATA------------
+  static async getEmailDetails(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/emails?page_no=${pageNumber}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async searchEmailDetails(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/emails?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };

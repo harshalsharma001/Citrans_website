@@ -9,6 +9,9 @@ export const LanguageProvider = ({ children }) => {
   );
   const [selectedItem, setSelectedItem] = useState("");
 
+  const [purchaseOrderList, setPurchaseOrderList] = useState(2);
+  const [purchaseOrder_isedit, setPurchaseOrder_isedit] = useState();
+
   const changeLanguage = (newLanguage) => {
     setSelectedLanguage(newLanguage);
     localStorage.setItem("selectedLanguage", newLanguage);
@@ -27,6 +30,10 @@ export const LanguageProvider = ({ children }) => {
         changeLanguage,
         selectedItem,
         setSelectedItem,
+        purchaseOrderList,
+        setPurchaseOrderList,
+        purchaseOrder_isedit,
+        setPurchaseOrder_isedit,
       }}
     >
       {children}

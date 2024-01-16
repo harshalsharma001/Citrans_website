@@ -1,24 +1,21 @@
-import React from "react";
-import { useEffect, useRef } from "react";
+import React, { useMemo } from "react";
+import { useContext } from "react";
+import { useEffect } from "react";
 import styles from "./PurchaseOrder.module.css";
 import TopHeader from "../TopHeader/TopHeader";
 import Sidebar from "../Sidebar/Sidebar";
 import Footer from "../Footer/Footer";
 import { useState } from "react";
 import { Row, Col, Form, Stack } from "react-bootstrap";
-import { applicantAreas, currencyTypes, orderTypes } from "../../mockData";
+import { currencyTypes } from "../../mockData";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
-import UploadImg from "../../Assests/Images/UploadImg.svg";
-// import Garbage from "../../Assests/Images/Garbage.svg";
-import Select from "react-select";
-import makeAnimated from "react-select/animated";
-import { useLocation } from "react-router-dom";
-
+import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Dropdown from "react-bootstrap/Dropdown";
 import ListGroup from "react-bootstrap/ListGroup";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { validationSchema } from "../../Common/ValidationSchema";
 import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import { useDispatch } from "react-redux";
@@ -26,19 +23,34 @@ import { STATUS_CODES } from "../../Utils/StatusCode.js";
 import CitransApi from "../../helpers/Api.js";
 import Toster from "../../Utils/Toster.js";
 import SignatureImg from "../../Assests/Images/SignatureImg.svg";
+import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
+import { STATUS_MSG } from "../../Utils/StatusMsg.js";
+import Loader from "../../Common/LoadingSpinner.js";
+import { LanguageContext } from "../../Context/LanguageContext";
 
 function PurchaseOrder() {
-  const { register, handleSubmit, setValue, formState } = useForm({
-    mode: "onChange", // Trigger validation on onChange
-  });
+  const { register, handleSubmit, setValue, formState, reset, control } =
+    useForm({
+      mode: "onChange", // Trigger validation on onChange
+    });
+
+  const {
+    purchaseOrderList,
+    setPurchaseOrderList,
+    purchaseOrder_isedit,
+    setPurchaseOrder_isedit,
+  } = useContext(LanguageContext);
+
+  const supplierError = formState.errors.Supplier_detail?.message;
+  const inventoryError = formState.errors.Inventory_Details?.message;
 
   const location = useLocation();
+  const navigate = useNavigate();
   const isAuthenticated = useSelector((state) => state.user.userToken);
 
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [randomId, setRandomId] = useState("");
-  const [signature, setSignature] = useState(null);
   const [inventoryListarr, setInventoryListarr] = useState([]);
   const [suppliersListarr, setSuppliersListarr] = useState([]);
   const [pageNumberInventory, setPageNumberInventory] = useState(1);
@@ -46,32 +58,15 @@ function PurchaseOrder() {
   const [selectedItems, setSelectedItems] = useState([]);
   const [supplierName, setSupplierName] = useState("");
   const [supplierId, setSupplierId] = useState();
-  const signatureInputRef = useRef(null);
   const [preFillData, setPreFillData] = useState(location.state);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [orderTypes, setOrderTypes] = useState([]);
+  const [applicantArea, setApplicantArea] = useState([]);
+  const [orderCurrency, setOrderCurrency] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [signature, setSignature] = useState();
 
-  useEffect(() => {
-    fillRandomId();
-    setValue("SelectOrderId", fillRandomId());
-  }, []);
-
-  useEffect(() => {
-    if (preFillData) {
-      const currencyType = currencyTypes.find(
-        (val) => val.value === preFillData.orderAmounnt.charAt(0)
-      );
-      setValue("Registered_user_company", preFillData.title);
-      setValue("OrderType", preFillData.orderType);
-      setValue("Applicant_area", preFillData.applicantArea);
-      setValue("TotalQuantity", preFillData.totalQuantity);
-      setValue("OrderCurrency", currencyType.value);
-      setValue("OrderAmount", preFillData.orderAmounnt);
-      setValue("SpecialNote", preFillData.specialNote);
-    }
-    return () => {
-      setPreFillData(null);
-    };
-  }, []);
+  const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER}`;
 
   const fillRandomId = () => {
     let randomInteger = Math.floor(Math.random() * 1000000); // Generate a number between 0 and 999999
@@ -80,43 +75,9 @@ function PurchaseOrder() {
       randomInteger *= 10;
     }
 
-    const formattedId = `#ORD${randomInteger.toString().slice(0, 6)}`;
+    const formattedId = `ORD${randomInteger.toString().slice(0, 6)}`;
     setRandomId(formattedId);
     return formattedId;
-  };
-
-  const handleUploadSignature = () => {
-    signatureInputRef.current.click();
-  };
-
-  const handleFileChange = (event) => {
-    const selectedFile = event.target.files[0];
-    if (selectedFile) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setSignature(reader.result);
-      };
-      reader.readAsDataURL(selectedFile);
-    }
-    setSignature(selectedFile);
-  };
-
-  const handleOpenFullImage = () => {
-    if (signature) {
-      const byteCharacters = atob(signature.split(",")[1]);
-      const byteNumbers = new Array(byteCharacters.length);
-
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-
-      const byteArray = new Uint8Array(byteNumbers);
-      const blob = new Blob([byteArray], { type: "signature/png" });
-
-      const blobUrl = URL.createObjectURL(blob);
-
-      window.open(blobUrl, "_blank");
-    }
   };
 
   const handleGetInventoryList = () => {
@@ -170,8 +131,10 @@ function PurchaseOrder() {
     handleGetSuppliersList();
   }, [pageNumberSupplier]);
 
-  const handleCreate = () => {
-    alert("created");
+  const setInventoryData = (data) => {
+    setValue("Inventory_Details", data, {
+      shouldValidate: true,
+    });
   };
 
   const handleCheckboxChange = (item) => {
@@ -180,6 +143,7 @@ function PurchaseOrder() {
       inventory_id: item.inventory_id,
       meta_unit_of_inventory_desc: item.meta_unit_of_inventory_desc,
       unit_price: item.unit_price,
+      product_quantity: 0,
     };
 
     const isSelected = selectedItems.some(
@@ -208,22 +172,195 @@ function PurchaseOrder() {
         selectedItem,
       ]);
     }
+    const updatedSelectedItems = isSelected
+      ? selectedItems.filter(
+          (selectedItem) =>
+            selectedItem.inventory_id !== item.inventory_id ||
+            selectedItem.product_use !== item.product_use ||
+            selectedItem.unit_price !== item.unit_price ||
+            selectedItem.meta_unit_of_inventory_desc !==
+              item.meta_unit_of_inventory_desc
+        )
+      : [...selectedItems, selectedItem];
+
+    // Now use the variable to call setInventoryData
+    setInventoryData(updatedSelectedItems);
   };
 
-  const handleChangeSupplierName = (name, index) => {
-    // if (index == supplierId) {
-    //   setSupplierName("");
-    //   setSupplierId();
-    // } else {
-    //   setSupplierName(name);
-    //   setSupplierId(index);
-    // }
-    setSupplierName(name);
-    setSupplierId(index);
+  const handleProductQuantityChange = (inventory_id, value) => {
+    setSelectedItems((prevSelectedItems) =>
+      prevSelectedItems.map((item) =>
+        item.inventory_id === inventory_id
+          ? { ...item, product_quantity: value }
+          : item
+      )
+    );
   };
+
+  const handleChangeSupplierName = (name, id) => {
+    setSupplierName(name.charAt(0).toUpperCase() + name.slice(1));
+    setSupplierId(id);
+
+    setValue("Supplier_detail", name.charAt(0).toUpperCase() + name.slice(1), {
+      shouldValidate: true,
+    });
+  };
+
+  const getMetaData = () => {
+    let res = CitransApi.getMetaData(metaDataApiKey);
+    res.then((data) => {
+      setApplicantArea(data.data.applicant_area);
+      setOrderCurrency(data.data.currency_of_order);
+      setOrderTypes(data.data.type_of_order);
+    });
+  };
+
+  const handleGetSignature = () => {
+    let res = CitransApi.getSignature(isAuthenticated);
+
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setSignature(data.data.signature_image);
+      }
+    });
+  };
+
+  useEffect(() => {
+    getMetaData();
+    handleGetSignature();
+
+    fillRandomId();
+    setValue("SelectOrderId", fillRandomId());
+    const delay = 1000;
+
+    if (purchaseOrder_isedit == 0 || purchaseOrder_isedit == 1) {
+      setValue(
+        "Supplier_detail",
+        purchaseOrderList?.supplier_name.charAt(0).toUpperCase() +
+          purchaseOrderList?.supplier_name.slice(1)
+      );
+      setValue("Inventory_Details", purchaseOrderList?.inventoryItems);
+      setSupplierName(
+        purchaseOrderList?.supplier_name.charAt(0).toUpperCase() +
+          purchaseOrderList?.supplier_name.slice(1)
+      );
+      setSupplierId(purchaseOrderList?.supplier_id);
+      setValue(
+        "Registered_user_company",
+        purchaseOrderList?.registered_user_company
+      );
+
+      setValue("TotalQuantity", purchaseOrderList?.total_quantity);
+      setValue("OrderAmount", purchaseOrderList?.order_amount);
+      setValue("SpecialNote", purchaseOrderList?.special_notes);
+      setSelectedItems(purchaseOrderList?.inventoryItems);
+
+      const delayedSetValue = () => {
+        setValue("OrderType", purchaseOrderList?.meta_type_of_order);
+        setValue("Applicant_area", purchaseOrderList?.meta_applicant_area);
+        setValue("OrderCurrency", purchaseOrderList?.meta_currency_of_order);
+      };
+
+      const timeoutId = setTimeout(delayedSetValue, delay);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [setValue]);
+
+  const handleCreateData = (formData) => {
+    setIsLoading(true);
+
+    const inventoryArray = selectedItems.map((item) => ({
+      inventory_id: item.inventory_id,
+      product_quantity: item.product_quantity,
+    }));
+
+    let Postdata = new FormData();
+    if (purchaseOrder_isedit == 1) {
+      Postdata.append("order_id", purchaseOrderList.order_id);
+    }
+    Postdata.append("supplier_id", supplierId);
+    Postdata.append("custom_order_id", formData.SelectOrderId);
+    Postdata.append(
+      "registered_user_company",
+      formData.Registered_user_company
+    );
+    Postdata.append("type_of_order", formData.OrderType);
+    Postdata.append("applicant_area", formData.Applicant_area);
+    Postdata.append("currency_of_order", formData.OrderCurrency);
+    Postdata.append("total_quantity", formData.TotalQuantity);
+    Postdata.append("order_amount", formData.OrderAmount);
+    Postdata.append("special_notes", formData.SpecialNote);
+    Postdata.append("inventory_details", JSON.stringify(inventoryArray));
+
+    let res = CitransApi.addOrderData(isAuthenticated, Postdata);
+    res.then((response) => {
+      setIsLoading(false);
+
+      const ResponseCode = STATUS_MSG[response.data?.code];
+      if (
+        response.code == STATUS_CODES.INVALID_TOKEN ||
+        response.data?.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+        setPurchaseOrder_isedit();
+      } else {
+        if (response.code === STATUS_CODES.SUCCESS) {
+          if (purchaseOrder_isedit === 1) {
+            Toster(t("ORDER_UPDATED"), "success");
+          } else {
+            Toster(t("ORDER_POST"), "success");
+          }
+
+          reset();
+          setSelectedItems([]);
+          setSupplierName("");
+          setSupplierId();
+          setSupplierId();
+          setPurchaseOrder_isedit(2);
+          fillRandomId();
+          setValue("SelectOrderId", fillRandomId());
+          navigate("/purchase");
+        } else {
+          if (
+            response.code == STATUS_CODES.VALIDATION_ERROR ||
+            response.data.code == STATUS_CODES.VALIDATION_ERROR
+          ) {
+            Toster(response.data.message, "error");
+          } else {
+            Toster(t(ResponseCode), "error");
+          }
+        }
+      }
+    });
+  };
+
+  useEffect(() => {
+    const calculatedTotalAmount = selectedItems?.reduce((total, item) => {
+      const unitPrice = parseFloat(item.unit_price);
+      const productQuantity = parseInt(item.product_quantity);
+      return total + unitPrice * productQuantity;
+    }, 0);
+
+    const roundedTotalAmount = calculatedTotalAmount.toFixed(2);
+
+    setValue("OrderAmount", roundedTotalAmount); // Set to 0 if calculatedTotalAmount is falsy
+  }, [selectedItems]);
 
   return (
     <>
+      {isLoading ? (
+        <>
+          <Loader />
+        </>
+      ) : null}
       <div>
         <TopHeader />
       </div>
@@ -234,13 +371,20 @@ function PurchaseOrder() {
         </div>
         <div className="PageContent">
           <div className="PageContentHead">
-            <h3>{t("PURCHASE_ORDER")}</h3>
+            <h3>
+              {purchaseOrder_isedit !== 1 ? (
+                <>{t("CREATE")}</>
+              ) : (
+                <>{t("UPDATE")}</>
+              )}{" "}
+              {t("PURCHASE_ORDER")}
+            </h3>
           </div>
           <div className="ContentBody">
             <Form
               noValidate
               // validated={validated}
-              onSubmit={handleSubmit(handleCreate)}
+              onSubmit={handleSubmit(handleCreateData)}
             >
               <Row>
                 {/* SELECT INVENTORY */}
@@ -249,65 +393,81 @@ function PurchaseOrder() {
                     <Form.Label className={styles.selectLabel}>
                       {t("INVENTORY_DETAILS")}
                     </Form.Label>
-                    <Dropdown className="dropdownPurchaseOrder">
-                      <Dropdown.Toggle
-                        style={{
-                          width: "100%",
-                          color: "#959495",
-                          backgroundColor: "#FFFFFF",
-                          height: "50px",
-                          border: "0.5px solid #ddd",
-                          display: "flex",
-                          justifyContent: "space-between",
-                          textAlign: "center",
-                          alignItems: "center",
-                        }}
-                      >
-                        {t("SELECT")} {t("INVENTORY_DETAILS")}
-                      </Dropdown.Toggle>
-
-                      <Dropdown.Menu
-                        style={{
-                          width: "100%",
-                          maxHeight: "200px",
-                          overflowY: "auto",
-                        }}
-                        onScroll={(e) => {
-                          const element = e.target;
-                          if (
-                            element.scrollHeight - element.scrollTop ===
-                              element.clientHeight &&
-                            inventoryListarr.length > 0 //check karlena ki data or ha ki nhi
-                          ) {
-                            setPageNumberInventory(
-                              (prevPageNumber) => prevPageNumber + 1
-                            );
-                          }
-                        }}
-                      >
-                        <ListGroup variant="flush">
-                          {inventoryListarr?.map((item, index) => (
-                            <ListGroup.Item
-                              className={styles.listView}
-                              key={index}
-                              onClick={() => handleCheckboxChange(item)}
+                    <Controller
+                      name="Inventory_Details"
+                      control={control}
+                      rules={validationSchema.Inventory_Details}
+                      render={({ field }) => (
+                        <>
+                          <Dropdown
+                            className={`dropdownPurchaseOrder ${
+                              inventoryError ? "inValid" : ""
+                            }`}
+                          >
+                            <Dropdown.Toggle
+                              style={{
+                                width: "100%",
+                                color: "#959495",
+                                backgroundColor: "#FFFFFF",
+                                height: "50px",
+                                border: "0.5px solid #ddd",
+                                display: "flex",
+                                justifyContent: "space-between",
+                                textAlign: "center",
+                                alignItems: "center",
+                              }}
                             >
-                              {item.product_use} / {item.inventory_id}
-                              <input
-                                type="checkbox"
-                                checked={selectedItems.some(
-                                  (selectedItem) =>
-                                    selectedItem.inventory_id ===
-                                      item.inventory_id &&
-                                    selectedItem.product_use ===
-                                      item.product_use
-                                )}
-                              />
-                            </ListGroup.Item>
-                          ))}
-                        </ListGroup>
-                      </Dropdown.Menu>
-                    </Dropdown>
+                              {t("SELECT")} {t("INVENTORY_DETAILS")}
+                            </Dropdown.Toggle>
+
+                            <Dropdown.Menu
+                              style={{
+                                width: "100%",
+                                maxHeight: "200px",
+                                overflowY: "auto",
+                              }}
+                              onScroll={(e) => {
+                                const element = e.target;
+                                if (
+                                  element.scrollHeight - element.scrollTop ===
+                                    element.clientHeight &&
+                                  inventoryListarr.length > 0 //check karlena ki data or ha ki nhi
+                                ) {
+                                  setPageNumberInventory(
+                                    (prevPageNumber) => prevPageNumber + 1
+                                  );
+                                }
+                              }}
+                            >
+                              <ListGroup variant="flush">
+                                {inventoryListarr?.map((item, index) => (
+                                  <ListGroup.Item
+                                    className={styles.listView}
+                                    key={index}
+                                    onClick={() => handleCheckboxChange(item)}
+                                  >
+                                    {item.product_use}
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedItems.some(
+                                        (selectedItem) =>
+                                          selectedItem.inventory_id ===
+                                            item.inventory_id &&
+                                          selectedItem.product_use ===
+                                            item.product_use
+                                      )}
+                                    />
+                                  </ListGroup.Item>
+                                ))}
+                              </ListGroup>
+                            </Dropdown.Menu>
+                          </Dropdown>
+                        </>
+                      )}
+                    />
+                    <p className="validateError">
+                      {formState.errors.Inventory_Details?.message}
+                    </p>
                   </Form.Group>
                 </Col>
 
@@ -317,85 +477,98 @@ function PurchaseOrder() {
                     <Form.Label className={styles.selectLabel}>
                       {t("SUPPLIER_DETAIL")}
                     </Form.Label>
-                    <Dropdown
-                      className="dropdownPurchaseOrder"
-                      onSelect={() => setDropdownOpen(false)}
-                      show={dropdownOpen}
-                    >
-                      <Dropdown.Toggle
-                        style={{
-                          width: "100%",
-                          color: "#959495",
-                          backgroundColor: "#FFFFFF",
-                          height: "50px",
-                          border: "0.5px solid #ddd",
-                          display: "flex",
-                          justifyContent: "space-between",
-                          textAlign: "center",
-                          alignItems: "center",
-                        }}
-                        onClick={() => setDropdownOpen(!dropdownOpen)}
-                      >
-                        {supplierName ? (
-                          <>{supplierName}</>
-                        ) : (
-                          <>
-                            {t("SELECT")} {t("SUPPLIER_DETAIL")}
-                          </>
-                        )}
-                      </Dropdown.Toggle>
+                    <Controller
+                      name="Supplier_detail"
+                      control={control}
+                      rules={validationSchema.Supplier_detail}
+                      render={({ field }) => (
+                        <>
+                          <Dropdown
+                            className={`dropdownPurchaseOrder ${
+                              supplierError ? "inValid" : ""
+                            }`}
+                            onSelect={() => setDropdownOpen(false)}
+                            show={dropdownOpen}
+                            {...field}
+                          >
+                            <Dropdown.Toggle
+                              style={{
+                                width: "100%",
+                                color: "#959495",
+                                backgroundColor: "#FFFFFF",
+                                height: "50px",
+                                border: "0.5px solid #ddd",
+                                display: "flex",
+                                justifyContent: "space-between",
+                                textAlign: "center",
+                                alignItems: "center",
+                              }}
+                              onClick={() => setDropdownOpen(!dropdownOpen)}
+                            >
+                              {supplierName ? (
+                                <>{supplierName}</>
+                              ) : (
+                                <>
+                                  {t("SELECT")} {t("SUPPLIER_DETAIL")}
+                                </>
+                              )}
+                            </Dropdown.Toggle>
 
-                      <Dropdown.Menu
-                        style={{
-                          width: "100%",
-                          maxHeight: "200px",
-                          overflowY: "auto",
-                        }}
-                        onScroll={(e) => {
-                          const element = e.target;
-                          if (
-                            element.scrollHeight - element.scrollTop ===
-                              element.clientHeight &&
-                            suppliersListarr.length > 0 //check karlena ki data or ha ki nhi
-                          ) {
-                            setPageNumberSupplier(
-                              (prevPageNumber) => prevPageNumber + 1
-                            );
-                          }
-                        }}
-                      >
-                        <ListGroup variant="flush">
-                          {suppliersListarr?.map((person, index) => {
-                            return (
-                              <React.Fragment key={index}>
-                                <ListGroup.Item
-                                  className={styles.listView}
-                                  onClick={() => {
-                                    handleChangeSupplierName(
-                                      person.name,
-                                      index
-                                    );
-                                    setDropdownOpen(false);
-                                  }}
-                                >
-                                  {person.name}
-                                  {/* <input
-                                    type="checkbox"
-                                    checked={supplierId === index}
-                                  ></input> */}
-                                </ListGroup.Item>
-                              </React.Fragment>
-                            );
-                          })}
-                        </ListGroup>
-                      </Dropdown.Menu>
-                    </Dropdown>
+                            <Dropdown.Menu
+                              style={{
+                                width: "100%",
+                                maxHeight: "200px",
+                                overflowY: "auto",
+                              }}
+                              onScroll={(e) => {
+                                const element = e.target;
+                                if (
+                                  element.scrollHeight - element.scrollTop ===
+                                    element.clientHeight &&
+                                  suppliersListarr.length > 0 //check karlena ki data or ha ki nhi
+                                ) {
+                                  setPageNumberSupplier(
+                                    (prevPageNumber) => prevPageNumber + 1
+                                  );
+                                }
+                              }}
+                            >
+                              <ListGroup variant="flush">
+                                {suppliersListarr?.map((person, index) => {
+                                  return (
+                                    <React.Fragment key={index}>
+                                      <ListGroup.Item
+                                        className={styles.listView}
+                                        onClick={() => {
+                                          handleChangeSupplierName(
+                                            person.name,
+                                            person.supplier_id
+                                          );
+                                          setDropdownOpen(false);
+                                        }}
+                                      >
+                                        {person.name.charAt(0).toUpperCase() +
+                                          person.name.slice(1)}
+                                      </ListGroup.Item>
+                                    </React.Fragment>
+                                  );
+                                })}
+                              </ListGroup>
+                            </Dropdown.Menu>
+                          </Dropdown>
+                        </>
+                      )}
+                    />
+                    <p className="validateError">
+                      {formState.errors.Supplier_detail?.message}
+                    </p>
                   </Form.Group>
                 </Col>
               </Row>
 
               {/* INVENTORY LIST */}
               {selectedItems?.map((item, index) => {
+                const fieldName = `productQuantity_${index}`;
                 return (
                   <React.Fragment key={index}>
                     <Row style={{ marginTop: "2%" }} key={index + 1}>
@@ -404,7 +577,7 @@ function PurchaseOrder() {
                           <div className="p-2">
                             <p className={styles.ProctLabel}>Product Name</p>
                             <p className={styles.ProctUnit}>
-                              {item.product_use} / {item.inventory_id}
+                              {item.product_use}
                             </p>
                           </div>
                           <div className="p-2  ms-auto">
@@ -415,14 +588,44 @@ function PurchaseOrder() {
                               <input
                                 style={{
                                   width: "50px",
+                                  minWidth: "50px", // Ensure a minimum width of 80px
+                                  maxWidth: "130px",
                                   borderRadius: "6px",
                                   border: "1px solid #EEE",
                                   background: "#FFF",
                                   boxShadow:
                                     "0px 2px 9px 0px rgba(130, 130, 130, 0.17)",
+                                  boxSizing: "border-box",
                                 }}
-                                type="text"
-                              ></input>{" "}
+                                type="number"
+                                step="0.01"
+                                value={item.product_quantity}
+                                onChange={(e) =>
+                                  handleProductQuantityChange(
+                                    item.inventory_id,
+                                    e.target.value
+                                  )
+                                }
+                                onInput={(e) => {
+                                  const value = e.target.value;
+                                  const parts = value.split(".");
+
+                                  if (parts.length > 1 && parts[1].length > 2) {
+                                    // Limit to two digits after the decimal point
+                                    e.target.value = `${
+                                      parts[0]
+                                    }.${parts[1].slice(0, 2)}`;
+                                  }
+
+                                  // Set the width based on the content length
+                                  const minWidth = 50;
+                                  const contentWidth = Math.max(
+                                    e.target.scrollWidth,
+                                    minWidth
+                                  );
+                                  e.target.style.width = `${contentWidth}px`;
+                                }}
+                              />{" "}
                               {item.meta_unit_of_inventory_desc}
                             </p>
                           </div>
@@ -501,7 +704,7 @@ function PurchaseOrder() {
                       onClick={() => fillRandomId()}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.SelectOrderId?.message}
+                      {t(formState.errors.SelectOrderId?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -530,7 +733,7 @@ function PurchaseOrder() {
                       style={{ height: "50px" }}
                     />
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.Registered_user_company?.message}
+                      {t(formState.errors.Registered_user_company?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -540,24 +743,17 @@ function PurchaseOrder() {
                     <Form.Label>{t("TYPE_OF_ORDER")}</Form.Label>
                     <Form.Select
                       {...register("OrderType", validationSchema.OrderType)}
-                      // required
                       isInvalid={!!formState.errors.OrderType}
-                      onChange={(e) => {
-                        setValue("OrderType", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
+                      type="text"
                     >
-                      <option value="" disabled>
-                        {`${t("SELECT")} ${t("TYPE_OF_ORDER")}`}
-                      </option>
-                      {orderTypes.map((val, index) => {
-                        return (
-                          <option key={index} value={val.value}>
-                            {val.label}
-                          </option>
-                        );
-                      })}
+                      <option value={""} defaultValue>{`${t("SELECT")} ${t(
+                        "TYPE_OF_ORDER"
+                      )}`}</option>
+                      {orderTypes?.map((val, index) => (
+                        <option value={val.value_code} key={index}>
+                          {val.value_desc}
+                        </option>
+                      ))}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
                       {formState.errors.OrderType?.message}
@@ -581,13 +777,13 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("APPLICANT_AREA")}`}
                       </option>
-                      {applicantAreas.map((val, index) => {
+                      {applicantArea.map((val, index) => {
                         return (
-                          <option key={index} value={val.value}>
-                            {val.label}
+                          <option key={index} value={val.value_code}>
+                            {val.value_desc}
                           </option>
                         );
                       })}
@@ -610,6 +806,7 @@ function PurchaseOrder() {
                       isInvalid={!!formState.errors.TotalQuantity}
                       type="number"
                       min={1}
+                      step="0.01"
                       name="ORDER_ID"
                       placeholder={`${t("ENTER")} ${t("QUANTITY")}`}
                       onChange={(e) => {
@@ -617,8 +814,19 @@ function PurchaseOrder() {
                           shouldValidate: true,
                         });
                       }}
+                      onInput={(e) => {
+                        const value = e.target.value;
+                        const parts = value.split(".");
+
+                        if (parts.length > 1 && parts[1].length > 2) {
+                          // Limit to two digits after the decimal point
+                          e.target.value = `${parts[0]}.${parts[1].slice(
+                            0,
+                            2
+                          )}`;
+                        }
+                      }}
                       style={{ height: "50px" }}
-                      autoComplete="off"
                     />
                     <Form.Control.Feedback type="invalid">
                       {formState.errors.TotalQuantity?.message}
@@ -642,13 +850,13 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("CURRENCY_OF_THE_ORDER")}`}
                       </option>
-                      {currencyTypes.map((val, index) => {
+                      {orderCurrency.map((val, index) => {
                         return (
-                          <option key={index} value={val.value}>
-                            {val.label}
+                          <option key={index} value={val.value_code}>
+                            {val.value_desc}
                           </option>
                         );
                       })}
@@ -671,14 +879,26 @@ function PurchaseOrder() {
                           )}
                           required
                           isInvalid={!!formState.errors.OrderAmount}
-                          type="text"
+                          type="number"
+                          step="0.01"
                           placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
                           onChange={(e) => {
                             setValue("OrderAmount", e.target.value, {
                               shouldValidate: true,
                             });
                           }}
-                          autoComplete="off"
+                          onInput={(e) => {
+                            const value = e.target.value;
+                            const parts = value.split(".");
+
+                            if (parts.length > 1 && parts[1].length > 2) {
+                              // Limit to two digits after the decimal point
+                              e.target.value = `${parts[0]}.${parts[1].slice(
+                                0,
+                                2
+                              )}`;
+                            }
+                          }}
                         />
                         <Form.Control.Feedback type="invalid">
                           {formState.errors.OrderAmount?.message}
@@ -686,14 +906,23 @@ function PurchaseOrder() {
                       </Form.Group>
                     </Col>
 
-                    <Col lg={12}>
-                      <Form.Group className="LoginInput">
-                        <Form.Label>{t("Signature")}</Form.Label>
-                        <div className={styles.showSignature}>
-                          <img src={SignatureImg} alt="signature"></img>
-                        </div>
-                      </Form.Group>
-                    </Col>
+                    {signature ? (
+                      <Col lg={12}>
+                        <Form.Group className="LoginInputimg">
+                          <Form.Label>{t("Signature")}</Form.Label>
+                          <div className={styles.showSignature}>
+                            <img
+                              src={signature}
+                              alt="signature"
+                              className={styles.signatureImg}
+                              onClick={() => window.open(signature)}
+                            ></img>
+                          </div>
+                        </Form.Group>
+                      </Col>
+                    ) : (
+                      ""
+                    )}
                   </Row>
                 </Col>
 
@@ -721,13 +950,17 @@ function PurchaseOrder() {
 
                 <Row>
                   <Col lg={6} md={6} sm={6} className="my-2">
-                    <button className={styles.CreateBtn} type="submit">
-                      {t("CREATE_ORDER")}
+                    <button className={styles.BackToLgnBtn} type="button">
+                      {t("BACK")}
                     </button>
                   </Col>
                   <Col lg={6} md={6} sm={6} className="my-2">
-                    <button className={styles.BackToLgnBtn} type="button">
-                      {t("BACK")}
+                    <button className={styles.CreateBtn} type="submit">
+                      {purchaseOrder_isedit !== 1 ? (
+                        <>{t("CREATE_ORDER")}</>
+                      ) : (
+                        <>{t("UPDATE_ORDER")}</>
+                      )}
                     </button>
                   </Col>
                 </Row>

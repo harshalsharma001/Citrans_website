@@ -229,3 +229,16 @@
 .updateFooter button {
   width: 150px;
 }
+.tableDetail {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.totalRecord {
+  font-size: 15px;
+  color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

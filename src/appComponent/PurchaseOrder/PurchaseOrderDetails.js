@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Footer from "../Footer/Footer";
 import styles from "./PurchaseOrderDetails.module.css";
 import TopHeader from "../TopHeader/TopHeader";
@@ -8,12 +8,33 @@ import { IoArrowBackCircleSharp } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import ShippingMethod from "./ShippingMethod";
 import Shipment from "./Shipment";
-
+import { useLocation } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import CitransApi from "../../helpers/Api";
+import Toster from "../../Utils/Toster";
+import { STATUS_CODES } from "../../Utils/StatusCode";
+import { userLogoutClear } from "../../Redux/Slices/userSlice";
+import { LanguageContext } from "../../Context/LanguageContext";
+
+import Loader from "../../Common/LoadingSpinner";
+import { STATUS_MSG } from "../../Utils/StatusMsg";
 
 export default function PurchaseOrderDetails() {
-  const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const order_id = location.state.orderid;
+
+  const isAuthenticated = useSelector((state) => state.user.userToken);
+
+  const { purchaseOrderList, setPurchaseOrderList, setPurchaseOrder_isedit } =
+    useContext(LanguageContext);
+
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+
   const [showshiping, setshowshiping] = useState(false);
   const [showshipment, setshowShipment] = useState(false);
   const [selectMethods, setSelectMethods] = useState(["Sea"]);
@@ -22,41 +43,68 @@ export default function PurchaseOrderDetails() {
   const handleShow = () => setshowshiping(true);
   const handleShipmentShow = () => setshowShipment(true);
   const [shipmentCount, setshipmentCount] = useState(3);
+  const [isloading, setIsloading] = useState(false);
 
-  const NumberSvgImage = ({ number }) => {
-    // Convert the number to a string
-    const numberString = number.toString();
+  const getOrderDetail = () => {
+    let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
 
-    // Define SVG dimensions and styling
-    const svgWidth = 50;
-    const svgHeight = 30;
-    const textStyle = {
-      fontFamily: "Poppins",
-      fontSize: "20px",
-      fill: "black",
-      textAnchor: "middle",
-      dominantBaseline: "middle",
-    };
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setPurchaseOrderList(data.data);
+        setPurchaseOrder_isedit(1);
+      }
+    });
+  };
 
-    return (
-      <svg
-        width={svgWidth}
-        height={svgHeight}
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {/* Example rectangle background */}
-        {/* <rect width="100%" height="100%" fill="white" /> */}
+  useEffect(() => {
+    getOrderDetail();
+  }, []);
 
-        {/* Text element with the number */}
-        <text x="50%" y="50%" style={textStyle}>
-          {numberString}
-        </text>
-      </svg>
-    );
+  const handleDeleteOrder = () => {
+    setIsloading(true);
+    let res = CitransApi.deleteOrderDetails(isAuthenticated, order_id);
+
+    res.then((response) => {
+      setIsloading(false);
+      const ResponseCode = STATUS_MSG[response.data?.code];
+      if (
+        response.code == STATUS_CODES.INVALID_TOKEN ||
+        response.data?.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        if (response.code === STATUS_CODES.SUCCESS) {
+          Toster(t("ORDER_DELETED"), "success");
+          navigate("/purchase");
+        } else {
+          if (
+            response.code == STATUS_CODES.VALIDATION_ERROR ||
+            response.data.code == STATUS_CODES.VALIDATION_ERROR
+          ) {
+            Toster(response.data.message, "error");
+          } else {
+            Toster(t(ResponseCode), "error");
+          }
+        }
+      }
+    });
+  };
+
+  const handleUpdateOrder = () => {
+    setPurchaseOrder_isedit(1);
+    navigate("/purchase-order");
   };
 
   return (
     <>
+      {isloading ? <Loader /> : null}
       <section>
         <div>
           <TopHeader />
@@ -90,19 +138,28 @@ export default function PurchaseOrderDetails() {
                   <div className={styles.headerSection}>
                     <div className={styles.listHeader}>
                       <h6 className={styles.subHeader}>
-                        {t("MINDIII_SYATEMS_PVT._LTD")}.
+                        {purchaseOrderList?.registered_user_company}.
                       </h6>
                       <p>
-                        {t("APPLICANT_AREA")} : <span>Electronics</span>
+                        {t("APPLICANT_AREA")} :{" "}
+                        <span>
+                          {purchaseOrderList?.meta_applicant_area_desc}
+                        </span>
                       </p>
                       {/* <p>
                         {t("QUANTITY_UNIT")} : <span>50 kg</span>
                       </p> */}
                       <p>
-                        {t("TYPE_OF_ORDER")} : <span>Laptop</span>
+                        {t("TYPE_OF_ORDER")} :{" "}
+                        <span>
+                          {purchaseOrderList?.meta_type_of_order_desc}
+                        </span>
                       </p>
                       <p>
-                        {t("CURRENCY_OF_THE_ORDER")} : <span>Dollars</span>
+                        {t("CURRENCY_OF_THE_ORDER")} :{" "}
+                        <span>
+                          {purchaseOrderList?.meta_currency_of_order_desc}
+                        </span>
                       </p>
                     </div>
                     <div className={styles.pendingWrapper}>
@@ -110,7 +167,12 @@ export default function PurchaseOrderDetails() {
                         <span className={styles.pending}>{t("Pending")}</span>
                       </div> */}
                       <div className={styles.iconsClass}>
-                        <p className={styles.iconsClassEdit}>
+                        <p
+                          className={styles.iconsClassEdit}
+                          onClick={() => {
+                            handleUpdateOrder();
+                          }}
+                        >
                           <Icon
                             icon="ic:round-edit"
                             color="#626262"
@@ -118,7 +180,12 @@ export default function PurchaseOrderDetails() {
                             height="20"
                           />
                         </p>
-                        <p className={styles.iconsClassDelete}>
+                        <p
+                          className={styles.iconsClassDelete}
+                          onClick={() => {
+                            handleDeleteOrder();
+                          }}
+                        >
                           <Icon
                             icon="ic:baseline-delete"
                             color="red"
@@ -127,7 +194,10 @@ export default function PurchaseOrderDetails() {
                           />
                         </p>
                       </div>
-                      <div className={styles.orderAmount}>$150.00</div>
+                      <div className={styles.orderAmount}>
+                        {purchaseOrderList?.meta_currency_of_order_desc}{" "}
+                        {purchaseOrderList?.order_amount}
+                      </div>
                     </div>
                   </div>
                   <hr />
@@ -135,63 +205,51 @@ export default function PurchaseOrderDetails() {
                     {t("INVENTORY_INFO")}
                   </h5>
                   <div className={styles.inventorySectionTop}>
-                    {/* <div className={styles.inventorySection}>
-                      <span className={styles.infoPoints}>
-                        {t("VARIATIONS_OF_PASSAGES")}
-                      </span>
-                      <span>{t("VARIATIONS_OF_PASSAGES")}</span>
-                    </div>
-                    <div className={styles.inventorySubSection}>
-                      <span className={styles.infoPoints}>
-                        {t("VARIATIONS_OF_PASSAGES")}
-                      </span>
-                    </div> */}
-                    <Row>
-                      <Col>
-                        <div className={styles.productTitle}>Product Name</div>
-                        <div className={styles.productValue}>Laptop</div>
-                      </Col>
-                      <Col>
-                        <div className={styles.productTitle}>
-                          Product quantity
-                        </div>
-                        <div className={styles.productValue}>10 Unit</div>
-                      </Col>
-                      <Col>
-                        <div className={styles.productTitle}>
-                          Per unit price
-                        </div>
-                        <div className={styles.productValue}>$15.00</div>
-                      </Col>
-                      <hr />
-                    </Row>
-                    <Row>
-                      <Col>
-                        <div className={styles.productTitle}>Product Name</div>
-                        <div className={styles.productValue}>Rice</div>
-                      </Col>
-                      <Col>
-                        <div className={styles.productTitle}>
-                          Product quantity
-                        </div>
-                        <div className={styles.productValue}>25 Kg</div>
-                      </Col>
-                      <Col>
-                        <div className={styles.productTitle}>
-                          Per unit price
-                        </div>
-                        <div className={styles.productValue}>$2.00</div>
-                      </Col>
-                    </Row>
+                    {purchaseOrderList?.inventoryItems?.map((item, index) => {
+                      return (
+                        <Row key={index}>
+                          <Col>
+                            <div className={styles.productTitle}>
+                              Product Name
+                            </div>
+                            <div className={styles.productValue}>
+                              {item.product_use}
+                            </div>
+                          </Col>
+                          <Col>
+                            <div className={styles.productTitle}>
+                              Product quantity
+                            </div>
+                            <div className={styles.productValue}>
+                              {item.product_quantity}{" "}
+                              {item.meta_unit_of_inventory_desc}
+                            </div>
+                          </Col>
+                          <Col>
+                            <div className={styles.productTitle}>
+                              Per unit price
+                            </div>
+                            <div className={styles.productValue}>
+                              {item.unit_price}
+                            </div>
+                          </Col>
+                          <hr />
+                        </Row>
+                      );
+                    })}
                   </div>
                   <div className={styles.SuppliersInfoTop}>
                     <h5 className={styles.SuppliersInfoHeader}>
                       {t("SUPPLIER_INFO")}
                     </h5>
                     <div className={styles.SuppliersInfo}>
-                      <span>Adam smith</span>
-                      {/* <span>Christopher taylor</span>
-                      <span>Arthur brown</span> */}
+                      <span>
+                        {purchaseOrderList?.supplier_name &&
+                          purchaseOrderList.supplier_name
+                            .charAt(0)
+                            .toUpperCase() +
+                            purchaseOrderList.supplier_name.slice(1)}
+                      </span>
                     </div>
                   </div>
                   <div className={styles.OrderTypeTop}>

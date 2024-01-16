@@ -24,6 +24,7 @@ import { Button, Form } from "react-bootstrap";
 import Toster from "../../Utils/Toster";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 import UpdateProfile from "./UpdateProfile";
+import AccountEmailList from "./AccountEmailList";
 
 function Profile() {
   const {
@@ -451,23 +452,9 @@ function Profile() {
                           />
                         )}
                       </Tab.Pane>
+                      {/* ACCOUNT EMAIL */}
                       <Tab.Pane eventKey="second">
-                        <Row>
-                          {cardsData.map((card, index) => (
-                            <Col lg={6} key={index}>
-                              <div className={styles.CardBody}>
-                                <h5>{card.name}</h5>
-                                <p>{card.email}</p>
-                                <p>
-                                  {t("POSITION")} : <span>{card.position}</span>
-                                </p>
-                                <p>
-                                  {t("LOCATION")} : <span>{card.location}</span>
-                                </p>
-                              </div>
-                            </Col>
-                          ))}
-                        </Row>
+                        <AccountEmailList />
                       </Tab.Pane>
                       <Tab.Pane eventKey="third">
                         <div className={styles.uploadWrapper}>

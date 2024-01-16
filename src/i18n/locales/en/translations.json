@@ -4,6 +4,7 @@
   "ABOUT US": "ABOUT US",
   "CONTACT US": "CONTACT US",
   "LOGIN | CREATE ACCOUNT": "LOGIN | CREATE ACCOUNT",
+  "CREATE": "Create",
   "TRAFFIC_DETAILS": "Traffic Details",
   "TRAFFIC_LIST": "Traffic List",
   "APPLY_SORTING": "Apply sorting",
@@ -164,6 +165,7 @@
   "SIGNATURE": "Signature",
   "SEND_QUOTATION_SUPPLIER": "Send Quotation Supplier",
   "CREATE_ORDER": "Create Order",
+  "UPDATE_ORDER": "Update Order",
   "RESET": "Reset",
   "RESEND": "Resend",
   "NEW_PASSWORD_AND_VERIFICATION_CODE": "Enter a new password and verification code for ",
@@ -304,8 +306,13 @@
   "DELETE_SUCCESSFULLY": "Staff detail delete succesfully",
   "STAFF_POST": "Staff detail added successfully",
   "INVENTORY_UPDATE": "Inventory updated successfully.",
+  "ORDER_POST": "Order added succesfully.",
+  "ORDER_UPDATED": "Order updated succesfully.",
 
   "SEARCH_FIELD": "Search product name, code and material reference",
+  "SEARCH_BY_ORDER_ID": "Search by company name and orderId",
+  "SEARCH_BY_EMAIL_NAME": "Search by name, email, or contact",
+  "SEARCH_BY_EMAIL_NAME_LOCATION": "Search by name, email or location",
 
   "SESSION_EXPIRED": "Session expired. Please login again.",
 
@@ -326,6 +333,9 @@
   "SURE_TO_DELETE": "Are you sure to delete.",
   "CROP": "Crop",
   "IMAGE_CROPPER": "Image Cropper",
+  "ORDER_DELETED": "Order deleted successfully.",
+
+  "LOGOUT_SUCCESSFULLY": "Logout successfully.",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
@@ -367,13 +377,13 @@
   "OCCUPATION_MUST_LESS_THAN_50_CH": "Occupation must be less than 50 characters.",
   "PROVIDE_ADDRESS": "Please provide an address.",
   "ADDRESS_MUST_5_CH": "Address must be at least 5 characters.",
-  "ADDRESS_NOT_MORE_THAN_70_CH": "Address must be less than 70 characters.",
+  "ADDRESS_NOT_MORE_THAN_70_CH": "Address must be less than 250 characters.",
   "ENTER_PASSWORD": "Please enter password.",
   "PASSWORD_MUST_6_CH": "Password must be at least 6 characters.",
   "PASSWORD_NOT_MORE_THAN_12_CH": "Password must be less than 12 characters.",
   "PASSWORD_MUST_CONTAIN": "Password must contain, one uppercase letter, special character and digit",
   "PASSWORD_NOT_MATCHED": "Password not matched.",
-
+  "EMAIL_ADDED": "Email addedd successfully",
   "PROVIDE_PRODUCT_USE": "Please provide product use.",
   "PRODUCT_NOT_MORE_THAN_15_CH": "Product use must be less than 150 characters.",
   "SELECT_MATERIAL_TYPE": "Please select material type.",
@@ -384,15 +394,28 @@
   "INVENTORY_UNIT": "Please select unit of inventory.",
   "PROVIDE_DESCRIPTION": "Please provide product description.",
   "PRODUCT_DESCRIPTION_NOT_MORE_THAN_200_CH": "Product description must be less than 200 characters.",
+  "NOTE_NOT_MORE_THAN_500_CH": "Note must be less than 500 characters.",
 
   "PROVIDE_STAFF_NAME": "Please provide staff name.",
   "STAFF_NOT_MORE_THAN_50_CH": "staff name must be less than 50 characters.",
   "RESEND_INVITATION": "Resend invitation successfully",
+
+  "ORDER_ID_NOT_MORE_THAN_20_CH": "Order must be less than 20 characters.",
+  "REGISTERED_COMPANY_NOT_MORE_THAN_50_CH": "Registered user company must be less than 50 characters.",
 
   "STAFF_ALREADY_LOGED_IN": "Could not resend invitation due to user is already logged in.",
   "INVENTORY_FILE_EXTENSION": "This type of file is not allowed to upload.",
   "INVALID_FILE_SIZE": "Do not upload too large file.",
   "FAILED_TO_SAVE": "Oops! failed to add detail due to server issue.",
   "ENTITY": "entity",
-  "PAGE": "page"
+  "PAGE": "page",
+
+  "COULD_NOT_SEND_INVITATION": "Could not resend invitation due to user is already logged in.",
+  "INVALID_USER": "Invalid user.",
+  "SIGNATURE_IS_REQUIRED": "Signature is required.",
+  "INVENTORY_INVALID_OBJECT": "Please check inventory fields.",
+  "INVALID_MIN_INVEN_QUANTITY": "Inventory quantity cannot be empty or negative.",
+  "ORDER_COULD_NOT_CREATED": "Order couldn't be created due to the company signature not being available.",
+  "INVALID_ORDER_ID": "Invalid order id.",
+  "CUSTOM_ORDER_ID_ALREADY_EXIT": "Order ID already exists, please try a different one."
 }
