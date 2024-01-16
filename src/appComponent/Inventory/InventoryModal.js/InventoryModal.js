@@ -96,7 +96,6 @@ function InventoryModal({
 
   useEffect(() => {
     if (isEdit || isView) {
-      console.log("data.meta_material_type", data.meta_material_type);
       setValue("PRODUCT_USE", data.product_use);
       setValue("MATERIAL_TYPE", data.meta_material_type);
       setValue("MATERIAL_REFERENCE", data.material_reference);

@@ -34,7 +34,6 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     });
 
   const setDataValues = () => {
-    console.log("data ", data);
     // setPhone(data.compnay_phone_number);
     setValue("phoneNumber", data.compnay_phone_number);
     setValue("companyName", data.company_name);

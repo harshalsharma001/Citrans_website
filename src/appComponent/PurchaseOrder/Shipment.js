@@ -332,33 +332,7 @@ export default function Shipment({ show, handleClose }) {
                   </p>
                 </div>
               </div>
-              <div className={styles.subShipmentProduct}>
-                <Row lg={4}>
-                  <Col style={{ width: "31.3%" }}>
-                    <div className={styles.productCount}>{t("PRODUCT")} 2</div>
-                  </Col>
-                  <Col>
-                    <div>
-                      <Form.Group>
-                        <Form.Control
-                          type="text"
-                          placeholder={t("ENTER_QUANTITY")}
-                          style={{
-                            height: "40px",
-                            width: "150px",
-                            color: "#828282",
-                            fontFamily: "Poppins",
-                            fontSize: "15px",
-                            fontStyle: "normal",
-                            fontWeight: "400",
-                            lineHeight: "normal",
-                          }}
-                        />
-                      </Form.Group>
-                    </div>
-                  </Col>
-                </Row>
-              </div>
+
               <div className={styles.addMoreSection}>
                 <Button>Add More</Button>
               </div>

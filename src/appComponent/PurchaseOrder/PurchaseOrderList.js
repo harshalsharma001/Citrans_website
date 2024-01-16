@@ -22,15 +22,13 @@ import { PAGINATE } from "../../Utils/Constants";
 import { debounce } from "lodash";
 import { LanguageContext } from "../../Context/LanguageContext";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
+import DeleteOrder from "./DeleteOrder.js";
 
 function PurchaseOrderList() {
   const { setValue } = useForm({
     mode: "onChange", // Trigger validation on onChange
   });
   const isAuthenticated = useSelector((state) => state.user.userToken);
-
-  const { setPurchaseOrderList, setPurchaseOrder_isedit } =
-    useContext(LanguageContext);
 
   const { t } = useTranslation();
 
@@ -50,6 +48,18 @@ function PurchaseOrderList() {
   const [isloading, setIsloading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalRecords, setTotalRecords] = useState();
+  const [showDelete, setShowDelete] = useState(false);
+  const [orderId, setOrderId] = useState();
+
+  const handleCloseDelete = () => {
+    setShowDelete(false);
+  };
+
+  const handleDeleteItem = () => {
+    setShowDelete(false);
+  };
+
+  const handleShowDelete = () => setShowDelete(true);
 
   const handelClickIcon = (id, key) => {
     let res = CitransApi.getSingleOrderDetails(isAuthenticated, id);
@@ -63,13 +73,13 @@ function PurchaseOrderList() {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         if (key == 0) {
-          setPurchaseOrderList(data.data);
-          setPurchaseOrder_isedit(0);
-          navigate("/purchase-order");
+          navigate("/purchase-order", {
+            state: { purchaseOrderList: data.data, purchaseOrder_isedit: 0 },
+          });
         } else {
-          setPurchaseOrderList(data.data);
-          setPurchaseOrder_isedit(1);
-          navigate("/purchase-order");
+          navigate("/purchase-order", {
+            state: { purchaseOrderList: data.data, purchaseOrder_isedit: 1 },
+          });
         }
       }
     });
@@ -271,7 +281,9 @@ function PurchaseOrderList() {
                         className={styles.iconsClassDelete}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDeleteOrder(item.order_id);
+
+                          handleShowDelete();
+                          setOrderId(item.order_id);
                         }}
                       >
                         <Icon
@@ -334,6 +346,15 @@ function PurchaseOrderList() {
         show={isDeleting.status}
         handleCloseConfirm={handleCloseConfirm}
         confirmClose={confirmClose}
+      />
+      <DeleteOrder
+        show={showDelete}
+        handleClose={handleCloseDelete}
+        handleDeleteItem={handleDeleteItem}
+        handleGetOrderDetail={handleGetOrderDetail}
+        setSearchKey={setSearchKey}
+        pageNumber={pageNumber}
+        orderId={orderId}
       />
     </section>
   );

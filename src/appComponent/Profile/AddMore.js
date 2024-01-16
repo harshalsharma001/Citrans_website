@@ -50,7 +50,6 @@ export default function AddMore({
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        console.log("getMetaData ", data);
         setPosition(data.data.position);
       }
     });

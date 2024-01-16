@@ -97,10 +97,10 @@ export const validationSchema = {
   },
   address: {
     required: "PROVIDE_ADDRESS",
-    minLength: {
-      value: 5,
-      message: "ADDRESS_MUST_5_CH",
-    },
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
     maxLength: {
       value: 250,
       message: "ADDRESS_NOT_MORE_THAN_250_CH",
