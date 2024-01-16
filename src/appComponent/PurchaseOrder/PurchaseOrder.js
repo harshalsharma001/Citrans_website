@@ -1,3 +1,4 @@
+import React from "react";
 import { useEffect, useRef } from "react";
 import styles from "./PurchaseOrder.module.css";
 import TopHeader from "../TopHeader/TopHeader";
@@ -14,33 +15,40 @@ import Select from "react-select";
 import makeAnimated from "react-select/animated";
 import { useLocation } from "react-router-dom";
 
+import { useSelector } from "react-redux";
+import Dropdown from "react-bootstrap/Dropdown";
+import ListGroup from "react-bootstrap/ListGroup";
 import { useForm } from "react-hook-form";
 import { validationSchema } from "../../Common/ValidationSchema";
-
-// const customOptions = [
-//   { value: "option1", label: "option1", color: "#FF0000" },
-//   { value: "option2", label: "option2", color: "#FFFF00" },
-//   { value: "option3", label: "option3", color: "#FFA500" },
-// ];
-const customOptions2 = [
-  { value: "option1", label: "option1", color: "#FF0000" },
-  { value: "option2", label: "option2", color: "#FF0000" },
-];
-
-const animatedComponents = makeAnimated();
+import { userLogoutClear } from "../../Redux/Slices/userSlice";
+import { useDispatch } from "react-redux";
+import { STATUS_CODES } from "../../Utils/StatusCode.js";
+import CitransApi from "../../helpers/Api.js";
+import Toster from "../../Utils/Toster.js";
+import SignatureImg from "../../Assests/Images/SignatureImg.svg";
 
 function PurchaseOrder() {
   const { register, handleSubmit, setValue, formState } = useForm({
     mode: "onChange", // Trigger validation on onChange
   });
 
-  const { t } = useTranslation();
   const location = useLocation();
+  const isAuthenticated = useSelector((state) => state.user.userToken);
 
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
   const [randomId, setRandomId] = useState("");
   const [signature, setSignature] = useState(null);
+  const [inventoryListarr, setInventoryListarr] = useState([]);
+  const [suppliersListarr, setSuppliersListarr] = useState([]);
+  const [pageNumberInventory, setPageNumberInventory] = useState(1);
+  const [pageNumberSupplier, setPageNumberSupplier] = useState(1);
+  const [selectedItems, setSelectedItems] = useState([]);
+  const [supplierName, setSupplierName] = useState("");
+  const [supplierId, setSupplierId] = useState();
   const signatureInputRef = useRef(null);
   const [preFillData, setPreFillData] = useState(location.state);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   useEffect(() => {
     fillRandomId();
@@ -111,9 +119,109 @@ function PurchaseOrder() {
     }
   };
 
+  const handleGetInventoryList = () => {
+    let res = CitransApi.getInventoryData(isAuthenticated, pageNumberInventory);
+    res.then((data) => {
+      if (
+        data.code === STATUS_CODES.INVALID_TOKEN ||
+        data.data.code === STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        const newInventoryList = data.data.inventoryList || [];
+
+        if (Array.isArray(newInventoryList)) {
+          setInventoryListarr([...inventoryListarr, ...newInventoryList]);
+        } else {
+          console.log("Invalid data format: inventoryList is not an array");
+        }
+      }
+    });
+  };
+
+  const handleGetSuppliersList = () => {
+    let res = CitransApi.getSuppliersData(isAuthenticated, pageNumberSupplier);
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        const newSupplierList = data.data.supplierList || [];
+
+        if (Array.isArray(newSupplierList)) {
+          setSuppliersListarr([...suppliersListarr, ...newSupplierList]);
+        } else {
+          console.log("Invalid data format: SupplierList is not an array");
+        }
+      }
+    });
+  };
+
+  useEffect(() => {
+    fillRandomId();
+    handleGetInventoryList();
+  }, [pageNumberInventory]);
+
+  useEffect(() => {
+    handleGetSuppliersList();
+  }, [pageNumberSupplier]);
+
   const handleCreate = () => {
     alert("created");
   };
+
+  const handleCheckboxChange = (item) => {
+    const selectedItem = {
+      product_use: item.product_use,
+      inventory_id: item.inventory_id,
+      meta_unit_of_inventory_desc: item.meta_unit_of_inventory_desc,
+      unit_price: item.unit_price,
+    };
+
+    const isSelected = selectedItems.some(
+      (selectedItem) =>
+        selectedItem.inventory_id == item.inventory_id &&
+        selectedItem.product_use == item.product_use &&
+        selectedItem.unit_price == item.unit_price &&
+        selectedItem.meta_unit_of_inventory_desc ==
+          item.meta_unit_of_inventory_desc
+    );
+
+    if (isSelected) {
+      setSelectedItems((prevSelectedItems) =>
+        prevSelectedItems.filter(
+          (selectedItem) =>
+            selectedItem.inventory_id !== item.inventory_id ||
+            selectedItem.product_use !== item.product_use ||
+            selectedItem.unit_price !== item.unit_price ||
+            selectedItem.meta_unit_of_inventory_desc !==
+              item.meta_unit_of_inventory_desc
+        )
+      );
+    } else {
+      setSelectedItems((prevSelectedItems) => [
+        ...prevSelectedItems,
+        selectedItem,
+      ]);
+    }
+  };
+
+  const handleChangeSupplierName = (name, index) => {
+    // if (index == supplierId) {
+    //   setSupplierName("");
+    //   setSupplierId();
+    // } else {
+    //   setSupplierName(name);
+    //   setSupplierId(index);
+    // }
+    setSupplierName(name);
+    setSupplierId(index);
+  };
+
   return (
     <>
       <div>
@@ -135,143 +243,231 @@ function PurchaseOrder() {
               onSubmit={handleSubmit(handleCreate)}
             >
               <Row>
+                {/* SELECT INVENTORY */}
                 <Col lg={6}>
                   <Form.Group className={styles.multiSelectInput}>
                     <Form.Label className={styles.selectLabel}>
                       {t("INVENTORY_DETAILS")}
                     </Form.Label>
-                    <div>
-                      <Select
-                        placeholder={`${t("SELECT")} ${t("INVENTORY_DETAILS")}`}
-                        closeMenuOnSelect={false}
-                        components={animatedComponents}
-                        isMulti
-                        options={customOptions2}
-                        defaultValue={[customOptions2[0]]}
+                    <Dropdown className="dropdownPurchaseOrder">
+                      <Dropdown.Toggle
+                        style={{
+                          width: "100%",
+                          color: "#959495",
+                          backgroundColor: "#FFFFFF",
+                          height: "50px",
+                          border: "0.5px solid #ddd",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          textAlign: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        {t("SELECT")} {t("INVENTORY_DETAILS")}
+                      </Dropdown.Toggle>
 
-                        // styles={colourStyles}
-                      />
-                    </div>
+                      <Dropdown.Menu
+                        style={{
+                          width: "100%",
+                          maxHeight: "200px",
+                          overflowY: "auto",
+                        }}
+                        onScroll={(e) => {
+                          const element = e.target;
+                          if (
+                            element.scrollHeight - element.scrollTop ===
+                              element.clientHeight &&
+                            inventoryListarr.length > 0 //check karlena ki data or ha ki nhi
+                          ) {
+                            setPageNumberInventory(
+                              (prevPageNumber) => prevPageNumber + 1
+                            );
+                          }
+                        }}
+                      >
+                        <ListGroup variant="flush">
+                          {inventoryListarr?.map((item, index) => (
+                            <ListGroup.Item
+                              className={styles.listView}
+                              key={index}
+                              onClick={() => handleCheckboxChange(item)}
+                            >
+                              {item.product_use} / {item.inventory_id}
+                              <input
+                                type="checkbox"
+                                checked={selectedItems.some(
+                                  (selectedItem) =>
+                                    selectedItem.inventory_id ===
+                                      item.inventory_id &&
+                                    selectedItem.product_use ===
+                                      item.product_use
+                                )}
+                              />
+                            </ListGroup.Item>
+                          ))}
+                        </ListGroup>
+                      </Dropdown.Menu>
+                    </Dropdown>
                   </Form.Group>
                 </Col>
 
+                {/* SELECT SUPPLIER */}
                 <Col lg={6}>
-                  <Form.Group className={styles.LoginInput}>
-                    <Form.Label>{t("SUPPLIERS_DETAILS")}</Form.Label>
-                    <Form.Select
-                      {...register(
-                        "Supplier_detail",
-                        validationSchema.Supplier_detail
-                      )}
-                      // required
-                      isInvalid={!!formState.errors.Supplier_detail}
-                      onChange={(e) => {
-                        setValue("Supplier_detail", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
+                  <Form.Group className={styles.multiSelectInput}>
+                    <Form.Label className={styles.selectLabel}>
+                      {t("SUPPLIER_DETAIL")}
+                    </Form.Label>
+                    <Dropdown
+                      className="dropdownPurchaseOrder"
+                      onSelect={() => setDropdownOpen(false)}
+                      show={dropdownOpen}
                     >
-                      <option value="" disabled selected>
-                        {`${t("SELECT")} ${t("SUPPLIERS_DETAILS")}`}
-                      </option>
+                      <Dropdown.Toggle
+                        style={{
+                          width: "100%",
+                          color: "#959495",
+                          backgroundColor: "#FFFFFF",
+                          height: "50px",
+                          border: "0.5px solid #ddd",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          textAlign: "center",
+                          alignItems: "center",
+                        }}
+                        onClick={() => setDropdownOpen(!dropdownOpen)}
+                      >
+                        {supplierName ? (
+                          <>{supplierName}</>
+                        ) : (
+                          <>
+                            {t("SELECT")} {t("SUPPLIER_DETAIL")}
+                          </>
+                        )}
+                      </Dropdown.Toggle>
 
-                      <option value={"option 1"}>option 1</option>
-                      <option value={"option 2"}>option 2</option>
-                      <option value={"option 1"}>option 3</option>
-                    </Form.Select>
-                    <Form.Control.Feedback type="invalid">
-                      {formState.errors.Supplier_detail?.message}
-                    </Form.Control.Feedback>
+                      <Dropdown.Menu
+                        style={{
+                          width: "100%",
+                          maxHeight: "200px",
+                          overflowY: "auto",
+                        }}
+                        onScroll={(e) => {
+                          const element = e.target;
+                          if (
+                            element.scrollHeight - element.scrollTop ===
+                              element.clientHeight &&
+                            suppliersListarr.length > 0 //check karlena ki data or ha ki nhi
+                          ) {
+                            setPageNumberSupplier(
+                              (prevPageNumber) => prevPageNumber + 1
+                            );
+                          }
+                        }}
+                      >
+                        <ListGroup variant="flush">
+                          {suppliersListarr?.map((person, index) => {
+                            return (
+                              <React.Fragment key={index}>
+                                <ListGroup.Item
+                                  className={styles.listView}
+                                  onClick={() => {
+                                    handleChangeSupplierName(
+                                      person.name,
+                                      index
+                                    );
+                                    setDropdownOpen(false);
+                                  }}
+                                >
+                                  {person.name}
+                                  {/* <input
+                                    type="checkbox"
+                                    checked={supplierId === index}
+                                  ></input> */}
+                                </ListGroup.Item>
+                              </React.Fragment>
+                            );
+                          })}
+                        </ListGroup>
+                      </Dropdown.Menu>
+                    </Dropdown>
                   </Form.Group>
                 </Col>
               </Row>
 
-              <Row style={{ marginTop: "2%" }}>
-                <Col lg={5}>
-                  <Stack direction="horizontal" gap={3}>
-                    <div className="p-2">
-                      <p className={styles.ProctLabel}>Product Name</p>
-                      <p className={styles.ProctUnit}>Laptop</p>
-                    </div>
-                    <div className="p-2  ms-auto">
-                      <p className={styles.ProctLabel}>Product quantity</p>
-                      <p className={styles.ProctUnit}>10 Unit</p>
-                      {/* <div style={{ display: "flex" }}>
-                        <button className={styles.UnitButton}>10</button>
-                        <div className={styles.ProductUnitBox}>Unit</div>
-                      </div> */}
-                    </div>
-                  </Stack>
-                </Col>
+              {/* INVENTORY LIST */}
+              {selectedItems?.map((item, index) => {
+                return (
+                  <React.Fragment key={index}>
+                    <Row style={{ marginTop: "2%" }} key={index + 1}>
+                      <Col lg={6}>
+                        <Stack direction="horizontal" gap={3}>
+                          <div className="p-2">
+                            <p className={styles.ProctLabel}>Product Name</p>
+                            <p className={styles.ProctUnit}>
+                              {item.product_use} / {item.inventory_id}
+                            </p>
+                          </div>
+                          <div className="p-2  ms-auto">
+                            <p className={styles.ProctLabel}>
+                              Product quantity
+                            </p>
+                            <p className={styles.ProctUnit}>
+                              <input
+                                style={{
+                                  width: "50px",
+                                  borderRadius: "6px",
+                                  border: "1px solid #EEE",
+                                  background: "#FFF",
+                                  boxShadow:
+                                    "0px 2px 9px 0px rgba(130, 130, 130, 0.17)",
+                                }}
+                                type="text"
+                              ></input>{" "}
+                              {item.meta_unit_of_inventory_desc}
+                            </p>
+                          </div>
+                        </Stack>
+                      </Col>
 
-                <Col lg={2}></Col>
+                      <Col lg={1}></Col>
 
-                <Col lg={5}>
-                  <Stack direction="horizontal" gap={3}>
-                    <div className="p-2">
-                      <p className={styles.ProctLabel}>Per unit price</p>
-                      <p className={styles.ProctUnit}>$15.00</p>
-                    </div>
-                    <div className="p-2  ms-auto">
-                      <div className={styles.iconsClass}>
-                        <p className={styles.iconsClassDelete}>
-                          <Icon
-                            icon="ic:baseline-delete"
-                            color="red"
-                            width="24"
-                            height="24"
-                          />
-                        </p>
-                      </div>
-                    </div>
-                  </Stack>
-                </Col>
-              </Row>
+                      <Col lg={5}>
+                        <Stack direction="horizontal" gap={3}>
+                          <div className="p-2">
+                            <p className={styles.ProctLabel}>Per unit price</p>
+                            <p className={styles.ProctUnit}>
+                              ${item.unit_price}
+                            </p>
+                          </div>
+                          <div className="p-2  ms-auto">
+                            <div
+                              className={styles.iconsClass}
+                              onClick={() => handleCheckboxChange(item)}
+                            >
+                              <p className={styles.iconsClassDelete}>
+                                <Icon
+                                  icon="ic:baseline-delete"
+                                  color="red"
+                                  width="24"
+                                  height="24"
+                                />
+                              </p>
+                            </div>
+                          </div>
+                        </Stack>
+                      </Col>
+                    </Row>
 
-              <div className={styles.devider}></div>
+                    {selectedItems.length - 1 !== index ? (
+                      <div className={styles.devider}></div>
+                    ) : (
+                      ""
+                    )}
+                  </React.Fragment>
+                );
+              })}
 
-              <Row style={{ marginTop: "2%" }}>
-                <Col lg={5}>
-                  <Stack direction="horizontal" gap={3}>
-                    <div className="p-2">
-                      <p className={styles.ProctLabel}>Product Name</p>
-                      <p className={styles.ProctUnit}>Laptop</p>
-                    </div>
-                    <div className="p-2  ms-auto">
-                      <p className={styles.ProctLabel}>Product quantity</p>
-                      <p className={styles.ProctUnit}>10 Unit</p>
-                      {/* <div style={{ display: "flex" }}>
-                        <button className={styles.UnitButton}>10</button>
-                        <div className={styles.ProductUnitBox}>Unit</div>
-                      </div> */}
-                    </div>
-                  </Stack>
-                </Col>
-
-                <Col lg={2}></Col>
-
-                <Col lg={5}>
-                  <Stack direction="horizontal" gap={3}>
-                    <div className="p-2">
-                      <p className={styles.ProctLabel}>Per unit price</p>
-                      <p className={styles.ProctUnit}>$15.00</p>
-                    </div>
-                    <div className="p-2  ms-auto">
-                      <div className={styles.iconsClass}>
-                        <p className={styles.iconsClassDelete}>
-                          <Icon
-                            icon="ic:baseline-delete"
-                            color="red"
-                            width="24"
-                            height="24"
-                          />
-                        </p>
-                      </div>
-                    </div>
-                  </Stack>
-                </Col>
-              </Row>
-
+              {/* ORDER DETAIL */}
               <h5 style={{ marginTop: "4%" }}>{t("ORDER_DETAILS")}</h5>
               <Row>
                 <Col lg={6}>
@@ -352,12 +548,12 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("TYPE_OF_ORDER")}`}
                       </option>
                       {orderTypes.map((val, index) => {
                         return (
-                          <option value={val.value} key={index}>
+                          <option key={index} value={val.value}>
                             {val.label}
                           </option>
                         );
@@ -385,12 +581,12 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("APPLICANT_AREA")}`}
                       </option>
-                      {applicantAreas.map((val, ind) => {
+                      {applicantAreas.map((val, index) => {
                         return (
-                          <option value={val.value} key={ind}>
+                          <option key={index} value={val.value}>
                             {val.label}
                           </option>
                         );
@@ -446,12 +642,12 @@ function PurchaseOrder() {
                         });
                       }}
                     >
-                      <option value="" disabled selected>
+                      <option value="" disabled>
                         {`${t("SELECT")} ${t("CURRENCY_OF_THE_ORDER")}`}
                       </option>
-                      {currencyTypes.map((val, ind) => {
+                      {currencyTypes.map((val, index) => {
                         return (
-                          <option value={val.value} key={ind}>
+                          <option key={index} value={val.value}>
                             {val.label}
                           </option>
                         );
@@ -493,7 +689,9 @@ function PurchaseOrder() {
                     <Col lg={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("Signature")}</Form.Label>
-                        <div className={styles.showSignature}></div>
+                        <div className={styles.showSignature}>
+                          <img src={SignatureImg} alt="signature"></img>
+                        </div>
                       </Form.Group>
                     </Col>
                   </Row>

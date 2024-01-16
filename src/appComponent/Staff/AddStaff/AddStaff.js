@@ -78,6 +78,7 @@ function AddStaff({
 
     let res = CitransApi.addStaffData(isAuthenticated, Postdata);
     res.then((response) => {
+      console.log("addStaffData ", response);
       setIsLoading(false);
       const ResponseCode = STATUS_MSG[response.data?.code];
       if (response.code === STATUS_CODES.SUCCESS) {
@@ -89,13 +90,26 @@ function AddStaff({
         reset();
         setLocation();
       } else {
-        setIsLoading(false);
-        Toster(t(ResponseCode), "error");
-        handleClose();
-        setLocation();
-        handleGetStaffDetail(pageNumber);
-        setSearchKey("");
-        reset();
+        if (
+          response.code == STATUS_CODES.VALIDATION_ERROR ||
+          response.data.code == STATUS_CODES.VALIDATION_ERROR
+        ) {
+          setIsLoading(false);
+          Toster(response.data.message, "error");
+          handleClose();
+          setLocation();
+          handleGetStaffDetail(pageNumber);
+          setSearchKey("");
+          reset();
+        } else {
+          setIsLoading(false);
+          Toster(t(ResponseCode), "error");
+          handleClose();
+          setLocation();
+          handleGetStaffDetail(pageNumber);
+          setSearchKey("");
+          reset();
+        }
       }
     });
   };

@@ -102,6 +102,7 @@ function InventoryModal({
       setValue("PRODUCT_CODE", data.product_code);
       setValue("Location", data.meta_location);
       setValue("Inventory_Unit", data.meta_unit_of_inventory);
+      setValue("perUnitPrice", data.unit_price);
       setValue("PRODUCT_DESCRIPTION", data.product_description);
       setLocation(data.meta_location);
       setMaterialType(data.meta_material_type);
@@ -271,12 +272,14 @@ function InventoryModal({
     Postdata.append("location", location);
     Postdata.append("unit_of_inventory", inventoryUnit);
     Postdata.append("product_description", formData.PRODUCT_DESCRIPTION);
+    Postdata.append("unit_price", formData.perUnitPrice);
     Postdata.append("attachment_data_sheet", dataSheet);
     Postdata.append("attachment_msds", msds);
 
     let res = CitransApi.postInventoryData(isAuthenticated, Postdata);
     res.then((response) => {
       setIsLoading(false);
+
       const ResponseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         Toster(t("POST"), "success");
@@ -289,10 +292,20 @@ function InventoryModal({
         setSearchKey("");
         setMsds("");
       } else {
-        Toster(t(ResponseCode), "error");
-        handleGetInventoryList(pageNumber);
-        setSearchKey("");
-        handleClose();
+        if (
+          response.code == STATUS_CODES.VALIDATION_ERROR ||
+          response.data.code == STATUS_CODES.VALIDATION_ERROR
+        ) {
+          Toster(response.data.message, "error");
+          handleGetInventoryList(pageNumber);
+          setSearchKey("");
+          handleClose();
+        } else {
+          Toster(t(ResponseCode), "error");
+          handleGetInventoryList(pageNumber);
+          setSearchKey("");
+          handleClose();
+        }
       }
     });
   };
@@ -307,6 +320,7 @@ function InventoryModal({
     Postdata.append("product_code", formData.PRODUCT_CODE);
     Postdata.append("location", location);
     Postdata.append("unit_of_inventory", inventoryUnit);
+    Postdata.append("unit_price", formData.perUnitPrice);
     Postdata.append("product_description", formData.PRODUCT_DESCRIPTION);
     Postdata.append("attachment_data_sheet", dataSheetupdate);
     Postdata.append("attachment_msds", msdsupdate);
@@ -330,10 +344,20 @@ function InventoryModal({
         setSearchKey("");
         handleClose();
       } else {
-        Toster(t(ResponseCode), "error");
-        handleGetInventoryList(pageNumber);
-        setSearchKey("");
-        handleClose();
+        if (
+          response.code == STATUS_CODES.VALIDATION_ERROR ||
+          response.data.code == STATUS_CODES.VALIDATION_ERROR
+        ) {
+          Toster(response.data.message, "error");
+          handleGetInventoryList(pageNumber);
+          setSearchKey("");
+          handleClose();
+        } else {
+          Toster(t(ResponseCode), "error");
+          handleGetInventoryList(pageNumber);
+          setSearchKey("");
+          handleClose();
+        }
       }
     });
   };
@@ -542,6 +566,28 @@ function InventoryModal({
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
                       {t(formState.errors.Inventory_Unit?.message)}
+                    </Form.Control.Feedback>
+                  </Form.Group>
+                </Col>
+
+                <Col lg={6}>
+                  <Form.Group className="LoginInput">
+                    <Form.Label>
+                      {t("PER_UNIT_PRICE")}
+                      {isRequired()}
+                    </Form.Label>
+                    <Form.Control
+                      {...register(
+                        "perUnitPrice",
+                        validationSchema.perUnitPrice
+                      )}
+                      isInvalid={!!formState.errors.perUnitPrice}
+                      type="number"
+                      placeholder={`${t("ENTER")} ${t("PER_UNIT_PRICE")}`}
+                      disabled={isView}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                      {t(formState.errors.perUnitPrice?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
