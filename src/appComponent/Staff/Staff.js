@@ -184,7 +184,7 @@ function StaffList() {
               <span>{t("ADD_STAFF")}</span>
             </div>
           </div>
-          <Form>
+          {/* <Form>
             <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
               <Form.Control
                 className={styles.SearchField}
@@ -195,9 +195,27 @@ function StaffList() {
                 }}
               />
             </Form.Group>
-          </Form>
+          </Form> */}
 
-          <div className={styles.ContentBody}>
+          <div className="ContentBody">
+            <Row>
+              <Col lg={6}>
+                <Form>
+                  <Form.Group className="LoginInput">
+                    <Form.Label>{t("SEARCH")}</Form.Label>
+                    <Form.Control
+                      // className={styles.SearchField}
+                      type="search"
+                      placeholder={t("SEARCH_BY_EMAIL_NAME")}
+                      onChange={(e) => {
+                        handleChange(e.target.value);
+                      }}
+                    />
+                  </Form.Group>
+                </Form>
+              </Col>
+            </Row>
+
             <Row>
               {Array.isArray(staffList) &&
                 staffList?.map((val, index) => {

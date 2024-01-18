@@ -583,8 +583,21 @@ function InventoryModal({
                       )}
                       isInvalid={!!formState.errors.perUnitPrice}
                       type="number"
+                      step="0.01"
                       placeholder={`${t("ENTER")} ${t("PER_UNIT_PRICE")}`}
                       disabled={isView}
+                      onInput={(e) => {
+                        const value = e.target.value;
+                        const parts = value.split(".");
+
+                        if (parts.length > 1 && parts[1].length > 2) {
+                          // Limit to two digits after the decimal point
+                          e.target.value = `${parts[0]}.${parts[1].slice(
+                            0,
+                            2
+                          )}`;
+                        }
+                      }}
                     />
                     <Form.Control.Feedback type="invalid">
                       {t(formState.errors.perUnitPrice?.message)}

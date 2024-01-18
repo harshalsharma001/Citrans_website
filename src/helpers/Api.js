@@ -240,6 +240,36 @@ class CitransApi {
     return res;
   }
 
+  // ------------GET ORDER  DATA------------
+  static async getOrderDetails(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order?page_no=${pageNumber}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async searchOrderDetails(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  // ------------ADD STAFF DATA------------
+  static async addOrderData(authToken, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/order`, data, "post", header);
+    return res;
+  }
+
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };

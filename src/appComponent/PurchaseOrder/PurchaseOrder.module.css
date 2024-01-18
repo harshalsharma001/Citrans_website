@@ -322,3 +322,14 @@
   width: 167px;
   /* /* font-size: 25px; */
 }
+.dropdownTogle {
+  width: 100%;
+  color: #959495;
+  background-color: #ffffff;
+  height: 50px;
+  border: 0.5px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  align-items: center;
+}

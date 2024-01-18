@@ -60,7 +60,7 @@
   border: 0.5px solid #ddd;
   background: #fff;
   box-shadow: 0px 4px 9px 0px rgba(130, 130, 130, 0.15);
-  padding-right: 40px;
+  /* padding-right: 40px; */
 }
 
 .LoginInput .react-tel-input .form-control {
@@ -734,6 +734,9 @@
   border-bottom: 0;
   border-left: 7px solid transparent;
 }
+.inValid button {
+  border: 0.5px solid #dc3545 !important;
+}
 /* 
  HEADER ==========================> */
 .test .navbar-toggler {
@@ -760,6 +763,7 @@
 .form-control.is-invalid {
   background-image: none;
   border-color: #dc3545;
+  padding-right: 10px;
 }
 
 .otpbox {

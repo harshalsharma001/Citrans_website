@@ -68,6 +68,14 @@ export const validationSchema = {
   },
   perUnitPrice: {
     required: "PROVIDE_PER_UNIT_PRICE",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Price unit should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
   },
   taxId: {
     required: "PROVIDE_TAX_ID",
@@ -217,12 +225,23 @@ export const validationSchema = {
   },
   SelectOrderId: {
     required: "Order id is require",
+    maxLength: {
+      value: 20,
+      message: "ORDER_ID_NOT_MORE_THAN_20_CH",
+    },
+  },
+  Inventory_Details: {
+    required: "Please select a option",
   },
   OrderType: {
     required: "Please select a option",
   },
   Registered_user_company: {
     required: " Please provide Registered user company",
+    maxLength: {
+      value: 50,
+      message: "REGISTERED_COMPANY_NOT_MORE_THAN_50_CH",
+    },
   },
   Applicant_area: {
     required: "Please select a option",
@@ -241,15 +260,43 @@ export const validationSchema = {
   },
   OrderCurrency: {
     required: "Currency is require",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
   },
   OrderAmount: {
     required: "Amount is require",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
   },
   TotalQuantity: {
     required: "Quantity is require",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Quantity should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
   },
   SpecialNote: {
     required: "Note is require",
+    maxLength: {
+      value: 500,
+      message: "NOTE_NOT_MORE_THAN_500_CH",
+    },
   },
 
   // ==================STAFF================
@@ -277,5 +324,8 @@ export const validationSchema = {
       value: 15,
       message: "PHONE_NOT_MORE_THAN_15_CH", // Adjusted to match the message key
     },
+  },
+  SupplierName: {
+    required: "Please select a supplier",
   },
 };
