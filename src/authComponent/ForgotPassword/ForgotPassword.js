@@ -83,7 +83,7 @@ function ForgotPassword({ show, setShow, handleClose }) {
                   }}
                 />
                 <Form.Control.Feedback type="invalid">
-                  {formState.errors.email?.message}
+                  {t(formState.errors.email?.message)}
                 </Form.Control.Feedback>
                 <MdOutlineMail />
               </Form.Group>

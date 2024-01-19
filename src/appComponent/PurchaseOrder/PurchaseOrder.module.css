@@ -314,10 +314,7 @@
   justify-content: center;
   align-items: center;
 }
-.showSignature img {
-  position: absolute;
-  top: 0px;
-  right: 162px;
+.signatureImg {
   height: 100px;
   width: 167px;
   /* /* font-size: 25px; */

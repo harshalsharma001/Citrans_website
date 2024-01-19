@@ -17,11 +17,16 @@ import { STATUS_CODES } from "../../Utils/StatusCode";
 import CitransApi from "../../helpers/Api.js";
 import Loader from "../../Common/LoadingSpinner.js";
 import ReactPaginate from "react-paginate";
+import { useForm } from "react-hook-form";
 import { PAGINATE } from "../../Utils/Constants";
 import { debounce } from "lodash";
 import { LanguageContext } from "../../Context/LanguageContext";
+import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 
 function PurchaseOrderList() {
+  const { setValue } = useForm({
+    mode: "onChange", // Trigger validation on onChange
+  });
   const isAuthenticated = useSelector((state) => state.user.userToken);
 
   const { setPurchaseOrderList, setPurchaseOrder_isedit } =
@@ -46,16 +51,30 @@ function PurchaseOrderList() {
   const [pageNumber, setPageNumber] = useState(1);
   const [totalRecords, setTotalRecords] = useState();
 
-  const handelClickIcon = (item, key) => {
-    if (key == 0) {
-      setPurchaseOrderList(item);
-      setPurchaseOrder_isedit(0);
-      navigate("/purchase-order");
-    } else {
-      setPurchaseOrderList(item);
-      setPurchaseOrder_isedit(1);
-      navigate("/purchase-order");
-    }
+  const handelClickIcon = (id, key) => {
+    let res = CitransApi.getSingleOrderDetails(isAuthenticated, id);
+
+    res.then((data) => {
+      console.log(" predefined data ", data);
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        console.log(" predefined data ", data);
+        if (key == 0) {
+          setPurchaseOrderList(data.data);
+          setPurchaseOrder_isedit(0);
+          navigate("/purchase-order");
+        } else {
+          setPurchaseOrderList(data.data);
+          setPurchaseOrder_isedit(1);
+          navigate("/purchase-order");
+        }
+      }
+    });
   };
 
   const confirmClose = () => setIsDeleting(false);
@@ -119,6 +138,38 @@ function PurchaseOrderList() {
   const handleChange = (event) => {
     setSearchKey(event);
     delayedSearch(event);
+  };
+
+  const handleDeleteOrder = (id) => {
+    setIsloading(true);
+    let res = CitransApi.deleteOrderDetails(isAuthenticated, id);
+
+    res.then((response) => {
+      console.log("handleDeleteOrder ", response);
+      setIsloading(false);
+      const ResponseCode = STATUS_MSG[response.data?.code];
+      if (
+        response.code == STATUS_CODES.INVALID_TOKEN ||
+        response.data?.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        if (response.code === STATUS_CODES.SUCCESS) {
+          Toster(t("ORDER_DELETED"), "success");
+          handleGetOrderDetail();
+        } else {
+          if (
+            response.code == STATUS_CODES.VALIDATION_ERROR ||
+            response.data.code == STATUS_CODES.VALIDATION_ERROR
+          ) {
+            Toster(response.data.message, "error");
+          } else {
+            Toster(t(ResponseCode), "error");
+          }
+        }
+      }
+    });
   };
 
   return (
@@ -192,7 +243,7 @@ function PurchaseOrderList() {
                         className={styles.iconsClassReload}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handelClickIcon(item, 0);
+                          handelClickIcon(item.order_id, 0);
                         }}
                       >
                         <Icon
@@ -206,7 +257,7 @@ function PurchaseOrderList() {
                         className={styles.iconsClassEdit}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handelClickIcon(item, 1);
+                          handelClickIcon(item.order_id, 1);
                         }}
                       >
                         <Icon
@@ -220,7 +271,7 @@ function PurchaseOrderList() {
                         className={styles.iconsClassDelete}
                         onClick={(e) => {
                           e.stopPropagation();
-                          // handelClickIcon(item, "delete");
+                          handleDeleteOrder(item.order_id);
                         }}
                       >
                         <Icon

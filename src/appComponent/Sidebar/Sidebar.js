@@ -30,7 +30,7 @@ function Sidebar() {
   var isExpand = windowSize > 991;
   const handelLogout = () => {
     dispatch(userLogoutClear());
-    Toster("Logout Successfully!");
+    Toster(t("LOGOUT_SUCCESSFULLY"), "success");
     navigate("/");
   };
 

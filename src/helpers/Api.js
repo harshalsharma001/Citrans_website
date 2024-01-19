@@ -269,6 +269,26 @@ class CitransApi {
     let res = await this.request(`/order`, data, "post", header);
     return res;
   }
+  // ------------GET SINGLE ORDER  DATA------------
+  static async getSingleOrderDetails(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/order/${id}`, {}, "get", header);
+    return res;
+  }
+
+  // ------------GET SIGNATURE------------
+  static async getSignature(authToken) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/profile/signature`, {}, "get", header);
+    return res;
+  }
+
+  // ------------DELETE ORDER  DATA------------
+  static async deleteOrderDetails(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/order/${id}`, {}, "delete", header);
+    return res;
+  }
 
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {

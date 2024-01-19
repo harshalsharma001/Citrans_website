@@ -41,12 +41,6 @@ function PurchaseOrder() {
     setPurchaseOrder_isedit,
   } = useContext(LanguageContext);
 
-  console.log(
-    "purchaseOrder_isedit...",
-    purchaseOrder_isedit,
-    purchaseOrderList
-  );
-
   const supplierError = formState.errors.Supplier_detail?.message;
   const inventoryError = formState.errors.Inventory_Details?.message;
 
@@ -65,10 +59,11 @@ function PurchaseOrder() {
   const [supplierId, setSupplierId] = useState();
   const [preFillData, setPreFillData] = useState(location.state);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [orderType, setOrderType] = useState([]);
+  const [orderTypes, setOrderTypes] = useState([]);
   const [applicantArea, setApplicantArea] = useState([]);
   const [orderCurrency, setOrderCurrency] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [signature, setSignature] = useState();
 
   const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER}`;
 
@@ -108,7 +103,6 @@ function PurchaseOrder() {
   const handleGetSuppliersList = () => {
     let res = CitransApi.getSuppliersData(isAuthenticated, pageNumberSupplier);
     res.then((data) => {
-      console.log("handleGetSuppliersList ", data);
       if (
         data.code == STATUS_CODES.INVALID_TOKEN ||
         data.data.code == STATUS_CODES.INVALID_TOKEN
@@ -205,7 +199,6 @@ function PurchaseOrder() {
   const handleChangeSupplierName = (name, id) => {
     setSupplierName(name);
     setSupplierId(id);
-    console.log("id", id);
 
     setValue("Supplier_detail", name, {
       shouldValidate: true,
@@ -217,41 +210,62 @@ function PurchaseOrder() {
     res.then((data) => {
       setApplicantArea(data.data.applicant_area);
       setOrderCurrency(data.data.currency_of_order);
-      setOrderType(data.data.type_of_order);
+      setOrderTypes(data.data.type_of_order);
+    });
+  };
+
+  const handleGetSignature = () => {
+    let res = CitransApi.getSignature(isAuthenticated);
+
+    res.then((data) => {
+      console.log("handleGetSignature ", data);
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        console.log(data);
+        setSignature(data.data.signature_image);
+      }
     });
   };
 
   useEffect(() => {
     getMetaData();
+    handleGetSignature();
 
     fillRandomId();
     setValue("SelectOrderId", fillRandomId());
 
     if (purchaseOrder_isedit == 0 || purchaseOrder_isedit == 1) {
-      setValue("supplier_id", "");
-      // setValue("SelectOrderId", purchaseOrderList?.custom_order_id);
+      setValue("Supplier_detail", purchaseOrderList?.supplier_name);
+      setValue("Inventory_Details", purchaseOrderList?.inventoryItems);
+      setSupplierName(purchaseOrderList?.supplier_name);
+      setSupplierId(purchaseOrderList?.supplier_id);
       setValue(
         "Registered_user_company",
         purchaseOrderList?.registered_user_company
       );
-      setValue("OrderType", purchaseOrderList?.meta_type_of_order_desc);
-      setValue("Applicant_area", purchaseOrderList?.meta_applicant_area_desc);
-      setValue("OrderCurrency", purchaseOrderList?.meta_currency_of_order_desc);
-      setValue("TotalQuantity", "");
+      setValue("OrderType", purchaseOrderList?.meta_type_of_order);
+      setValue("Applicant_area", purchaseOrderList?.meta_applicant_area);
+      setValue("OrderCurrency", purchaseOrderList?.meta_currency_of_order);
+      setValue("TotalQuantity", purchaseOrderList?.total_quantity);
       setValue("OrderAmount", purchaseOrderList?.order_amount);
-      setValue("SpecialNote", "");
+      setValue("SpecialNote", purchaseOrderList?.special_notes);
+      setSelectedItems(purchaseOrderList?.inventoryItems);
     }
-  }, []);
+  }, [setValue]);
 
   const handleCreateData = (formData) => {
+    console.log("handleCreateData ", formData);
     setIsLoading(true);
 
     const inventoryArray = selectedItems.map((item) => ({
       inventory_id: item.inventory_id,
       product_quantity: item.product_quantity,
     }));
-
-    console.log("formData ", formData, inventoryArray);
 
     let Postdata = new FormData();
     if (purchaseOrder_isedit == 1) {
@@ -297,6 +311,8 @@ function PurchaseOrder() {
           setSupplierId();
           setSupplierId();
           setPurchaseOrder_isedit(2);
+          fillRandomId();
+          setValue("SelectOrderId", fillRandomId());
         } else {
           if (
             response.code == STATUS_CODES.VALIDATION_ERROR ||
@@ -328,7 +344,14 @@ function PurchaseOrder() {
         </div>
         <div className="PageContent">
           <div className="PageContentHead">
-            <h3>{t("PURCHASE_ORDER")}</h3>
+            <h3>
+              {purchaseOrder_isedit !== 1 ? (
+                <>{t("CREATE")}</>
+              ) : (
+                <>{t("UPDATE")}</>
+              )}{" "}
+              {t("PURCHASE_ORDER")}
+            </h3>
           </div>
           <div className="ContentBody">
             <Form
@@ -540,13 +563,15 @@ function PurchaseOrder() {
                             <p className={styles.ProctUnit}>
                               <input
                                 style={{
-                                  width: "80px",
-
+                                  width: "50px",
+                                  minWidth: "50px", // Ensure a minimum width of 80px
+                                  maxWidth: "130px",
                                   borderRadius: "6px",
                                   border: "1px solid #EEE",
                                   background: "#FFF",
                                   boxShadow:
                                     "0px 2px 9px 0px rgba(130, 130, 130, 0.17)",
+                                  boxSizing: "border-box",
                                 }}
                                 type="number"
                                 step="0.01"
@@ -567,8 +592,16 @@ function PurchaseOrder() {
                                       parts[0]
                                     }.${parts[1].slice(0, 2)}`;
                                   }
+
+                                  // Set the width based on the content length
+                                  const minWidth = 50;
+                                  const contentWidth = Math.max(
+                                    e.target.scrollWidth,
+                                    minWidth
+                                  );
+                                  e.target.style.width = `${contentWidth}px`;
                                 }}
-                              ></input>{" "}
+                              />{" "}
                               {item.meta_unit_of_inventory_desc}
                             </p>
                           </div>
@@ -688,18 +721,14 @@ function PurchaseOrder() {
                       {...register("OrderType", validationSchema.OrderType)}
                       // required
                       isInvalid={!!formState.errors.OrderType}
-                      onChange={(e) => {
-                        setValue("OrderType", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
+                      type="text"
                     >
                       <option value="" defaultValue>
                         {`${t("SELECT")} ${t("TYPE_OF_ORDER")}`}
                       </option>
-                      {orderType?.map((val, index) => {
+                      {orderTypes?.map((val, index) => {
                         return (
-                          <option key={index} value={val.value_code}>
+                          <option value={val.value_code} key={index}>
                             {val.value_desc}
                           </option>
                         );
@@ -856,14 +885,22 @@ function PurchaseOrder() {
                       </Form.Group>
                     </Col>
 
-                    <Col lg={12}>
-                      <Form.Group className="LoginInput">
-                        <Form.Label>{t("Signature")}</Form.Label>
-                        <div className={styles.showSignature}>
-                          <img src={SignatureImg} alt="signature"></img>
-                        </div>
-                      </Form.Group>
-                    </Col>
+                    {signature ? (
+                      <Col lg={12}>
+                        <Form.Group className="LoginInputimg">
+                          <Form.Label>{t("Signature")}</Form.Label>
+                          <div className={styles.showSignature}>
+                            <img
+                              src={signature}
+                              alt="signature"
+                              className={styles.signatureImg}
+                            ></img>
+                          </div>
+                        </Form.Group>
+                      </Col>
+                    ) : (
+                      ""
+                    )}
                   </Row>
                 </Col>
 

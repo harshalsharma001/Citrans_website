@@ -4,6 +4,7 @@
   "ABOUT US": "ABOUT US",
   "CONTACT US": "CONTACT US",
   "LOGIN | CREATE ACCOUNT": "LOGIN | CREATE ACCOUNT",
+  "CREATE": "Create",
   "TRAFFIC_DETAILS": "Traffic Details",
   "TRAFFIC_LIST": "Traffic List",
   "APPLY_SORTING": "Apply sorting",
@@ -331,6 +332,9 @@
   "SURE_TO_DELETE": "Are you sure to delete.",
   "CROP": "Crop",
   "IMAGE_CROPPER": "Image Cropper",
+  "ORDER_DELETED": "Order deleted successfully.",
+
+  "LOGOUT_SUCCESSFULLY": "Logout successfully.",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
@@ -411,5 +415,6 @@
   "INVENTORY_INVALID_OBJECT": "Please check inventory fields.",
   "INVALID_MIN_INVEN_QUANTITY": "Inventory quantity cannot be empty or negative.",
   "ORDER_COULD_NOT_CREATED": "Order couldn't be created due to the company signature not being available.",
-  "INVALID_ORDER_ID": "Invalid order id."
+  "INVALID_ORDER_ID": "Invalid order id.",
+  "CUSTOM_ORDER_ID_ALREADY_EXIT": "Order ID already exists, please try a different one."
 }
