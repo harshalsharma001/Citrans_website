@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import userSlice from "./Slices/userSlice";
-import { persistStore, persistReducer } from "redux-persist";
+import { persistStore, persistReducer, PERSIST } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 import autoMergeLevel2 from "redux-persist/lib/stateReconciler/autoMergeLevel2";
 import { thunk } from "redux-thunk";
@@ -23,7 +23,12 @@ const persistedReducer = persistReducer(persistConfig, rootReducer); //wrap your
 export const store = configureStore({
   reducer: persistedReducer,
   devTools: process.env.NODE_ENV !== "production",
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(thunk),
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [PERSIST],
+      },
+    }).concat(thunk),
 });
 
 export const persistor = persistStore(store); //persist the store to save the data locally

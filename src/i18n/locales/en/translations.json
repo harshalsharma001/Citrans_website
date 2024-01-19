@@ -115,6 +115,7 @@
   "ADDRESS": "Address",
   "PASSWORD": "Password",
   "NEW_PASSWORD": "New password",
+  "OLD_PASSWORD": "Old Password",
   "FORGET_PASSWORD": "Forgot Password?",
   "CONFIRM_PASSWORD": "Confirm Password",
   "BACK_TO_LOGIN": "Back to Login",
@@ -168,6 +169,7 @@
   "NEW_PASSWORD_AND_VERIFICATION_CODE": "Enter a new password and verification code for ",
   "RESET_YOUR_PASSWORD": "Reset your password",
   "UPDATE_YOUR_PASSWORD": "Update your password",
+  "CHANGE_PASSWORD": "Change Password",
   "RESET_LINK_TEXT": "Enter your email address and we'll send you a code to reset your password.",
   "VERIFY_CODE": "Verify Code",
   "CUSTOM_LIST": "Customs List",
@@ -322,6 +324,8 @@
   "SHOWING": "Showing",
   "RECORDS": "records",
   "SURE_TO_DELETE": "Are you sure to delete.",
+  "CROP": "Crop",
+  "IMAGE_CROPPER": "Image Cropper",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 

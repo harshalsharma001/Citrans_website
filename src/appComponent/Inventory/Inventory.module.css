@@ -231,7 +231,7 @@
 
 .EditDocs {
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
   margin-right: 5px;
   z-index: 1 !important;
 }

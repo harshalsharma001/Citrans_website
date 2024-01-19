@@ -76,8 +76,12 @@ export default function AddMore({ show, handleClose }) {
                       <option value="" selected>
                         {t("SELECT_POSITION")}
                       </option>
-                      {positionNames.map((val) => {
-                        return <option value={val.value}>{val.label}</option>;
+                      {positionNames.map((val, ind) => {
+                        return (
+                          <option value={val.value} key={ind}>
+                            {val.label}
+                          </option>
+                        );
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">

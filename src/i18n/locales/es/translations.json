@@ -115,6 +115,7 @@
   "ADDRESS": "Dirección",
   "PASSWORD": "Contraseña",
   "NEW_PASSWORD": "Nueva contraseña",
+  "OLD_PASSWORD": "Contraseña anterior",
   "FORGET_PASSWORD": "¿Olvidó la contraseña?",
   "CONFIRM_PASSWORD": "Confirmar contraseña",
   "BACK_TO_LOGIN": "Volver al inicio de sesión",
@@ -166,6 +167,7 @@
   "NEW_PASSWORD_AND_VERIFICATION_CODE": "Ingrese una nueva contraseña y código de verificación para ",
   "RESET_YOUR_PASSWORD": "Restablecer tu contraseña",
   "UPDATE_YOUR_PASSWORD": "Actualiza tu contraseña",
+  "CHANGE_PASSWORD": "Cambiar la contraseña",
   "RESET_LINK_TEXT": "Ingresa tu dirección de correo electrónico y te enviaremos un código para restablecer tu contraseña.",
   "VERIFY_CODE": "Código de verificación",
   "CUSTOM_LIST": "Lista de aduanas",
@@ -330,6 +332,8 @@
 
   "ENTITY": "entidad",
   "PAGE": "página",
+  "CROP": "Cultivo",
+  "IMAGE_CROPPER": "Recortador de imágenes",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
