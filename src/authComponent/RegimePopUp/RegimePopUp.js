@@ -52,21 +52,6 @@ function CustomsRegime({
               </div>
             ))}
           </Modal.Body>
-
-          {/* <Modal.Footer>
-            <div className={styles.CloseSubmitBox}>
-              <Button
-                variant="secondary"
-                onClick={handleRegimeClose}
-                className={styles.ButtonClose}
-              >
-                Close
-              </Button>
-              <Button variant="primary" onClick={handleRegimeClose}>
-                Submit
-              </Button>
-            </div>
-          </Modal.Footer> */}
         </div>
       </Modal>
     </>

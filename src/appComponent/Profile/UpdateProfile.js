@@ -28,24 +28,6 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     setDataValues();
   }, []);
 
-  const getMetaData = () => {
-    const metaDataApiKey = `${MetaDetaKey.CUSTOM_TREATMENT},${MetaDetaKey.customs_regime}`;
-    let res = CitransApi.getMetaData(metaDataApiKey);
-    res.then((data) => {
-      setCustomTreat(data.data.customs_treatment);
-      setCustomRegime(data.data.customs_regime);
-      setDataValues();
-    });
-    // let treatment = customTreat.find(
-    //   (val) => val.value_desc === data.customs_treatment
-    // );
-    // console.log(treatment, "treatment..ddd");
-    // let regime = customRegime.find(
-    //   (val) => val.value_desc === data.customs_regimesetCustomRegime
-    // );
-    // setCustomTreat(treatment);
-    // setCustomRegime(regime);
-  };
   const { register, handleSubmit, setValue, formState, setError, getValues } =
     useForm({
       mode: "onChange",
@@ -55,28 +37,17 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     setValue("companyName", data.company_name);
     setValue("userName", data.user_name);
     setValue("email", data.email);
-    // setValue("compnay_phone_number", data.compnay_phone_number);
-    // setPhone(data.compnay_phone_number);
     setValue("taxId", data.tax_id);
     setValue("occupation", data.occupation);
     setValue("address", data.address);
-    // let treatment = customTreat.find(
-    //   (val) => val.value_desc === data.customs_treatment
-    // );
-    // console.log(treatment, "treatment..11111111111");
-    // let regime = customRegime.find(
-    //   (val) => val.value_desc === data.customs_regime
-    // );
   };
 
-  // console.log(data, "data in profile");
   const [customs, setCustoms] = useState({ treatment: [], regime: [] });
   const [phone, setPhone] = useState("");
   const [treatmentPopUp, setTreatmentPopUp] = useState(false);
   const [regimePopUp, setRegimePopUp] = useState(false);
   const [customRegime, setCustomRegime] = useState([]);
   const [customTreat, setCustomTreat] = useState([]);
-  // console.log(customTreat, "customTreat");
   const handleTreatmentClose = () => setTreatmentPopUp(false);
   const handleRegimeClose = () => setRegimePopUp(false);
   const [regimefield, setRegimefield] = useState("");
@@ -85,16 +56,29 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
   const [treatvalue, setTreatvalue] = useState();
   const [isLoading, setIsloading] = useState(false);
 
-  // useEffect(() => {
-  //   let treatment = customTreat.find(
-  //     (val) => val.value_desc === data.customs_treatment
-  //   );
-  //   let regime = customRegime.find(
-  //     (val) => val.value_desc === data.customs_regime
-  //   );
-  //   setRegimefield(regime?.value_desc);
-  //   setRegimevalue(2);
-  // }, [customTreat, customRegime]);
+  const getMetaData = () => {
+    const metaDataApiKey = `${MetaDetaKey.CUSTOM_TREATMENT},${MetaDetaKey.customs_regime}`;
+    let res = CitransApi.getMetaData(metaDataApiKey);
+    res.then((data) => {
+      setCustomTreat(data.data.customs_treatment);
+      setCustomRegime(data.data.customs_regime);
+      setDataValues();
+    });
+  };
+
+  useEffect(() => {
+    let getTreatment = customTreat.find(
+      (val) => val.value_desc == data.customs_treatment
+    );
+    setTreatvalue(getTreatment?.value_code);
+    setCustomfield(getTreatment?.value_desc);
+
+    let getRegime = customRegime.find(
+      (val) => val.value_desc == data.customs_regime
+    );
+    setRegimevalue(getRegime?.value_code);
+    setRegimefield(getRegime?.value_desc);
+  }, [customTreat, customRegime]);
 
   const handelPhoneChange = (phone) => {
     setPhone(phone);
@@ -139,10 +123,10 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     let res = CitransApi.getMetaData(dataKey);
     res.then((data) => {
       if (dataKey == MetaDetaKey.CUSTOM_TREATMENT) {
-        setCustomTreat(data.data.customs_treatment);
+        // setCustomTreat(data.data.customs_treatment);
         setTreatmentPopUp(true);
       } else if (dataKey == MetaDetaKey.customs_regime) {
-        setCustomRegime(data.data.customs_regime);
+        // setCustomRegime(data.data.customs_regime);
         setRegimePopUp(true);
       }
     });
@@ -376,8 +360,6 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
         </div>
       </Form>
       <CustomsTreatment
-        data={data}
-        isEdit={true}
         customs={customs}
         setCustoms={setCustoms}
         treatmentPopUp={treatmentPopUp}
