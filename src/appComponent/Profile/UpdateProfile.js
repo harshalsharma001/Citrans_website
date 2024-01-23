@@ -34,6 +34,9 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     });
 
   const setDataValues = () => {
+    console.log("data ", data);
+    // setPhone(data.compnay_phone_number);
+    setValue("phoneNumber", data.compnay_phone_number);
     setValue("companyName", data.company_name);
     setValue("userName", data.user_name);
     setValue("email", data.email);
@@ -201,6 +204,7 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
               <PhoneInput
                 {...register("phoneNumber", validationSchema.phoneNumber)}
                 country={"us"}
+                value={data?.compnay_phone_number}
                 onChange={(phone) => handelPhoneChange(phone)}
               />
               <div className="validateError">

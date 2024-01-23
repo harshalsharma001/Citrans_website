@@ -39,6 +39,21 @@
   position: relative;
   margin: 60px 0px 22px;
 }
+.LoginInputimg {
+  position: relative;
+  margin: 17px 0px 22px;
+}
+.LoginInputimg img {
+  font-size: 25px;
+}
+
+.LoginInput img {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  font-size: 25px;
+  color: rgba(130, 130, 130, 0.85);
+}
 
 .LoginInput label {
   position: absolute;
@@ -53,14 +68,26 @@
   line-height: normal;
   z-index: 1;
 }
-
+.LoginInputimg label {
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  background: white;
+  padding: 0px 5px;
+  color: #333;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  z-index: 1;
+}
 .LoginInput .form-control {
   height: 50px;
   border-radius: 5px;
   border: 0.5px solid #ddd;
   background: #fff;
   box-shadow: 0px 4px 9px 0px rgba(130, 130, 130, 0.15);
-  padding-right: 40px;
+  /* padding-right: 40px; */
 }
 
 .LoginInput .react-tel-input .form-control {
@@ -605,14 +632,6 @@
   margin: 4px 0px 22px;
 }
 
-.LoginInput img {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  font-size: 25px;
-  color: rgba(130, 130, 130, 0.85);
-}
-
 .paymentDetail .LoginInput {
   /* position: relative; */
   margin: 0px 0px 22px;
@@ -734,6 +753,9 @@
   border-bottom: 0;
   border-left: 7px solid transparent;
 }
+.inValid button {
+  border: 0.5px solid #dc3545 !important;
+}
 /* 
  HEADER ==========================> */
 .test .navbar-toggler {
@@ -760,6 +782,7 @@
 .form-control.is-invalid {
   background-image: none;
   border-color: #dc3545;
+  padding-right: 10px;
 }
 
 .otpbox {
@@ -821,4 +844,10 @@
 
 .page-link {
   border-radius: 10px;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

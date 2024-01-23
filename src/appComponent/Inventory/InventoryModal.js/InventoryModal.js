@@ -96,6 +96,7 @@ function InventoryModal({
 
   useEffect(() => {
     if (isEdit || isView) {
+      console.log("data.meta_material_type", data.meta_material_type);
       setValue("PRODUCT_USE", data.product_use);
       setValue("MATERIAL_TYPE", data.meta_material_type);
       setValue("MATERIAL_REFERENCE", data.material_reference);
@@ -437,7 +438,7 @@ function InventoryModal({
                       disabled={isView}
                       onChange={(e) => setMaterialType(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("MATERIAL_TYPE")}`}
                       </option>
                       {materialTypeList?.map((val) => {
@@ -515,7 +516,7 @@ function InventoryModal({
                       type="text"
                       onChange={(e) => setLocation(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
                       {locationList?.map((val) => {
@@ -551,7 +552,7 @@ function InventoryModal({
                       type="text"
                       onChange={(e) => setInventoryUnit(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("CALLED")}  ${t(
                           "UNIT_OF_INVENTORY"
                         )}`}
@@ -583,8 +584,21 @@ function InventoryModal({
                       )}
                       isInvalid={!!formState.errors.perUnitPrice}
                       type="number"
+                      step="0.01"
                       placeholder={`${t("ENTER")} ${t("PER_UNIT_PRICE")}`}
                       disabled={isView}
+                      onInput={(e) => {
+                        const value = e.target.value;
+                        const parts = value.split(".");
+
+                        if (parts.length > 1 && parts[1].length > 2) {
+                          // Limit to two digits after the decimal point
+                          e.target.value = `${parts[0]}.${parts[1].slice(
+                            0,
+                            2
+                          )}`;
+                        }
+                      }}
                     />
                     <Form.Control.Feedback type="invalid">
                       {t(formState.errors.perUnitPrice?.message)}

@@ -4,6 +4,7 @@
   "ABOUT US": "Acerca de nosotros",
   "CONTACT US": "Contáctenos",
   "LOGIN | CREATE ACCOUNT": "Iniciar sesión | Crear cuenta",
+  "CREATE": "Crear",
   "TRAFFIC_DETAILS": "Detalles de tráfico",
   "TRAFFIC_LIST": "Lista de tráfico",
   "APPLY_SORTING": "Aplicar ordenación",
@@ -162,6 +163,7 @@
   "SIGNATURE": "Firma",
   "SEND_QUOTATION_SUPPLIER": "Enviar cotización al proveedor",
   "CREATE_ORDER": "Crear orden",
+  "UPDATE_ORDER": "Orden de actualización",
   "RESET": "Reiniciar",
   "RESEND": "Reenviar",
   "NEW_PASSWORD_AND_VERIFICATION_CODE": "Ingrese una nueva contraseña y código de verificación para ",
@@ -305,6 +307,9 @@
   "INVENTORY_UPDATE": "Inventario actualizado exitosamente.",
 
   "SEARCH_FIELD": "Buscar nombre de producto, código y referencia de material",
+  "SEARCH_BY_ORDER_ID": "Buscar por nombre de empresa e ID de pedido",
+  "SEARCH_BY_EMAIL_NAME": "Buscar por nombre, correo electrónico o contacto",
+  "SEARCH_BY_EMAIL_NAME_LOCATION": "Buscar por nombre, correo electrónico o ubicación",
 
   "SESSION_EXPIRED": "Sesión expirada. Por favor inicie sesión nuevamente.",
 
@@ -316,6 +321,8 @@
   "IN_ACTIVE_SUCCESS": "Inactiva con éxito.!",
   "UPDATE_SUCCESS": "actualizado exitosamente.!",
   "ACTIVE": "Activa",
+  "ORDER_POST": "Orden agregada exitosamente.",
+  "ORDER_UPDATED": "Orden actualizada con éxito.",
   "PROVIDE_PER_UNIT_PRICE": "Por favor proporcione el precio unitario",
   "IN_ACTIVE": "En activo",
   "STATUS_UPDATE": "Estado actualizado exitosamente.",
@@ -335,6 +342,8 @@
   "CROP": "Cultivo",
   "IMAGE_CROPPER": "Recortador de imágenes",
 
+  "LOGOUT_SUCCESSFULLY": "Cerrar sesión exitosamente.",
+  "ORDER_DELETED": "Orden eliminada exitosamente.",
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
   "PLEASE_PROVIDE_SUPPLIER_NAME": "Por favor proporcione un nombre de proveedor.",
@@ -375,13 +384,13 @@
   "OCCUPATION_MUST_LESS_THAN_50_CH": "La ocupación debe tener menos de 50 caracteres.",
   "PROVIDE_ADDRESS": "Por favor proporciona una dirección.",
   "ADDRESS_MUST_5_CH": "La dirección debe tener al menos 5 caracteres.",
-  "ADDRESS_NOT_MORE_THAN_70_CH": "La dirección debe tener menos de 70 caracteres.",
+  "ADDRESS_NOT_MORE_THAN_70_CH": "La dirección debe tener menos de 250 caracteres.",
   "ENTER_PASSWORD": "Por favor ingresa la contraseña.",
   "PASSWORD_MUST_6_CH": "La contraseña debe tener al menos 6 caracteres.",
   "PASSWORD_NOT_MORE_THAN_12_CH": "La contraseña debe tener menos de 12 caracteres.",
   "PASSWORD_MUST_CONTAIN": "La contraseña debe contener una letra mayúscula, un carácter especial y un dígito.",
   "PASSWORD_NOT_MATCHED": "Contraseña no coincide.",
-
+  "EMAIL_ADDED": "Correo electrónico agregado exitosamente",
   "PROVIDE_PRODUCT_USE": "Por favor proporciona el uso del producto.",
   "PRODUCT_NOT_MORE_THAN_15_CH": "El uso del producto debe tener menos de 150 caracteres.",
   "SELECT_MATERIAL_TYPE": "Por favor selecciona el tipo de material.",
@@ -393,7 +402,21 @@
   "PROVIDE_DESCRIPTION": "Por favor proporciona la descripción del producto.",
   "PRODUCT_DESCRIPTION_NOT_MORE_THAN_200_CH": "La descripción del producto debe tener menos de 200 caracteres.",
 
+  "ORDER_ID_NOT_MORE_THAN_20_CH": "El pedido debe tener menos de 20 caracteres.",
+  "REGISTERED_COMPANY_NOT_MORE_THAN_50_CH": "La empresa del usuario registrado debe tener menos de 50 caracteres.",
+
+  "NOTE_NOT_MORE_THAN_500_CH": "La nota debe tener menos de 500 caracteres.",
+
   "PROVIDE_STAFF_NAME": "Por favor proporciona el nombre del personal.",
   "STAFF_NOT_MORE_THAN_50_CH": "El nombre del personal debe tener menos de 50 caracteres.",
-  "RESEND_INVITATION": "Reenviar invitación exitosamente"
+  "RESEND_INVITATION": "Reenviar invitación exitosamente",
+
+  "COULD_NOT_SEND_INVITATION": "No se pudo reenviar la invitación porque el usuario ya está conectado.",
+  "INVALID_USER": "Usuario no válido.",
+  "SIGNATURE_IS_REQUIRED": "Se requiere firma.",
+  "INVENTORY_INVALID_OBJECT": "Por favor, verifique los campos de inventario.",
+  "INVALID_MIN_INVEN_QUANTITY": "La cantidad del inventario no puede estar vacía o ser negativa.",
+  "ORDER_COULD_NOT_CREATED": "No se pudo crear la orden debido a que la firma de la empresa no está disponible.",
+  "INVALID_ORDER_ID": "ID de orden no válido.",
+  "CUSTOM_ORDER_ID_ALREADY_EXIT": "El ID del pedido ya existe, prueba con uno diferente."
 }

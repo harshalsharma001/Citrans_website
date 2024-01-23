@@ -230,7 +230,7 @@ function AddStaff({
                       disabled={isView}
                       onChange={(e) => setLocation(e.target.value)}
                     >
-                      <option value="" disabled>
+                      <option value="" defaultValue>
                         {`${t("SELECT")} ${t("LOCATION")}`}
                       </option>
                       {locationList?.map((val) => {
