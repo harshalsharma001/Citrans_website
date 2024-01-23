@@ -52,6 +52,7 @@ function Profile() {
   const cropperRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [reFetch, setReFetch] = useState(false);
 
   useEffect(() => {
     getProfile();
@@ -233,6 +234,11 @@ function Profile() {
     setIsUpdating(false);
   };
 
+  const formateContact = (code, phone) => {
+    const number = `${code} ${phone.slice(code.length - 1).trim()}`;
+    return number;
+  };
+
   return (
     <>
       <section>
@@ -382,8 +388,10 @@ function Profile() {
                               >
                                 {t("PHONE_NUMBER")} :{" "}
                                 <span className={styles.rightBasicInfo}>
-                                  {profileData.compnay_dial_code}{" "}
-                                  {profileData.compnay_phone_number}
+                                  {formateContact(
+                                    profileData.compnay_dial_code,
+                                    profileData.compnay_phone_number
+                                  )}
                                 </span>
                               </Col>
                             </Row>
@@ -454,7 +462,10 @@ function Profile() {
                       </Tab.Pane>
                       {/* ACCOUNT EMAIL */}
                       <Tab.Pane eventKey="second">
-                        <AccountEmailList />
+                        <AccountEmailList
+                          reFetch={reFetch}
+                          setReFetch={setReFetch}
+                        />
                       </Tab.Pane>
                       <Tab.Pane eventKey="third">
                         <div className={styles.uploadWrapper}>
@@ -512,6 +523,7 @@ function Profile() {
                                     placeholder={`${t("ENTER")} ${t(
                                       "OLD_PASSWORD"
                                     )}`}
+                                    autoComplete="off"
                                   />
                                   <Form.Control.Feedback type="invalid">
                                     {t(formState.errors.OLD_PASSWORD?.message)}
@@ -573,7 +585,11 @@ function Profile() {
           </div>
         </div>
       </section>
-      <AddMore show={showaddMore} handleClose={handleClose} />
+      <AddMore
+        show={showaddMore}
+        handleClose={handleClose}
+        setReFetch={setReFetch}
+      />
       <CropImage
         show={isCropping}
         signature={signature}

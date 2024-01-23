@@ -10,8 +10,11 @@ import Loader from "../../Common/LoadingSpinner";
 import CitransApi from "../../helpers/Api";
 import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import { PAGINATE } from "../../Utils/Constants";
-import { debounce } from "lodash";
-export default function AccountEmailList() {
+import _, { debounce } from "lodash";
+import { Icon } from "@iconify/react";
+import AddMore from "./AddMore";
+
+export default function AccountEmailList({ reFetch, setReFetch }) {
   const { t } = useTranslation();
 
   const isAuthenticated = useSelector((state) => state.user.userToken);
@@ -25,57 +28,8 @@ export default function AccountEmailList() {
   const [totalRecords, setTotalRecords] = useState();
   const [searchKey, setSearchKey] = useState("");
   const [emailList, setEmailList] = useState([]);
-
-  const cardsData = [
-    {
-      name: "Elijah smith",
-      email: "elijahsmith52@gmail.com",
-      position: "Sr. UI/UX Designer",
-      location: "248 Dickens Key, Lake Jaysonside, MD 96941-4852",
-    },
-    {
-      name: "Michael roy",
-      email: "michaelroy789@gmail.com",
-      position: "Sr. Apple Designer",
-      location: "Apt. 712 5127 Dean CanBrandenville, MD 26913",
-    },
-    {
-      name: "Thomas Admin",
-      email: "thomasadmin@gmail.com",
-      position: "Jr. UI/UX Designer",
-      location: "Suite 898 466 Hansen Spurs, New Wilsonport, ME 33395-6037",
-    },
-    {
-      name: "Elijah smith",
-      email: "elijahsmith52@gmail.com",
-      position: "Sr. UI/UX Designer",
-      location: "248 Dickens Key, Lake Jaysonside, MD 96941-4852",
-    },
-    {
-      name: "Michael roy",
-      email: "michaelroy789@gmail.com",
-      position: "Sr. Apple Designer",
-      location: "Apt. 712 5127 Dean CanBrandenville, MD 26913",
-    },
-    {
-      name: "Thomas Admin",
-      email: "thomasadmin@gmail.com",
-      position: "Jr. UI/UX Designer",
-      location: "Suite 898 466 Hansen Spurs, New Wilsonport, ME 33395-6037",
-    },
-    {
-      name: "Elijah smith",
-      email: "elijahsmith52@gmail.com",
-      position: "Sr. UI/UX Designer",
-      location: "248 Dickens Key, Lake Jaysonside, MD 96941-4852",
-    },
-    {
-      name: "Michael roy",
-      email: "michaelroy789@gmail.com",
-      position: "Sr. Apple Designer",
-      location: "Apt. 712 5127 Dean CanBrandenville, MD 26913",
-    },
-  ];
+  const [showEdit, setShowEdit] = useState(false);
+  const [editData, setEditData] = useState();
 
   const handlePageChange = (selectedPage) => {
     const newPageNumber = selectedPage.selected + 1;
@@ -97,7 +51,7 @@ export default function AccountEmailList() {
         setIsloading(false);
         setEmailList(data.data.emailList);
         setTotalRecords(data.data.count);
-        console.log("handleGetEmailDetail... ", data);
+        setReFetch(false);
       }
     });
   };
@@ -120,7 +74,7 @@ export default function AccountEmailList() {
 
   useEffect(() => {
     handleGetEmailDetail(pageNumber);
-  }, [pageNumber]);
+  }, [pageNumber, reFetch]);
 
   const delayedSearch = useCallback(
     debounce((event) => {
@@ -134,81 +88,142 @@ export default function AccountEmailList() {
     delayedSearch(event);
   };
 
+  const handleClose = () => {
+    setShowEdit(false);
+  };
+
+  const handelEditEmail = (data) => {
+    setShowEdit(true);
+    setEditData(data);
+  };
+
+  const handelDeleteEmail = (email_account_id) => {
+    let res = CitransApi.deleteEmailAccount(isAuthenticated, email_account_id);
+
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        Toster(t("EMAIL_DELETE"), "success");
+        handleGetEmailDetail(pageNumber);
+      }
+    });
+  };
+
+  useEffect(() => {});
+
   return (
-    <div>
-      {isloading ? <Loader /> : null}
-      <Row>
-        <Col lg={6}>
-          <Form>
-            <Form.Group className="LoginInput">
-              <Form.Label>{t("SEARCH")}</Form.Label>
-              <Form.Control
-                // className={styles.SearchField}
-                type="search"
-                placeholder={t("SEARCH_BY_EMAIL_NAME_LOCATION")}
-                onChange={(e) => {
-                  handleChange(e.target.value);
-                }}
-              />
-            </Form.Group>
-          </Form>
-        </Col>
-      </Row>
-      <Row>
-        {Array.isArray(emailList) &&
-          emailList?.map((card, index) => (
-            <Col lg={6} key={index}>
-              <div className={styles.CardBody}>
-                <h5>{card.name}</h5>
-                <p>{card.email}</p>
-                <p>
-                  {t("POSITION")} : <span>{card.position_desc}</span>
-                </p>
-                <p>
-                  {t("LOCATION")} : <span>{card.location}</span>
-                </p>
-              </div>
+    <>
+      <div>
+        {isloading ? <Loader /> : null}
+        {!_.isEmpty(emailList) && (
+          <Row>
+            <Col lg={6}>
+              <Form>
+                <Form.Group className="LoginInput">
+                  <Form.Label>{t("SEARCH")}</Form.Label>
+                  <Form.Control
+                    // className={styles.SearchField}
+                    type="search"
+                    placeholder={t("SEARCH_BY_EMAIL_NAME_LOCATION")}
+                    onChange={(e) => {
+                      handleChange(e.target.value);
+                    }}
+                  />
+                </Form.Group>
+              </Form>
             </Col>
-          ))}
-      </Row>
-      {emailList.length == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
-      {searchKey === "" ? (
-        <div className={styles.tableDetail}>
-          <div className={styles.totalRecord}>
-            {totalRecords !== 0 ? (
-              <p>
-                {t("SHOWING")} {1 + pageNumber * 10 - 10}-
-                {(pageNumber - 1) * 10 + emailList?.length} of {totalRecords}{" "}
-                {t("RECORDS")}
-              </p>
-            ) : (
-              ""
-            )}
+          </Row>
+        )}
+        <Row>
+          {Array.isArray(emailList) &&
+            emailList?.map((card, index) => (
+              <Col lg={6} key={index}>
+                <div className={styles.CardBody}>
+                  <h5>{card.name}</h5>
+                  <p>{card.email}</p>
+                  <p>
+                    {t("POSITION")} : <span>{card.position_desc}</span>
+                  </p>
+                  <p>
+                    {t("LOCATION")} : <span>{card.location}</span>
+                  </p>
+                  <div className={styles.emailFooter}>
+                    <p className={styles.iconsClassEdit}>
+                      <Icon
+                        icon="ic:round-edit"
+                        color="#626262"
+                        width="24"
+                        height="24"
+                        onClick={() => handelEditEmail(card)}
+                      />
+                    </p>
+                    <p className={styles.iconsClassDelete}>
+                      <Icon
+                        icon="ic:baseline-delete"
+                        color="red"
+                        width="24"
+                        height="24"
+                        onClick={() => handelDeleteEmail(card.id)}
+                      />
+                    </p>
+                  </div>
+                </div>
+              </Col>
+            ))}
+        </Row>
+        {_.isEmpty(emailList) ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
+        {searchKey === "" ? (
+          <div className={styles.tableDetail}>
+            <div className={styles.totalRecord}>
+              {totalRecords !== 0 ? (
+                <p>
+                  {t("SHOWING")} {1 + pageNumber * 10 - 10}-
+                  {(pageNumber - 1) * 10 + emailList?.length} of {totalRecords}{" "}
+                  {t("RECORDS")}
+                </p>
+              ) : (
+                ""
+              )}
+            </div>
+            <div>
+              {totalRecords > itemsPerPage && (
+                <ReactPaginate
+                  previousLabel="Previous"
+                  nextLabel="Next"
+                  pageClassName="page-item"
+                  pageLinkClassName="page-link"
+                  previousLinkClassName="page-link"
+                  nextLinkClassName="page-link"
+                  breakLabel="..."
+                  breakLinkClassName="page-link"
+                  containerClassName="pagination"
+                  activeClassName="active"
+                  pageCount={Math.ceil(totalRecords / itemsPerPage)}
+                  marginPagesDisplayed={2}
+                  pageRangeDisplayed={5}
+                  onPageChange={handlePageChange}
+                />
+              )}
+            </div>
           </div>
-          <div>
-            {totalRecords > itemsPerPage && (
-              <ReactPaginate
-                previousLabel="Previous"
-                nextLabel="Next"
-                pageClassName="page-item"
-                pageLinkClassName="page-link"
-                previousLinkClassName="page-link"
-                nextLinkClassName="page-link"
-                breakLabel="..."
-                breakLinkClassName="page-link"
-                containerClassName="pagination"
-                activeClassName="active"
-                pageCount={Math.ceil(totalRecords / itemsPerPage)}
-                marginPagesDisplayed={2}
-                pageRangeDisplayed={5}
-                onPageChange={handlePageChange}
-              />
-            )}
-          </div>
-        </div>
-      ) : (
-        ""
-      )}
-    </div>
+        ) : (
+          ""
+        )}
+      </div>
+      <AddMore
+        show={showEdit}
+        handleClose={handleClose}
+        isEdit={showEdit}
+        data={editData}
+        handleGetEmailDetail={handleGetEmailDetail}
+        pageNumber={pageNumber}
+        setReFetch={setReFetch}
+      />
+    </>
   );
 }

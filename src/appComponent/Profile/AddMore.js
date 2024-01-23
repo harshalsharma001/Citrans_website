@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button, Col, Form, Modal, Row } from "react-bootstrap";
 import { IoMdCloseCircle } from "react-icons/io";
-import { positionNames } from "../../mockData";
-
 import { useTranslation } from "react-i18next";
 import { validationSchema } from "../../Common/ValidationSchema";
 import { useForm } from "react-hook-form";
@@ -15,10 +13,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 import Loader from "../../Common/LoadingSpinner";
 
-export default function AddMore({ show, handleClose }) {
+export default function AddMore({
+  show,
+  handleClose,
+  isEdit,
+  data,
+  setReFetch,
+}) {
   const { t } = useTranslation();
 
-  const { register, handleSubmit, formState, reset } = useForm({
+  const { register, handleSubmit, formState, reset, setValue } = useForm({
     mode: "onChange",
   });
 
@@ -56,7 +60,9 @@ export default function AddMore({ show, handleClose }) {
     setIsLoading(true);
 
     let Postdata = new FormData();
-
+    {
+      isEdit && Postdata.append("email_account_id", data.id);
+    }
     Postdata.append("name", formData.Emailname);
     Postdata.append("email", formData.email);
     Postdata.append("position", formData.Position);
@@ -76,7 +82,8 @@ export default function AddMore({ show, handleClose }) {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         if (response.code === STATUS_CODES.SUCCESS) {
-          Toster(t("EMAIL_ADDED"), "success");
+          Toster(isEdit ? t("EMAIL_UPDATE") : t("EMAIL_ADDED"), "success");
+          setReFetch(true);
           handleClose();
           reset();
         } else {
@@ -99,6 +106,15 @@ export default function AddMore({ show, handleClose }) {
     getMetaData();
   }, []);
 
+  useEffect(() => {
+    if (isEdit) {
+      setValue("Emailname", data.name);
+      setValue("email", data.email);
+      setValue("Position", data.position);
+      setValue("address", data.location);
+    }
+  }, [data, isEdit]);
+
   return (
     <>
       {isLoading ? (
@@ -109,7 +125,9 @@ export default function AddMore({ show, handleClose }) {
       <Modal show={show} onHide={handleIconClose} size="lg">
         <div className="addMorePopup">
           <Modal.Header>
-            <Modal.Title>{t("ADD_ACCOUNT_EMAIL")}</Modal.Title>
+            <Modal.Title>
+              {isEdit ? t("UPDATE_ACCOUNT_EMAIL") : t("ADD_ACCOUNT_EMAIL")}
+            </Modal.Title>
             <IoMdCloseCircle onClick={handleIconClose} />
           </Modal.Header>
           <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
@@ -189,7 +207,7 @@ export default function AddMore({ show, handleClose }) {
             </Modal.Body>
             <Modal.Footer>
               <Button variant="primary" type="submit">
-                {t("ADD_MORE")}
+                {isEdit ? t("UPDATE") : t("ADD_MORE")}
               </Button>
             </Modal.Footer>
           </Form>
