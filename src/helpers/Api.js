@@ -308,6 +308,13 @@ class CitransApi {
     return res;
   }
 
+  // ------------DELETE EMAIL ACCOUNT------------
+  static async deleteEmailAccount(authToken, email_id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/emails/${email_id}`, {}, "delete", header);
+    return res;
+  }
+
   static async searchEmailDetails(authToken, searchKey) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(
@@ -316,6 +323,13 @@ class CitransApi {
       "get",
       header
     );
+    return res;
+  }
+
+  // ------------FETCH CUSTOM LIST------------
+  static async getCustomList(authToken) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/customs`, {}, "get", header);
     return res;
   }
 

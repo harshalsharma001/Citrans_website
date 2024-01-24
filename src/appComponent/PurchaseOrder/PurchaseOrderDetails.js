@@ -138,7 +138,7 @@ export default function PurchaseOrderDetails() {
                   <div className={styles.headerSection}>
                     <div className={styles.listHeader}>
                       <h6 className={styles.subHeader}>
-                        {purchaseOrderList?.registered_user_company}.
+                        {purchaseOrderList?.registered_user_company}
                       </h6>
                       <p>
                         {t("APPLICANT_AREA")} :{" "}

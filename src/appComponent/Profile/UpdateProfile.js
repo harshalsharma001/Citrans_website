@@ -43,9 +43,12 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     setValue("taxId", data.tax_id);
     setValue("occupation", data.occupation);
     setValue("address", data.address);
+    setPhone(data.compnay_phone_number);
+    setDialCode(data.compnay_dial_code);
   };
 
   const [customs, setCustoms] = useState({ treatment: [], regime: [] });
+  const [dialCode, setDialCode] = useState();
   const [phone, setPhone] = useState("");
   const [treatmentPopUp, setTreatmentPopUp] = useState(false);
   const [regimePopUp, setRegimePopUp] = useState(false);
@@ -83,9 +86,10 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     setRegimefield(getRegime?.value_desc);
   }, [customTreat, customRegime]);
 
-  const handelPhoneChange = (phone) => {
+  const handelPhoneChange = (phone, data) => {
     setPhone(phone);
     setValue("phoneNumber", phone);
+    setDialCode("+" + data.dialCode);
   };
 
   const handelSubmit = (Inputdata) => {
@@ -93,17 +97,13 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
     Postdata.append("cname", Inputdata.companyName);
     Postdata.append("user_name", Inputdata.userName);
     Postdata.append("email", Inputdata.email);
-    Postdata.append("dial_code", "91");
+    Postdata.append("dial_code", dialCode);
     Postdata.append("phone_number", Inputdata.phoneNumber);
     Postdata.append("ctreatment", treatvalue);
     Postdata.append("cregime", regimevalue);
     Postdata.append("txid", Inputdata.taxId);
     Postdata.append("occupation", Inputdata.occupation);
     Postdata.append("address", Inputdata.address);
-    Postdata.append("latitude", 22);
-    Postdata.append("longitude", 75);
-    Postdata.append("password", Inputdata.password);
-    Postdata.append("cnfpassword", Inputdata.confirmPassword);
 
     if (regimefield !== "" && customfield !== "") {
       setIsloading(true);
@@ -205,7 +205,7 @@ export default function UpdateProfile({ data, getProfile, handelUpdateClose }) {
                 {...register("phoneNumber", validationSchema.phoneNumber)}
                 country={"us"}
                 value={data?.compnay_phone_number}
-                onChange={(phone) => handelPhoneChange(phone)}
+                onChange={(phone, data) => handelPhoneChange(phone, data)}
               />
               <div className="validateError">
                 {!phone && t(formState.errors.phoneNumber?.message)}

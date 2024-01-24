@@ -583,6 +583,23 @@
   cursor: pointer;
 }
 
+.ShipmentPopup .LoginInput {
+  margin: 0px;
+}
+.ShipmentPopup .LoginInput input {
+  color: black !important;
+}
+
+.ShipmentPopup .LoginInput ::placeholder {
+  font-size: 12px;
+}
+
+.ShipmentPopup .LoginInput label {
+  font-size: 14px;
+  top: -6px;
+  margin: 0px;
+}
+
 .ShipmentPopup .modal-footer .btn-secondary {
   border-radius: 5px;
   border: 0.5px solid #6c757d;
