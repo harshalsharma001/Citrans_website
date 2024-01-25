@@ -26,7 +26,6 @@ import SignatureImg from "../../Assests/Images/SignatureImg.svg";
 import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import Loader from "../../Common/LoadingSpinner.js";
-import { LanguageContext } from "../../Context/LanguageContext";
 
 function PurchaseOrder() {
   const { register, handleSubmit, setValue, formState, reset, control } =
@@ -34,17 +33,16 @@ function PurchaseOrder() {
       mode: "onChange", // Trigger validation on onChange
     });
 
-  const {
-    purchaseOrderList,
-    setPurchaseOrderList,
-    purchaseOrder_isedit,
-    setPurchaseOrder_isedit,
-  } = useContext(LanguageContext);
-
   const supplierError = formState.errors.Supplier_detail?.message;
   const inventoryError = formState.errors.Inventory_Details?.message;
 
   const location = useLocation();
+
+  const purchaseOrderList = location.state?.purchaseOrderList;
+  const purchaseOrder_isedit = location.state?.purchaseOrder_isedit;
+
+  console.log("purchaseOrderList ..", purchaseOrderList);
+
   const navigate = useNavigate();
   const isAuthenticated = useSelector((state) => state.user.userToken);
 
@@ -310,7 +308,6 @@ function PurchaseOrder() {
       ) {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
-        setPurchaseOrder_isedit();
       } else {
         if (response.code === STATUS_CODES.SUCCESS) {
           if (purchaseOrder_isedit === 1) {
@@ -324,7 +321,7 @@ function PurchaseOrder() {
           setSupplierName("");
           setSupplierId();
           setSupplierId();
-          setPurchaseOrder_isedit(2);
+
           fillRandomId();
           setValue("SelectOrderId", fillRandomId());
           navigate("/purchase");

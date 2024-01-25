@@ -20,6 +20,7 @@ import { LanguageContext } from "../../Context/LanguageContext";
 
 import Loader from "../../Common/LoadingSpinner";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
+import DeleteOrder from "./DeleteOrder";
 
 export default function PurchaseOrderDetails() {
   const location = useLocation();
@@ -37,14 +38,17 @@ export default function PurchaseOrderDetails() {
 
   const [showshiping, setshowshiping] = useState(false);
   const [showshipment, setshowShipment] = useState(false);
-  const [selectMethods, setSelectMethods] = useState(["Sea"]);
+  const [selectMethods, setSelectMethods] = useState("Sea");
   const handleMethodClose = () => setshowshiping(false);
   const handleShipmentClose = () => setshowShipment(false);
   const handleShow = () => setshowshiping(true);
   const handleShipmentShow = () => setshowShipment(true);
-  const [shipmentCount, setshipmentCount] = useState(3);
+  const [shipmentCount, setshipmentCount] = useState(1);
+  const [noOfShipment, setNoOfShipment] = useState([]);
   const [isloading, setIsloading] = useState(false);
-
+  const [showDelete, setShowDelete] = useState(false);
+  const [orderId, setOrderId] = useState();
+  const [OrderType, setOrderType] = useState("Complete");
   const getOrderDetail = () => {
     let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
 
@@ -58,48 +62,49 @@ export default function PurchaseOrderDetails() {
       } else {
         setPurchaseOrderList(data.data);
         setPurchaseOrder_isedit(1);
+        setOrderId(data.data.order_id);
       }
     });
   };
 
   useEffect(() => {
     getOrderDetail();
+    handleAddShipment(1, 10);
   }, []);
 
-  const handleDeleteOrder = () => {
-    setIsloading(true);
-    let res = CitransApi.deleteOrderDetails(isAuthenticated, order_id);
+  const handleUpdateOrder = () => {
+    let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
 
-    res.then((response) => {
-      setIsloading(false);
-      const ResponseCode = STATUS_MSG[response.data?.code];
+    res.then((data) => {
       if (
-        response.code == STATUS_CODES.INVALID_TOKEN ||
-        response.data?.code == STATUS_CODES.INVALID_TOKEN
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
       ) {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        if (response.code === STATUS_CODES.SUCCESS) {
-          Toster(t("ORDER_DELETED"), "success");
-          navigate("/purchase");
-        } else {
-          if (
-            response.code == STATUS_CODES.VALIDATION_ERROR ||
-            response.data.code == STATUS_CODES.VALIDATION_ERROR
-          ) {
-            Toster(response.data.message, "error");
-          } else {
-            Toster(t(ResponseCode), "error");
-          }
-        }
+        navigate("/purchase-order", {
+          state: { purchaseOrderList: data.data, purchaseOrder_isedit: 1 },
+        });
       }
     });
   };
 
-  const handleUpdateOrder = () => {
-    setPurchaseOrder_isedit(1);
-    navigate("/purchase-order");
+  const handleAddShipment = (input, integer) => {
+    const count = parseInt(input, integer);
+    const newArray = Array.from({ length: count }, (_, index) => index);
+
+    setNoOfShipment(newArray);
+  };
+
+  const handleShowDelete = () => setShowDelete(true);
+
+  const handleCloseDelete = () => {
+    setShowDelete(false);
+  };
+
+  const handleDeleteItem = () => {
+    setShowDelete(false);
   };
 
   return (
@@ -183,7 +188,7 @@ export default function PurchaseOrderDetails() {
                         <p
                           className={styles.iconsClassDelete}
                           onClick={() => {
-                            handleDeleteOrder();
+                            handleShowDelete();
                           }}
                         >
                           <Icon
@@ -257,10 +262,49 @@ export default function PurchaseOrderDetails() {
                       {t("ORDER_TYPE")}
                     </h5>
                     <div className={styles.OrderType}>
-                      <span className={styles.orderComplete}>
-                        {t("COMPLETE")}
-                      </span>
-                      <span className={styles.orderSplit}>{t("Split")}</span>
+                      {OrderType === "Complete" ? (
+                        <>
+                          <span
+                            className={styles.orderComplete}
+                            onClick={() => {
+                              handleAddShipment(1, 10);
+                              setOrderType("Complete");
+                              setshipmentCount(1);
+                            }}
+                          >
+                            {t("COMPLETE")}
+                          </span>
+                          <span
+                            className={styles.orderSplit}
+                            onClick={() => {
+                              setOrderType("Split");
+                            }}
+                          >
+                            {t("Split")}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span
+                            className={styles.orderSplit}
+                            onClick={() => {
+                              handleAddShipment(1, 10);
+                              setOrderType("Complete");
+                              setshipmentCount(1);
+                            }}
+                          >
+                            {t("COMPLETE")}
+                          </span>
+                          <span
+                            className={styles.orderComplete}
+                            onClick={() => {
+                              setOrderType("Split");
+                            }}
+                          >
+                            {t("Split")}
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className={styles.variationSectionTop}>
@@ -293,9 +337,9 @@ export default function PurchaseOrderDetails() {
                                 onClick={() => handleShow()}
                               >
                                 <p>
-                                  {selectMethods.length === 0
-                                    ? "Select Shipping Method"
-                                    : selectMethods.join(", ")}
+                                  {selectMethods
+                                    ? selectMethods
+                                    : "Select Shipping Method"}
                                 </p>
                                 <Icon
                                   icon="bxs:up-arrow"
@@ -313,42 +357,37 @@ export default function PurchaseOrderDetails() {
                                   type="number"
                                   min={0}
                                   value={shipmentCount}
-                                  onChange={(e) =>
-                                    setshipmentCount(e.target.value)
-                                  }
+                                  disabled={OrderType === "Complete"}
+                                  onChange={(e) => {
+                                    const enteredValue = e.target.value;
+
+                                    if (enteredValue <= 10) {
+                                      setshipmentCount(enteredValue);
+                                      handleAddShipment(enteredValue, 10);
+                                    }
+                                  }}
                                   name="quantity"
                                   placeholder={t("ENTER_NUMBER_OF_SHIPMENT")}
                                   autoComplete="off"
                                 />
-                                {/* <NumberSvgImage
-                                  number={shipmentCount ? shipmentCount : 3}
-                                /> */}
-                                {/* <Icon
-                                  icon="tabler:number-3"
-                                  color="black"
-                                  width="18"
-                                  height="18"
-                                  vFlip={true}
-                                /> */}
                               </Form.Group>
                             </Col>
                           </Row>
                         </div>
                       </div>
-                      <div className={styles.shipmentType}>
-                        <span
-                          className={styles.selectShipment}
-                          onClick={() => handleShipmentShow()}
-                        >
-                          {t("SHIPMENT")} 1
-                        </span>
-                        <span className={styles.shipmentOption}>
-                          {t("SHIPMENT")} 2
-                        </span>
-                        <span className={styles.shipmentOption}>
-                          {t("SHIPMENT")} 3
-                        </span>
-                      </div>
+                      <Row className={styles.shipmentType} lg={6}>
+                        {noOfShipment?.map((shipment, index) => {
+                          return (
+                            <Col
+                              key={index}
+                              className={styles.selectShipment}
+                              onClick={() => handleShipmentShow()}
+                            >
+                              {t("SHIPMENT")} {shipment + 1}
+                            </Col>
+                          );
+                        })}
+                      </Row>
                       <div className={styles.submitSection}>
                         <Button className={styles.submitButton}>
                           {t("SUBMIT")}
@@ -372,6 +411,12 @@ export default function PurchaseOrderDetails() {
         setSelectMethods={setSelectMethods}
       />
       <Shipment show={showshipment} handleClose={handleShipmentClose} />
+      <DeleteOrder
+        show={showDelete}
+        handleClose={handleCloseDelete}
+        handleDeleteItem={handleDeleteItem}
+        orderId={orderId}
+      />
     </>
   );
 }

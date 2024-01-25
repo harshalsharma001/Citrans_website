@@ -7,4 +7,5 @@ export const MetaDetaKey = {
   APPLICANT_AREA: "applicant_area",
   CURRENCY_OF_ORDER: "currency_of_order",
   POSITION: "position",
+  SHIPPING_METHOD: "shipping_method",
 };

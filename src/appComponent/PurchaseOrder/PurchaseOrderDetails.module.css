@@ -80,6 +80,9 @@
   padding: 8px 36px;
   border-radius: 5px;
   font-size: 18px;
+  width: 145px;
+  display: flex;
+  justify-content: center;
 }
 
 .orderComplete {
@@ -274,8 +277,9 @@
 .shipmentType {
   display: flex;
   justify-content: flex-start;
-  gap: 15px;
+  gap: 38px;
   margin-top: 12px;
+  padding: 9px 0px 0px 21px;
 }
 
 @media screen and (max-width: 780px) {
@@ -296,6 +300,7 @@
 .selectShipment {
   background-color: #3270a0;
   color: white;
+  padding: 8px 33px;
 }
 
 .shipmentOption {
@@ -304,10 +309,11 @@
 
 .shipmentType span {
   display: flex;
-  justify-content: flex-start;
-  padding: 8px 36px;
+  justify-content: normal;
+  padding: 11px 33px;
   border-radius: 5px;
   gap: 15px;
+  width: 100%;
   font-size: 18px;
 }
 
