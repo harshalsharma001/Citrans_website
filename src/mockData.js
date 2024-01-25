@@ -257,10 +257,3 @@ export const customRegimeData = [
     value: "Zonas Francas Industrial y Especials",
   },
 ];
-
-export const selectProducts = [
-  { label: "Product 1", value: "Product 1" },
-  { label: "Product 2", value: "Product 2" },
-  { label: "Product 3", value: "Product 3" },
-  { label: "Product 4", value: "Product 4" },
-];

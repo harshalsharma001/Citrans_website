@@ -1,360 +1,792 @@
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { IoMdCloseCircle } from "react-icons/io";
 import styles from "./Shipment.module.css";
 import { Col, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
-import { selectProducts } from "../../mockData";
 import { useForm } from "react-hook-form";
 import { validation } from "./validation";
+import Toster from "../../Utils/Toster";
+import CitransApi from "../../helpers/Api";
+import { useSelector } from "react-redux";
+import Loader from "../../Common/LoadingSpinner";
 
-export default function Shipment({ show, handleClose }) {
+export default function Shipment({
+  show,
+  handleClose,
+  purchaseOrderList,
+  order_id,
+  inventoryItems,
+}) {
+  // console.log(inventoryItems, "inventoryItems...");
   const { t } = useTranslation();
   const { register, handleSubmit, setValue, formState, reset } = useForm({
     mode: "onChange",
   });
+  const userToken = useSelector((state) => state.user.userToken);
 
-  const handelSubmit = (formData) => {};
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedItems, setSelectedItems] = useState([]);
+  // console.log(selectedItems, "selectedItems");
+
+  const isRequired = () => {
+    return false ? null : <span className={styles.requiredAsterisk}>*</span>;
+  };
+
+  useEffect(() => {
+    let arr = [];
+    inventoryItems?.map((val) => arr.push(val.product_use));
+    setSelectedItems(arr);
+  }, [inventoryItems]);
+
+  let date = new Date().getTime();
+  const today = new Date().toISOString().split("T")[0];
+  const [products, setProducts] = useState([
+    { id: date, product: "", quantity: "", balance: "" },
+  ]);
+
+  const [container, setContainer] = useState({
+    containerNumber: "",
+    batchNumber: "",
+    location: "",
+  });
+
+  const [containers, setContainers] = useState([
+    { id: date, container, product: products },
+  ]);
+
+  console.log(containers, "containers...");
+
+  let modifiedArray = [];
+  containers.map((val) => {
+    val.product.map((item) => {
+      let getProductId = inventoryItems.find(
+        (pro) => pro.product_use == item.product
+      );
+      let obj = {
+        order_item_id: getProductId?.order_item_id,
+        quantity: item.quantity,
+        remaining_quantity: item.balance,
+      };
+      modifiedArray.push(obj);
+    });
+  });
+
+  const handelSubmit = (formData) => {
+    // console.log(formData, "formData...");
+    let postData = new FormData();
+    postData.append("bl_number", formData.BL_BOOKING);
+    postData.append("pod", formData.POD);
+    postData.append("pol", formData.POL);
+    postData.append("shipping_line", formData.SHIPPING_LINE);
+    postData.append("vessel", formData.VESSEL);
+    postData.append("invoice_number", formData.INVOICE_NUMBER);
+    postData.append("etd_date", formData.ETD_DATE);
+    postData.append("eta_date", formData.ETA_DATE);
+    postData.append("delivery_date", formData.DELIVERY_DATE);
+    postData.append("container_items", modifiedArray);
+    console.log(modifiedArray, "modifiedArray...");
+    containers.map((val) => {
+      if (
+        !val.container.containerNumber ||
+        !val.container.batchNumber ||
+        !val.container.location
+      ) {
+        Toster("Please fill container details!", "error");
+      } else {
+        val.product.map((values) => {
+          if (!values.product || !values.quantity) {
+            Toster("Please fill product details!", "error");
+          } else if (values.balance < 0) {
+            Toster("Balance can't be negative!", "error");
+          } else {
+            setIsLoading(true);
+            const res = CitransApi.saveTemporaryShipment(
+              userToken,
+              order_id,
+              postData
+            );
+            res.then((data) => {
+              console.log(data, "response data of saveTemporaryShipment");
+              setIsLoading(false);
+              // handelIconClose();
+            });
+            res.catch(() => {
+              setIsLoading(false);
+            });
+          }
+        });
+      }
+    });
+  };
+
   const handelIconClose = () => {
+    setProducts([{ id: date, product: "", quantity: "", balance: "" }]);
+    setContainer({ containerNumber: "", batchNumber: "", location: "" });
+    setContainers([{ id: date, container, product: products }]);
     handleClose();
     reset();
   };
 
-  let array4 = [
-    t("ENTER_CONTAINER_NUMBER"),
-    t("ENTER_BATCH_NUMBER"),
-    `${t("ENTER")} ${t("LOCATION")}`,
-  ];
+  useEffect(() => {
+    setContainers((prevContainers) => {
+      return prevContainers.map((container) => {
+        if (true) {
+          return { ...container, product: products };
+        }
+      });
+    });
+  }, [products]);
+
+  const addProduct = (field) => {
+    const newProductId = date + 1;
+    setContainers((prevContainers) =>
+      prevContainers.map((container) => {
+        if (container.id === field.id) {
+          return {
+            ...container,
+            product: [
+              ...container.product,
+              { id: newProductId, product: "", quantity: "", balance: "" },
+            ],
+          };
+        }
+        return container;
+      })
+    );
+    // Toster("Product added successfully!", "success");
+  };
+
+  const addContainer = () => {
+    const newContainerId = date + 1;
+    setContainers((prevContainers) => [
+      ...prevContainers,
+      { id: newContainerId, container, product: products },
+    ]);
+    // Toster("Container added successfully!", "success");
+  };
+
+  const removeProduct = (id1, id2) => {
+    const updatedContainers = [...containers];
+
+    // Find the container with the given containerId
+    const containerIndex = updatedContainers.findIndex(
+      (container) => container.id === id1
+    );
+
+    if (containerIndex !== -1) {
+      // If the container exists, find the product with the given productId
+      const updatedProducts = updatedContainers[containerIndex].product.filter(
+        (product) => product.id !== id2
+      );
+
+      // Update the container's product array without the product to be deleted
+      updatedContainers[containerIndex].product = updatedProducts;
+
+      // Update the state with the modified containers array
+      setContainers(updatedContainers);
+    }
+  };
+
+  const handelProductChange = (value, containerId, productId) => {
+    setContainers((prevContainers) => {
+      return prevContainers.map((container) => {
+        // Check if this is the container we want to update
+        if (container.id === containerId) {
+          // Update the product array within this container
+          const updatedProducts = container.product.map((product) => {
+            // Check if this is the product we want to update
+            if (product.id === productId) {
+              const getTotal = inventoryItems.find(
+                (val) => val.product_use === value
+              );
+              var totalQuantity = getTotal?.product_quantity;
+              // Update the product value
+              return { ...product, product: value, balance: totalQuantity };
+            } else {
+              return product; // Return unchanged product
+            }
+          });
+
+          // Return the updated container object with the updated product array
+          return { ...container, product: updatedProducts };
+        } else {
+          return container; // Return unchanged container
+        }
+      });
+    });
+  };
+
+  const handleProductQuantityChange = (value, containerId, productId) => {
+    setContainers((prevContainers) => {
+      return prevContainers.map((container) => {
+        // Check if this is the container we want to update
+        if (container.id === containerId) {
+          // Update the product array within this container
+          const updatedProducts = container.product.map((product) => {
+            // Check if this is the product we want to update
+            if (product.id === productId) {
+              const getTotal = inventoryItems.find(
+                (val) => val.product_use === product.product
+              );
+              // console.log(getTotal, "ggtt");
+              var bal = getTotal?.product_quantity - value;
+              // Update the quantity value
+              return {
+                ...product,
+                quantity: value,
+                balance: bal,
+              };
+            } else {
+              return product; // Return unchanged product
+            }
+          });
+
+          // Return the updated container object with the updated product array
+          return { ...container, product: updatedProducts };
+        } else {
+          return container; // Return unchanged container
+        }
+      });
+    });
+  };
+
+  const deleteContainer = (container_id) => {
+    setContainers((prevContainers) => {
+      return prevContainers.filter(
+        (container) => container.id !== container_id
+      );
+    });
+  };
+
+  const handleContainerChange = (value, propertyName, containerId) => {
+    setContainers((prevContainers) => {
+      return prevContainers.map((container) => {
+        // Check if this is the container we want to update
+        if (container.id === containerId) {
+          // Update the container object's property
+          return {
+            ...container,
+            container: { ...container.container, [propertyName]: value },
+          };
+        } else {
+          return container; // Return unchanged container
+        }
+      });
+    });
+  };
 
   return (
-    <Modal size="lg" show={show} onHide={handleClose}>
-      <div className="ShipmentPopup">
-        <Modal.Header>
-          <Modal.Title>{t("NUMBER_OF_SHIPMENT")}</Modal.Title>
-          <IoMdCloseCircle onClick={handelIconClose} />
-        </Modal.Header>
-        <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
-          <Modal.Body>
-            <div className={styles.shipmentWrapper}>
-              <div className={styles.shipmentHeader}>{t("SHIPMENT")} 1</div>
-              <Row className="">
-                <Col lg={3} className="mb-4">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ENTER_BL_OR_BOOKING")}</Form.Label>
-                    <Form.Control
-                      {...register("BL_BOOKING", validation.BL_BOOKING)}
-                      isInvalid={!!formState.errors.BL_BOOKING}
-                      type="text"
-                      placeholder={t("ENTER_BL_OR_BOOKING")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.BL_BOOKING?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ENTER_POL")}</Form.Label>
-                    <Form.Control
-                      {...register("POL", validation.POL)}
-                      isInvalid={!!formState.errors.POL}
-                      placeholder={t("ENTER_POL")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.POL?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ENTER_SHIPPING_LINE")}</Form.Label>
-                    <Form.Control
-                      {...register("SHIPPING_LINE", validation.SHIPPING_LINE)}
-                      isInvalid={!!formState.errors.SHIPPING_LINE}
-                      placeholder={t("ENTER_SHIPPING_LINE")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.SHIPPING_LINE?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ENTER_VESSEL")}</Form.Label>
-                    <Form.Control
-                      {...register("VESSEL", validation.VESSEL)}
-                      isInvalid={!!formState.errors.VESSEL}
-                      placeholder={t("ENTER_VESSEL")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.VESSEL?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-              </Row>
-              <Row className="">
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ENTER_INVOICE_NUMBER")}</Form.Label>
-                    <Form.Control
-                      {...register("INVOICE_NUMBER", validation.INVOICE_NUMBER)}
-                      isInvalid={!!formState.errors.INVOICE_NUMBER}
-                      placeholder={t("ENTER_INVOICE_NUMBER")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.INVOICE_NUMBER?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("ENTER_POD")}</Form.Label>
-                    <Form.Control
-                      {...register("POD", validation.POD)}
-                      isInvalid={!!formState.errors.POD}
-                      placeholder={t("ENTER_POD")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.POD?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("SELECT_ETD_DATE")}</Form.Label>
-                    <Form.Control
-                      type="date"
-                      {...register("ETD_DATE", validation.ETD_DATE)}
-                      isInvalid={!!formState.errors.ETD_DATE}
-                      placeholder={t("SELECT_ETD_DATE")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.ETD_DATE?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-              </Row>
-              <Row className="">
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("SELECT_ETA_DATE")}</Form.Label>
-                    <Form.Control
-                      type="date"
-                      {...register("ETA_DATE", validation.ETA_DATE)}
-                      isInvalid={!!formState.errors.ETA_DATE}
-                      placeholder={t("SELECT_ETA_DATE")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.ETA_DATE?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-                <Col lg={3} className="mb-3">
-                  <Form.Group className="LoginInput">
-                    <Form.Label>{t("SELECT_DELIVERY_DATE")}</Form.Label>
-                    <Form.Control
-                      type="date"
-                      {...register("DELIVERY_DATE", validation.DELIVERY_DATE)}
-                      isInvalid={!!formState.errors.DELIVERY_DATE}
-                      placeholder={t("SELECT_DELIVERY_DATE")}
-                      style={{
-                        height: "45px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "13px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                      }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {t(formState.errors.DELIVERY_DATE?.message)}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col>
-              </Row>
-              <hr />
-              <div className={styles.addContainerSection}>
-                <Button>Add Container</Button>
-              </div>
-              <Row className="mb-3">
-                {array4.map((val) => {
+    <>
+      {isLoading && <Loader />}
+      <Modal size="lg" show={show} onHide={handleClose}>
+        <div className="ShipmentPopup">
+          <Modal.Header>
+            <Modal.Title>{t("NUMBER_OF_SHIPMENT")}</Modal.Title>
+            <IoMdCloseCircle onClick={handelIconClose} />
+          </Modal.Header>
+          <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
+            <Modal.Body>
+              <div className={styles.shipmentWrapper}>
+                <div className={styles.shipmentHeader}>{t("SHIPMENT")} 1</div>
+                <Row className="">
+                  <Col lg={3} className="mb-4">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("ENTER_BL_OR_BOOKING")}</Form.Label>
+                      <Form.Control
+                        {...register("BL_BOOKING", validation.BL_BOOKING)}
+                        isInvalid={!!formState.errors.BL_BOOKING}
+                        type="text"
+                        placeholder={t("ENTER_BL_OR_BOOKING")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.BL_BOOKING?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("ENTER_POL")}</Form.Label>
+                      <Form.Control
+                        {...register("POL", validation.POL)}
+                        isInvalid={!!formState.errors.POL}
+                        placeholder={t("ENTER_POL")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.POL?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("ENTER_SHIPPING_LINE")}</Form.Label>
+                      <Form.Control
+                        {...register("SHIPPING_LINE", validation.SHIPPING_LINE)}
+                        isInvalid={!!formState.errors.SHIPPING_LINE}
+                        placeholder={t("ENTER_SHIPPING_LINE")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.SHIPPING_LINE?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("ENTER_VESSEL")}</Form.Label>
+                      <Form.Control
+                        {...register("VESSEL", validation.VESSEL)}
+                        isInvalid={!!formState.errors.VESSEL}
+                        placeholder={t("ENTER_VESSEL")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.VESSEL?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                </Row>
+                <Row className="">
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("ENTER_INVOICE_NUMBER")}</Form.Label>
+                      <Form.Control
+                        {...register(
+                          "INVOICE_NUMBER",
+                          validation.INVOICE_NUMBER
+                        )}
+                        isInvalid={!!formState.errors.INVOICE_NUMBER}
+                        placeholder={t("ENTER_INVOICE_NUMBER")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.INVOICE_NUMBER?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("ENTER_POD")}</Form.Label>
+                      <Form.Control
+                        {...register("POD", validation.POD)}
+                        isInvalid={!!formState.errors.POD}
+                        placeholder={t("ENTER_POD")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.POD?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("SELECT_ETD_DATE")}</Form.Label>
+                      <Form.Control
+                        type="date"
+                        {...register("ETD_DATE", validation.ETD_DATE)}
+                        isInvalid={!!formState.errors.ETD_DATE}
+                        placeholder={t("SELECT_ETD_DATE")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.ETD_DATE?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                </Row>
+                <Row className="">
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("SELECT_ETA_DATE")}</Form.Label>
+                      <Form.Control
+                        type="date"
+                        {...register("ETA_DATE", validation.ETA_DATE)}
+                        isInvalid={!!formState.errors.ETA_DATE}
+                        placeholder={t("SELECT_ETA_DATE")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.ETA_DATE?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                  <Col lg={3} className="mb-3">
+                    <Form.Group className="LoginInput">
+                      <Form.Label>{t("SELECT_DELIVERY_DATE")}</Form.Label>
+                      <Form.Control
+                        type="date"
+                        min={today}
+                        {...register("DELIVERY_DATE", validation.DELIVERY_DATE)}
+                        isInvalid={!!formState.errors.DELIVERY_DATE}
+                        placeholder={t("SELECT_DELIVERY_DATE")}
+                        style={{
+                          height: "45px",
+                          color: "#828282",
+                          fontFamily: "Poppins",
+                          fontSize: "13px",
+                          fontStyle: "normal",
+                          fontWeight: "400",
+                          lineHeight: "normal",
+                        }}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {t(formState.errors.DELIVERY_DATE?.message)}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+                </Row>
+                <hr />
+                <div className={styles.addContainerSection}>
+                  <Button onClick={addContainer}>Add Container</Button>
+                </div>
+                {containers.map((fields) => {
                   return (
-                    <Col lg={val === "Enter Location" ? 6 : 3} className="mb-3">
-                      <Form.Group>
-                        <Form.Control
-                          type="text"
-                          placeholder={val}
-                          style={{
-                            height: "45px",
-                            color: "#828282",
-                            fontFamily: "Poppins",
-                            fontSize: "12px",
-                            fontStyle: "normal",
-                            fontWeight: "400",
-                            lineHeight: "normal",
-                          }}
-                        />
-                      </Form.Group>
-                    </Col>
+                    <>
+                      <Row className="mb-3">
+                        <Col className="mb-3" lg={3}>
+                          <Form.Group className="LoginInput">
+                            <Form.Label>
+                              {t("CONTAINER_NUMBER")}
+                              {isRequired()}
+                            </Form.Label>
+                            <Form.Control
+                              type="text"
+                              placeholder={`${t("ENTER")} ${t(
+                                "CONTAINER_NUMBER"
+                              )}`}
+                              style={{
+                                height: "45px",
+                                color: "#828282",
+                                fontFamily: "Poppins",
+                                fontSize: "12px",
+                                fontStyle: "normal",
+                                fontWeight: "400",
+                                lineHeight: "normal",
+                              }}
+                              value={fields.container.containerNumber}
+                              onChange={(e) =>
+                                handleContainerChange(
+                                  e.target.value,
+                                  "containerNumber",
+                                  fields.id
+                                )
+                              }
+                            />
+                          </Form.Group>
+                        </Col>
+                        <Col className="mb-3" lg={3}>
+                          <Form.Group className="LoginInput">
+                            <Form.Label>
+                              {t("BATCH_NUMBER")}
+                              {isRequired()}
+                            </Form.Label>
+                            <Form.Control
+                              type="text"
+                              placeholder={`${t("ENTER")} ${t("BATCH_NUMBER")}`}
+                              style={{
+                                height: "45px",
+                                color: "#828282",
+                                fontFamily: "Poppins",
+                                fontSize: "12px",
+                                fontStyle: "normal",
+                                fontWeight: "400",
+                                lineHeight: "normal",
+                              }}
+                              value={fields.container.batchNumber}
+                              onChange={(e) =>
+                                handleContainerChange(
+                                  e.target.value,
+                                  "batchNumber",
+                                  fields.id
+                                )
+                              }
+                            />
+                          </Form.Group>
+                        </Col>
+                        <Col className="mb-3" lg={5}>
+                          <Form.Group className="LoginInput">
+                            <Form.Label>
+                              {t("LOCATION")}
+                              {isRequired()}
+                            </Form.Label>
+                            <Form.Control
+                              type="text"
+                              placeholder={`${t("ENTER")} ${t("LOCATION")}`}
+                              style={{
+                                height: "45px",
+                                color: "#828282",
+                                fontFamily: "Poppins",
+                                fontSize: "12px",
+                                fontStyle: "normal",
+                                fontWeight: "400",
+                                lineHeight: "normal",
+                              }}
+                              value={fields.container.location}
+                              onChange={(e) =>
+                                handleContainerChange(
+                                  e.target.value,
+                                  "location",
+                                  fields.id
+                                )
+                              }
+                            />
+                          </Form.Group>
+                        </Col>
+                        <Col>
+                          {containers.length > 1 && (
+                            <p className={styles.iconsClassDelete}>
+                              <Icon
+                                icon="fluent:delete-12-filled"
+                                color="red"
+                                width="24"
+                                height="24"
+                                onClick={() => deleteContainer(fields.id)}
+                                disabled
+                              />
+                            </p>
+                          )}
+                        </Col>
+                      </Row>
+                      {fields.product.map((product, index) => {
+                        return (
+                          <>
+                            <div className={styles.shipmentProduct}>
+                              <div>
+                                <div className={styles.productCount}>
+                                  {t("PRODUCT")}
+                                  {isRequired()}
+                                </div>
+                                <div className={styles.productCountsdd}>
+                                  <Form.Group className="LoginInputs">
+                                    <Form.Select
+                                      style={{
+                                        height: "40px",
+                                        marginTop: "12px",
+                                      }}
+                                      onChange={(e) =>
+                                        handelProductChange(
+                                          e.target.value,
+                                          fields.id,
+                                          product.id
+                                        )
+                                      }
+                                      value={product.product}
+                                    >
+                                      <option value="" disabled selected>
+                                        {`${t("Select")} ${t("PRODUCT")}`}
+                                      </option>
+                                      {inventoryItems?.map((val) => {
+                                        return (
+                                          <option value={val.product_use}>
+                                            {val.product_use}
+                                          </option>
+                                        );
+                                      })}
+                                    </Form.Select>
+                                  </Form.Group>
+                                </div>
+                              </div>
+                              <div className={styles.quantityWrapper}>
+                                <div className={styles.productQuantity}>
+                                  {t("PRODUCT")} 1 ({t("QUANTITY")})
+                                  {isRequired()}
+                                </div>
+                                <p className={styles.ProctUnit}>
+                                  <input
+                                    style={{
+                                      width: "50px",
+                                      minWidth: "60px",
+                                      maxWidth: "130px",
+                                      borderRadius: "6px",
+                                      border: "1px solid #EEE",
+                                      background: "#FFF",
+                                      boxShadow:
+                                        "0px 2px 9px 0px rgb(236 230 230)",
+                                      boxSizing: "border-box",
+                                      marginTop: "16px",
+                                    }}
+                                    type="number"
+                                    step="0.01"
+                                    value={product.quantity}
+                                    onChange={(e) =>
+                                      handleProductQuantityChange(
+                                        e.target.value,
+                                        fields.id,
+                                        product.id
+                                      )
+                                    }
+                                    disabled={!product.product}
+                                    // onInput={(e) => {
+                                    //   const value = e.target.value;
+                                    //   const parts = value.split(".");
+
+                                    //   if (parts.length > 1 && parts[1].length > 2) {
+                                    //     // Limit to two digits after the decimal point
+                                    //     e.target.value = `${parts[0]}.${parts[1].slice(
+                                    //       0,
+                                    //       2
+                                    //     )}`;
+                                    //   }
+
+                                    //   // Set the width based on the content length
+                                    //   const minWidth = 50;
+                                    //   const contentWidth = Math.max(
+                                    //     e.target.scrollWidth,
+                                    //     minWidth
+                                    //   );
+                                    //   e.target.style.width = `${contentWidth}px`;
+                                    // }}
+                                  />
+                                  {"  "}
+                                  {
+                                    inventoryItems?.find(
+                                      (val) =>
+                                        val.product_use == product.product
+                                    )?.meta_unit_of_inventory_desc
+                                  }
+                                </p>
+                              </div>
+                              <div className={styles.subQuantityWrapper}>
+                                <div className={styles.productQuantity}>
+                                  {t("PRODUCT")} 1 ({t("BALANCE")})
+                                </div>
+                                <div className={styles.productBalance}>
+                                  {product.balance}{" "}
+                                  {
+                                    inventoryItems?.find(
+                                      (val) =>
+                                        val.product_use == product.product
+                                    )?.meta_unit_of_inventory_desc
+                                  }
+                                </div>
+                                <div className="validateError">
+                                  {product.balance < 0 &&
+                                    "Balance can't be negative!"}
+                                </div>
+                              </div>
+                              {fields.product.length > 1 ? (
+                                <div className={styles.deleteWrapper}>
+                                  <p className={styles.iconsClassDelete}>
+                                    <Icon
+                                      icon="fluent:delete-12-filled"
+                                      color="red"
+                                      width="24"
+                                      height="24"
+                                      onClick={() =>
+                                        removeProduct(fields.id, product.id)
+                                      }
+                                    />
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className={styles.deleteWrapper}>
+                                  <p className={styles.iconsClassNotDelete}>
+                                    <Icon
+                                      icon="fluent:delete-12-filled"
+                                      color="grey"
+                                      width="24"
+                                      height="24"
+                                      disabled
+                                    />
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        );
+                      })}
+                      <div className={styles.addMoreSection}>
+                        <Button onClick={() => addProduct(fields)}>
+                          Add More
+                        </Button>
+                      </div>
+                      <div>
+                        <hr />
+                      </div>
+                    </>
                   );
                 })}
-              </Row>
-
-              {/* ADD ROW ===================================== */}
-              <div className={styles.shipmentProduct}>
-                <div>
-                  <div className={styles.productCount}>{t("PRODUCT")}</div>
-                  <div className={styles.productCountsdd}>
-                    <Form.Group className="LoginInputs">
-                      <Form.Select
-                        style={{ height: "40px", marginTop: "12px" }}
-                      >
-                        <option value="" disabled selected>
-                          {`${t("Select")} ${t("PRODUCT")}`}
-                        </option>
-                        {selectProducts.map((val) => {
-                          return <option value={val.value}>{val.label}</option>;
-                        })}
-                      </Form.Select>
-                    </Form.Group>
-                  </div>
-                </div>
-                <div className={styles.quantityWrapper}>
-                  <div className={styles.productQuantity}>
-                    {t("PRODUCT")} 1 ({t("QUANTITY")})
-                  </div>
-                  <Form.Group>
-                    <Form.Control
-                      type="text"
-                      placeholder={"20 kg"}
-                      style={{
-                        height: "40px",
-                        width: "150px",
-                        color: "#828282",
-                        fontFamily: "Poppins",
-                        fontSize: "15px",
-                        fontStyle: "normal",
-                        fontWeight: "400",
-                        lineHeight: "normal",
-                        marginTop: "12px",
-                      }}
-                    />
-                  </Form.Group>
-                </div>
-                <div className={styles.subQuantityWrapper}>
-                  <div className={styles.productQuantity}>
-                    {t("PRODUCT")} 1 ({t("BALANCE")})
-                  </div>
-                  <div>5 Kg</div>
-                </div>
-                <div className={styles.deleteWrapper}>
-                  <p className={styles.iconsClassDelete}>
-                    <Icon
-                      icon="fluent:delete-12-filled"
-                      color="red"
-                      width="24"
-                      height="24"
-                      onClick={() => null}
-                    />
-                  </p>
-                </div>
               </div>
-
-              <div className={styles.addMoreSection}>
-                <Button>Add More</Button>
-              </div>
-            </div>
-          </Modal.Body>
-          <Modal.Footer className={styles.shipmentFooter}>
-            <Button variant="secondary" onClick={handleClose} size="lg">
-              {t("CLOSE")}
-            </Button>
-            <Button
-              type="submit"
-              size="lg"
-              variant="primary"
-              // onClick={handleClose}
-            >
-              {t("SUBMIT")}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </div>
-    </Modal>
+            </Modal.Body>
+            <Modal.Footer className={styles.shipmentFooter}>
+              <Button variant="secondary" onClick={handelIconClose} size="lg">
+                {t("CLOSE")}
+              </Button>
+              <Button type="submit" size="lg" variant="primary">
+                {t("SUBMIT")}
+              </Button>
+            </Modal.Footer>
+          </Form>
+        </div>
+      </Modal>
+    </>
   );
 }

@@ -963,7 +963,11 @@ function PurchaseOrder() {
 
                 <Row>
                   <Col lg={6} md={6} sm={6} className="my-2">
-                    <button className={styles.BackToLgnBtn} type="button">
+                    <button
+                      className={styles.BackToLgnBtn}
+                      type="button"
+                      onClick={() => navigate(-1)}
+                    >
                       {t("BACK")}
                     </button>
                   </Col>
