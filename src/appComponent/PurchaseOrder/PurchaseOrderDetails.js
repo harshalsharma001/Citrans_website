@@ -61,6 +61,7 @@ export default function PurchaseOrderDetails() {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         setPurchaseOrderList(data.data);
+        console.log("++++++++ ", data.data);
         setPurchaseOrder_isedit(1);
         setOrderId(data.data.order_id);
       }
@@ -171,34 +172,39 @@ export default function PurchaseOrderDetails() {
                       {/* <div>
                         <span className={styles.pending}>{t("Pending")}</span>
                       </div> */}
-                      <div className={styles.iconsClass}>
-                        <p
-                          className={styles.iconsClassEdit}
-                          onClick={() => {
-                            handleUpdateOrder();
-                          }}
-                        >
-                          <Icon
-                            icon="ic:round-edit"
-                            color="#626262"
-                            width="20"
-                            height="20"
-                          />
-                        </p>
-                        <p
-                          className={styles.iconsClassDelete}
-                          onClick={() => {
-                            handleShowDelete();
-                          }}
-                        >
-                          <Icon
-                            icon="ic:baseline-delete"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
-                        </p>
-                      </div>
+                      {purchaseOrderList.status !== 1 ? (
+                        <div className={styles.iconsClass}>
+                          <p
+                            className={styles.iconsClassEdit}
+                            onClick={() => {
+                              handleUpdateOrder();
+                            }}
+                          >
+                            <Icon
+                              icon="ic:round-edit"
+                              color="#626262"
+                              width="20"
+                              height="20"
+                            />
+                          </p>
+                          <p
+                            className={styles.iconsClassDelete}
+                            onClick={() => {
+                              handleShowDelete();
+                            }}
+                          >
+                            <Icon
+                              icon="ic:baseline-delete"
+                              color="red"
+                              width="20"
+                              height="20"
+                            />
+                          </p>
+                        </div>
+                      ) : (
+                        ""
+                      )}
+
                       <div className={styles.orderAmount}>
                         {purchaseOrderList?.meta_currency_of_order_desc}{" "}
                         {purchaseOrderList?.order_amount}
@@ -410,7 +416,12 @@ export default function PurchaseOrderDetails() {
         selectMethods={selectMethods}
         setSelectMethods={setSelectMethods}
       />
-      <Shipment show={showshipment} handleClose={handleShipmentClose} />
+      <Shipment
+        show={showshipment}
+        handleClose={handleShipmentClose}
+        purchaseOrderList={purchaseOrderList}
+        order_id={order_id}
+      />
       <DeleteOrder
         show={showDelete}
         handleClose={handleCloseDelete}

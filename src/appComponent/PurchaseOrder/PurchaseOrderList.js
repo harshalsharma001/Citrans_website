@@ -263,36 +263,40 @@ function PurchaseOrderList() {
                           height="24"
                         />
                       </p>
-                      <p
-                        className={styles.iconsClassEdit}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handelClickIcon(item.order_id, 1);
-                        }}
-                      >
-                        <Icon
-                          icon="ic:round-edit"
-                          color="#626262"
-                          width="24"
-                          height="24"
-                        />
-                      </p>
-                      <p
-                        className={styles.iconsClassDelete}
-                        onClick={(e) => {
-                          e.stopPropagation();
+                      {orderList?.status !== 1 ? (
+                        <>
+                          <p
+                            className={styles.iconsClassEdit}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handelClickIcon(item.order_id, 1);
+                            }}
+                          >
+                            <Icon
+                              icon="ic:round-edit"
+                              color="#626262"
+                              width="24"
+                              height="24"
+                            />
+                          </p>
+                          <p
+                            className={styles.iconsClassDelete}
+                            onClick={(e) => {
+                              e.stopPropagation();
 
-                          handleShowDelete();
-                          setOrderId(item.order_id);
-                        }}
-                      >
-                        <Icon
-                          icon="ic:baseline-delete"
-                          color="red"
-                          width="24"
-                          height="24"
-                        />
-                      </p>
+                              handleShowDelete();
+                              setOrderId(item.order_id);
+                            }}
+                          >
+                            <Icon
+                              icon="ic:baseline-delete"
+                              color="red"
+                              width="24"
+                              height="24"
+                            />
+                          </p>
+                        </>
+                      ) : null}
                     </div>
                   </div>
                 </div>
