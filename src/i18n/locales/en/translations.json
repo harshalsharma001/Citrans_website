@@ -387,6 +387,7 @@
   "EMAIL_ADDED": "Email added successfully.",
   "EMAIL_UPDATE": "Email updated successfully.",
   "EMAIL_DELETE": "Email deleted successfully.",
+  "ARE_YOU_SURE_TO_CHANGE_INVENTORY_UNIT": "Are you sure to change inventory unit",
   "PROVIDE_PRODUCT_USE": "Please provide product use.",
   "PRODUCT_NOT_MORE_THAN_15_CH": "Product use must be less than 150 characters.",
   "SELECT_MATERIAL_TYPE": "Please select material type.",

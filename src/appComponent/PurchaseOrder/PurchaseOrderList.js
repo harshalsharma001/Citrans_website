@@ -178,6 +178,8 @@ function PurchaseOrderList() {
     });
   };
 
+  console.log("purchaseOrderLists ", purchaseOrderLists);
+
   return (
     <section>
       {isloading ? <Loader /> : null}

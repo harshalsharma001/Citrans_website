@@ -394,6 +394,7 @@
   "EMAIL_ADDED": "Correo electrónico agregado exitosamente",
   "EMAIL_UPDATE": "Correo electrónico actualizado correctamente.",
   "EMAIL_DELETE": "Correo electrónico eliminado correctamente.",
+  "ARE_YOU_SURE_TO_CHANGE_INVENTORY_UNIT": "¿Estás segura de cambiar la unidad de inventario?",
   "PROVIDE_PRODUCT_USE": "Por favor proporciona el uso del producto.",
   "PRODUCT_NOT_MORE_THAN_15_CH": "El uso del producto debe tener menos de 150 caracteres.",
   "SELECT_MATERIAL_TYPE": "Por favor selecciona el tipo de material.",
