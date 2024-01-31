@@ -40,7 +40,7 @@ export default function ShippingMethod({
               <label htmlFor={checkbox.value}>{checkbox.value_desc}</label>
               <input
                 type="checkbox"
-                checked={selectedMethod === checkbox.value_desc}
+                checked={selectedMethod?.value_desc === checkbox.value_desc}
               />
             </div>
           ))}
