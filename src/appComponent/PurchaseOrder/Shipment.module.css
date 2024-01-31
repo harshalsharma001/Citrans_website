@@ -1,5 +1,5 @@
 .shipmentWrapper hr {
-  opacity: 0.25;
+  opacity: 1.25;
   color: #ddd;
 }
 
@@ -44,6 +44,11 @@
   }
 }
 
+.shipmentFooter {
+  border-top: none;
+  margin-top: -25px;
+}
+
 @media screen and (max-width: 471px) {
   .shipmentFooter button {
     width: 102px !important;
@@ -70,6 +75,10 @@
   line-height: normal;
 }
 
+.productBalance {
+  margin-top: 8px;
+}
+
 .quantityWrapper {
   display: flex;
   flex-direction: column;
@@ -79,7 +88,7 @@
 .subQuantityWrapper {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
 }
 
@@ -119,9 +128,23 @@
   cursor: pointer;
 }
 
+.iconsClassNotDelete {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: rgb(211, 204, 204);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media screen and (max-width: 445px) {
   .methodFooter button {
     width: 40% !important;
     padding: 6px !important;
   }
+}
+
+.requiredAsterisk {
+  color: rgba(238, 67, 67, 0.877);
 }

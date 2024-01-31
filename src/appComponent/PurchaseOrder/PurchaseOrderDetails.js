@@ -21,6 +21,7 @@ import { LanguageContext } from "../../Context/LanguageContext";
 import Loader from "../../Common/LoadingSpinner";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 import DeleteOrder from "./DeleteOrder";
+import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 
 export default function PurchaseOrderDetails() {
   const location = useLocation();
@@ -38,17 +39,20 @@ export default function PurchaseOrderDetails() {
 
   const [showshiping, setshowshiping] = useState(false);
   const [showshipment, setshowShipment] = useState(false);
-  const [selectMethods, setSelectMethods] = useState("Sea");
+  const [selectedMethod, setSelectedMethod] = useState();
   const handleMethodClose = () => setshowshiping(false);
   const handleShipmentClose = () => setshowShipment(false);
   const handleShow = () => setshowshiping(true);
   const handleShipmentShow = () => setshowShipment(true);
   const [shipmentCount, setshipmentCount] = useState(1);
   const [noOfShipment, setNoOfShipment] = useState([]);
-  const [isloading, setIsloading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [orderId, setOrderId] = useState();
   const [OrderType, setOrderType] = useState("Complete");
+  const [orderedItems, setOrderedItems] = useState([]);
+  const [methods, setMethods] = useState([]);
+
   const getOrderDetail = () => {
     let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
 
@@ -61,7 +65,6 @@ export default function PurchaseOrderDetails() {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         setPurchaseOrderList(data.data);
-        console.log("++++++++ ", data.data);
         setPurchaseOrder_isedit(1);
         setOrderId(data.data.order_id);
       }
@@ -69,8 +72,22 @@ export default function PurchaseOrderDetails() {
   };
 
   useEffect(() => {
+    const res = CitransApi.getOrderItems(isAuthenticated, order_id);
+    res.then((data) => {
+      setOrderedItems(data.data.orderItems);
+    });
+  }, []);
+
+  useEffect(() => {
     getOrderDetail();
     handleAddShipment(1, 10);
+  }, []);
+
+  useEffect(() => {
+    let res = CitransApi.getMetaData(MetaDetaKey.SHIPPING_METHOD);
+    res.then((data) => {
+      setMethods(data.data.shipping_method);
+    });
   }, []);
 
   const handleUpdateOrder = () => {
@@ -108,9 +125,45 @@ export default function PurchaseOrderDetails() {
     setShowDelete(false);
   };
 
+  const backTo = () => {
+    setIsLoading(true);
+    let res = CitransApi.deleteAnShipment(isAuthenticated, order_id);
+    res
+      .then((data) => {
+        setIsLoading(false);
+        if (
+          data.code == STATUS_CODES.INVALID_TOKEN ||
+          data?.data?.code == STATUS_CODES.INVALID_TOKEN
+        ) {
+          dispatch(userLogoutClear());
+          Toster(t("SESSION_EXPIRED"), "error");
+        } else {
+          navigate(-1);
+        }
+      })
+      .catch(() => {
+        setIsLoading(false);
+      });
+  };
+
+  const submitShipment = () => {
+    setIsLoading(true);
+    let postData = new FormData();
+    const orderTypeValue = OrderType === "Complete" ? 1 : 2;
+    postData.append("shipment_method", selectedMethod?.value_code);
+    postData.append("order_type", orderTypeValue);
+    postData.append("number_of_shipment", "");
+
+    let res = CitransApi.submitShipment(isAuthenticated, order_id, postData);
+    res.then((data) => {
+      console.log(data, "reponse data of submitShipment");
+      setIsLoading(false);
+    });
+  };
+
   return (
     <>
-      {isloading ? <Loader /> : null}
+      {isLoading ? <Loader /> : null}
       <section>
         <div>
           <TopHeader />
@@ -123,13 +176,13 @@ export default function PurchaseOrderDetails() {
                   <span className={styles.backSection}>
                     <IoArrowBackCircleSharp
                       onClick={() => {
-                        navigate(-1);
+                        backTo();
                       }}
                     />
                     <span
                       className={styles.headerText}
                       onClick={() => {
-                        navigate(-1);
+                        backTo();
                       }}
                     >
                       {t("PURCHASE_ORDER_DETAILS")}
@@ -343,8 +396,8 @@ export default function PurchaseOrderDetails() {
                                 onClick={() => handleShow()}
                               >
                                 <p>
-                                  {selectMethods
-                                    ? selectMethods
+                                  {selectedMethod
+                                    ? selectedMethod.value_desc
                                     : "Select Shipping Method"}
                                 </p>
                                 <Icon
@@ -361,12 +414,11 @@ export default function PurchaseOrderDetails() {
                               <Form.Group className="LoginInput">
                                 <Form.Control
                                   type="number"
-                                  min={0}
+                                  min={1}
                                   value={shipmentCount}
                                   disabled={OrderType === "Complete"}
                                   onChange={(e) => {
                                     const enteredValue = e.target.value;
-
                                     if (enteredValue <= 10) {
                                       setshipmentCount(enteredValue);
                                       handleAddShipment(enteredValue, 10);
@@ -395,7 +447,10 @@ export default function PurchaseOrderDetails() {
                         })}
                       </Row>
                       <div className={styles.submitSection}>
-                        <Button className={styles.submitButton}>
+                        <Button
+                          className={styles.submitButton}
+                          onClick={() => submitShipment()}
+                        >
                           {t("SUBMIT")}
                         </Button>
                       </div>
@@ -413,14 +468,16 @@ export default function PurchaseOrderDetails() {
       <ShippingMethod
         show={showshiping}
         handleClose={handleMethodClose}
-        selectMethods={selectMethods}
-        setSelectMethods={setSelectMethods}
+        selectedMethod={selectedMethod}
+        setSelectedMethod={setSelectedMethod}
+        methods={methods}
       />
       <Shipment
         show={showshipment}
         handleClose={handleShipmentClose}
         purchaseOrderList={purchaseOrderList}
         order_id={order_id}
+        inventoryItems={orderedItems}
       />
       <DeleteOrder
         show={showDelete}

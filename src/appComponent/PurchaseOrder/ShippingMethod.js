@@ -1,36 +1,25 @@
 import Modal from "react-bootstrap/Modal";
-import React, { useEffect, useState } from "react";
 import { IoMdCloseCircle } from "react-icons/io";
-
 import { useTranslation } from "react-i18next";
-import CitransApi from "../../helpers/Api";
-import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 
 export default function ShippingMethod({
   show,
   handleClose,
-  selectMethods,
-  setSelectMethods,
+  selectedMethod,
+  setSelectedMethod,
+  methods,
 }) {
   const { t } = useTranslation();
-  const [methods, setMethods] = useState([]);
 
   const handleChangeCheckBox = (value) => {
-    if (value == selectMethods) {
-      setSelectMethods("");
+    if (value == selectedMethod) {
+      setSelectedMethod("");
       handleClose();
     } else {
-      setSelectMethods(value);
+      setSelectedMethod(value);
       handleClose();
     }
   };
-
-  useEffect(() => {
-    let res = CitransApi.getMetaData(MetaDetaKey.SHIPPING_METHOD);
-    res.then((data) => {
-      setMethods(data.data.shipping_method);
-    });
-  }, []);
 
   return (
     <Modal show={show} onHide={handleClose}>
@@ -45,25 +34,17 @@ export default function ShippingMethod({
               key={index}
               className="signupCheckbox"
               onClick={() => {
-                handleChangeCheckBox(checkbox.value_desc);
+                handleChangeCheckBox(checkbox);
               }}
             >
               <label htmlFor={checkbox.value}>{checkbox.value_desc}</label>
               <input
                 type="checkbox"
-                checked={selectMethods === checkbox.value_desc}
+                checked={selectedMethod === checkbox.value_desc}
               />
             </div>
           ))}
         </Modal.Body>
-        {/* <Modal.Footer className={styles.methodFooter}>
-          <Button variant="secondary" onClick={handleClose}>
-            {t("CLOSE")}
-          </Button>
-          <Button variant="primary" onClick={handleClose}>
-            {t("SUBMIT")}
-          </Button>
-        </Modal.Footer> */}
       </div>
     </Modal>
   );

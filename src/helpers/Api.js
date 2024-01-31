@@ -263,6 +263,13 @@ class CitransApi {
     return res;
   }
 
+  // ------------GET ORDER ITEMS------------
+  static async getOrderItems(authToken, order_id) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(`/order/${order_id}/items`, {}, "get", header);
+    return res;
+  }
+
   // ------------ADD STAFF DATA------------
   static async addOrderData(authToken, data) {
     let header = { "access-token": `${authToken}` };
@@ -287,6 +294,42 @@ class CitransApi {
   static async deleteOrderDetails(authToken, id) {
     let header = { "access-token": ` ${authToken}` };
     let res = await this.request(`/order/${id}`, {}, "delete", header);
+    return res;
+  }
+
+  // ------------ SAVE TEMPORARY SHIPMENT ------------
+  static async saveTemporaryShipment(authToken, order_id, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order/${order_id}/shipment`,
+      data,
+      "post",
+      header
+    );
+    return res;
+  }
+
+  // ------------ SUBMIT SHIPMENT ------------
+  static async submitShipment(authToken, order_id, data) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order/${order_id}/submit`,
+      data,
+      "post",
+      header
+    );
+    return res;
+  }
+
+  // ------------ DELETE AN SHIPMENT ------------
+  static async deleteAnShipment(authToken, order_id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/order/${order_id}/shipment`,
+      {},
+      "delete",
+      header
+    );
     return res;
   }
 
