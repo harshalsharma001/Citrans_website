@@ -26,6 +26,7 @@ import SignatureImg from "../../Assests/Images/SignatureImg.svg";
 import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import Loader from "../../Common/LoadingSpinner.js";
+import SureToChangeUnit from "./SureToChangeUnit.js";
 
 function PurchaseOrder() {
   const { register, handleSubmit, setValue, formState, reset, control } =
@@ -41,8 +42,6 @@ function PurchaseOrder() {
   const purchaseOrderList = location.state?.purchaseOrderList;
   const purchaseOrder_isedit = location.state?.purchaseOrder_isedit;
 
-  console.log("purchaseOrderList ..", purchaseOrderList);
-
   const navigate = useNavigate();
   const isAuthenticated = useSelector((state) => state.user.userToken);
 
@@ -50,21 +49,51 @@ function PurchaseOrder() {
   const dispatch = useDispatch();
   const [randomId, setRandomId] = useState("");
   const [inventoryListarr, setInventoryListarr] = useState([]);
+  const [filterInventory, setFilterInventory] = useState([]);
   const [suppliersListarr, setSuppliersListarr] = useState([]);
   const [pageNumberInventory, setPageNumberInventory] = useState(1);
   const [pageNumberSupplier, setPageNumberSupplier] = useState(1);
   const [selectedItems, setSelectedItems] = useState([]);
   const [supplierName, setSupplierName] = useState("");
   const [supplierId, setSupplierId] = useState();
-  const [preFillData, setPreFillData] = useState(location.state);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [orderTypes, setOrderTypes] = useState([]);
+  const [inventoryUnitarr, setInventoryUnitarr] = useState([]);
+  const [inventoryUnit, setInventoryUnit] = useState();
+  const [inventoryForChange, setInventoryForChange] = useState();
+
   const [applicantArea, setApplicantArea] = useState([]);
   const [orderCurrency, setOrderCurrency] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [signature, setSignature] = useState();
+  const [showChange, setShowChange] = useState(false);
 
-  const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER}`;
+  const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER},${MetaDetaKey.UNIT_OF_INVENTORY}`;
+
+  const handleShowChange = (e) => {
+    setInventoryForChange(e.target.value);
+    if (!inventoryUnit) {
+      setInventoryUnit(e.target.value);
+      handleSectUnitOfInventory(e.target.value);
+    } else {
+      setShowChange(true);
+    }
+  };
+
+  const handleNotChangeUnit = () => {
+    setShowChange(false);
+    setValue("Inventory_Unit", inventoryUnit);
+
+    setInventoryUnit(inventoryUnit);
+  };
+
+  const handleChangeUnit = () => {
+    setShowChange(false);
+    setValue("Inventory_Unit", inventoryForChange);
+
+    setInventoryUnit(inventoryForChange);
+    handleSectUnitOfInventory(inventoryForChange);
+  };
 
   const fillRandomId = () => {
     let randomInteger = Math.floor(Math.random() * 1000000); // Generate a number between 0 and 999999
@@ -207,6 +236,7 @@ function PurchaseOrder() {
   const getMetaData = () => {
     let res = CitransApi.getMetaData(metaDataApiKey);
     res.then((data) => {
+      setInventoryUnitarr(data.data.unit_of_inventory);
       setApplicantArea(data.data.applicant_area);
       setOrderCurrency(data.data.currency_of_order);
       setOrderTypes(data.data.type_of_order);
@@ -344,6 +374,7 @@ function PurchaseOrder() {
     });
   };
 
+  console.log("selectedItems... ", selectedItems);
   useEffect(() => {
     const calculatedTotalAmount = selectedItems?.reduce((total, item) => {
       const unitPrice = parseFloat(item.unit_price);
@@ -353,8 +384,28 @@ function PurchaseOrder() {
 
     const roundedTotalAmount = calculatedTotalAmount.toFixed(2);
 
-    setValue("OrderAmount", roundedTotalAmount); // Set to 0 if calculatedTotalAmount is falsy
+    setValue("OrderAmount", roundedTotalAmount);
+
+    const calculatedTotalQuantity = selectedItems?.reduce((total, item) => {
+      const unitPrice = parseFloat(item.product_quantity);
+
+      return total + unitPrice;
+    }, 0);
+
+    const roundedTotalQuantity = calculatedTotalQuantity.toFixed(2);
+
+    setValue("TotalQuantity", roundedTotalQuantity);
   }, [selectedItems]);
+
+  const handleSectUnitOfInventory = (selectValue) => {
+    setShowChange(false);
+    setSelectedItems([]);
+    const filteredInventoryList = inventoryListarr.filter(
+      (item) => item.meta_unit_of_inventory === parseInt(selectValue, 10)
+    );
+
+    setFilterInventory(filteredInventoryList);
+  };
 
   return (
     <>
@@ -389,6 +440,39 @@ function PurchaseOrder() {
               onSubmit={handleSubmit(handleCreateData)}
             >
               <Row>
+                {/* SELECT INVENTORY UNIT */}
+                <Col lg={6}>
+                  <Form.Group className="LoginInput">
+                    <Form.Label>{t("UNIT_OF_INVENTORY")}</Form.Label>
+                    <Form.Select
+                      {...register(
+                        "Inventory_Unit",
+                        validationSchema.Inventory_Unit
+                      )}
+                      isInvalid={
+                        !!formState.errors.Inventory_Unit &&
+                        (!inventoryUnit || inventoryUnit === "")
+                      }
+                      type="text"
+                      onChange={(e) => handleShowChange(e)}
+                    >
+                      <option value="" defaultValue>
+                        {`${t("SELECT")} ${t("UNIT_OF_INVENTORY")}`}
+                      </option>
+                      {inventoryUnitarr?.map((val) => {
+                        return (
+                          <option value={val.value_code} key={val.value_code}>
+                            {val.value_desc}
+                          </option>
+                        );
+                      })}
+                    </Form.Select>
+                    <Form.Control.Feedback type="invalid">
+                      {t(formState.errors.Inventory_Unit?.message)}
+                    </Form.Control.Feedback>
+                  </Form.Group>
+                </Col>
+
                 {/* SELECT INVENTORY */}
                 <Col lg={6}>
                   <Form.Group className={styles.multiSelectInput}>
@@ -418,6 +502,7 @@ function PurchaseOrder() {
                                 textAlign: "center",
                                 alignItems: "center",
                               }}
+                              disabled={inventoryUnit === undefined}
                             >
                               {t("SELECT")} {t("INVENTORY_DETAILS")}
                             </Dropdown.Toggle>
@@ -442,25 +527,31 @@ function PurchaseOrder() {
                               }}
                             >
                               <ListGroup variant="flush">
-                                {inventoryListarr?.map((item, index) => (
-                                  <ListGroup.Item
-                                    className={styles.listView}
-                                    key={index}
-                                    onClick={() => handleCheckboxChange(item)}
-                                  >
-                                    {item.product_use}
-                                    <input
-                                      type="checkbox"
-                                      checked={selectedItems.some(
-                                        (selectedItem) =>
-                                          selectedItem.inventory_id ===
-                                            item.inventory_id &&
-                                          selectedItem.product_use ===
-                                            item.product_use
-                                      )}
-                                    />
-                                  </ListGroup.Item>
-                                ))}
+                                {filterInventory?.map((item, index) => {
+                                  return (
+                                    <React.Fragment>
+                                      <ListGroup.Item
+                                        className={styles.listView}
+                                        key={index}
+                                        onClick={() =>
+                                          handleCheckboxChange(item)
+                                        }
+                                      >
+                                        {item.product_use}
+                                        <input
+                                          type="checkbox"
+                                          checked={selectedItems.some(
+                                            (selectedItem) =>
+                                              selectedItem.inventory_id ===
+                                                item.inventory_id &&
+                                              selectedItem.product_use ===
+                                                item.product_use
+                                          )}
+                                        />
+                                      </ListGroup.Item>
+                                    </React.Fragment>
+                                  );
+                                })}
                               </ListGroup>
                             </Dropdown.Menu>
                           </Dropdown>
@@ -986,6 +1077,13 @@ function PurchaseOrder() {
           </div>
         </div>
       </div>
+      <SureToChangeUnit
+        show={showChange}
+        handleSectUnitOfInventory={handleSectUnitOfInventory}
+        setInventoryUnit={setInventoryUnit}
+        handleNotChangeUnit={handleNotChangeUnit}
+        handleChangeUnit={handleChangeUnit}
+      />
       <div>
         <Footer />
       </div>

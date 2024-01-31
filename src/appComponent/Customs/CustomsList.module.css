@@ -3,7 +3,7 @@
   /* background: #F5F5F5; */
   font-family: "Poppins", sans-serif;
   display: flex;
-  align-items: center;
+
   justify-content: space-between;
   margin: 2px 0px;
 }
@@ -106,6 +106,20 @@
 
 .orderStatusComplete {
   color: #03aa00 !important;
+}
+
+.tableDetail {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.totalRecord {
+  font-size: 15px;
+  color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 @media (min-width: 320px) and (max-width: 574px) {

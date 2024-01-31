@@ -369,10 +369,33 @@ class CitransApi {
     return res;
   }
 
-  // ------------FETCH CUSTOM LIST------------
-  static async getCustomList(authToken) {
+  // ------------GET CUSTOM LIST  DATA------------
+  static async getCustomList(authToken, pageNumber) {
     let header = { "access-token": ` ${authToken}` };
-    let res = await this.request(`/customs`, {}, "get", header);
+    let res = await this.request(
+      `/customs?page_no=${pageNumber}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async searchCustomList(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/customs?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  // ------------GET CUSTOM DETAIL  DATA------------
+  static async getCustomDetail(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/customs/${id}`, {}, "get", header);
     return res;
   }
 
