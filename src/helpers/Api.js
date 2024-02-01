@@ -119,6 +119,17 @@ class CitransApi {
     return res;
   }
 
+  static async getInventoryDataByUnit(authToken, pageNumber, unit) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/inventory?page_no=${pageNumber}&unit_of_inventory=${unit}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
+
   /* ------POST INVENTORY DATA API -----*/
   static async postInventoryData(authToken, data) {
     let header = { "access-token": `${authToken}` };
@@ -140,6 +151,28 @@ class CitransApi {
       `/inventory/${id}/changeStatus`,
       data,
       "put",
+      header
+    );
+    return res;
+  }
+  /* ------GET TRAFFIC LIST DATA API -----*/
+  static async getTrafficListData(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/traffic?page_no=${pageNumber}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async searchTrafficList(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/traffic?search=${searchKey}`,
+      "",
+      "get",
       header
     );
     return res;

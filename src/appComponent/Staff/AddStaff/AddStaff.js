@@ -76,6 +76,8 @@ function AddStaff({
     Postdata.append("phn", formData.phoneNumber);
     Postdata.append("location", location);
 
+    console.log("post data ", Postdata);
+
     let res = CitransApi.addStaffData(isAuthenticated, Postdata);
     res.then((response) => {
       console.log("addStaffData ", response);

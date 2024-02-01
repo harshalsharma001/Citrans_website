@@ -253,6 +253,8 @@ export default function Shipment({
     });
   };
 
+  console.log("containers ", containers);
+
   const deleteContainer = (container_id) => {
     setContainers((prevContainers) => {
       return prevContainers.filter(
@@ -662,16 +664,15 @@ export default function Shipment({
                                 <p className={styles.ProctUnit}>
                                   <input
                                     style={{
-                                      width: "50px",
-                                      minWidth: "60px",
-                                      maxWidth: "130px",
+                                      width: "159px",
+                                      height: "40px",
                                       borderRadius: "6px",
                                       border: "1px solid #EEE",
                                       background: "#FFF",
                                       boxShadow:
                                         "0px 2px 9px 0px rgb(236 230 230)",
                                       boxSizing: "border-box",
-                                      marginTop: "16px",
+                                      marginTop: "10px",
                                     }}
                                     type="number"
                                     step="0.01"
