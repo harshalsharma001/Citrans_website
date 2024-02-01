@@ -315,6 +315,8 @@
   "SEARCH_BY_EMAIL_NAME": "Search by name, email, or contact",
   "SEARCH_BY_ORDER_ID_AND_NUMBER": "Searcg by order id and order number",
   "SEARCH_BY_EMAIL_NAME_LOCATION": "Search by name, email or location",
+  "SEARCH_BY_ORDER_NO_CUSTOM_ORDER_ID": "Search by order no and order id",
+  "USER_NOT_VALID": "User not valid",
 
   "SESSION_EXPIRED": "Session expired. Please login again.",
 

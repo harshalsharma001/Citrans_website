@@ -314,7 +314,8 @@
   "SEARCH_BY_EMAIL_NAME_LOCATION": "Buscar por nombre, correo electrónico o ubicación",
 
   "SESSION_EXPIRED": "Sesión expirada. Por favor inicie sesión nuevamente.",
-
+  "SEARCH_BY_ORDER_NO_CUSTOM_ORDER_ID": "Buscar por número de pedido e ID de pedido",
+  "USER_NOT_VALID": "Usuario no válida",
   "CLICK_TO_ACTIVE": "Haga clic para activar",
   "CLICK_TO_INACTIVE": "Haga clic para inactivo",
   "STATUS_UPDATED": "Inventario activo con éxito",

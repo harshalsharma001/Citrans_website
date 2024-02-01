@@ -71,14 +71,17 @@ function PurchaseOrder() {
   const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER},${MetaDetaKey.UNIT_OF_INVENTORY}`;
 
   const handleShowChange = (e) => {
-    setInventoryForChange(e.target.value);
     if (!inventoryUnit) {
       setInventoryUnit(e.target.value);
-      handleSectUnitOfInventory(e.target.value);
+      setValue("Inventory_Unit", e.target.value);
+      handleGetInventoryList(e.target.value);
     } else {
       setShowChange(true);
+      setInventoryForChange(e.target.value);
     }
   };
+
+  console.log("purchaseOrderList ", purchaseOrderList);
 
   const handleNotChangeUnit = () => {
     setShowChange(false);
@@ -90,9 +93,10 @@ function PurchaseOrder() {
   const handleChangeUnit = () => {
     setShowChange(false);
     setValue("Inventory_Unit", inventoryForChange);
-
+    setInventoryListarr([]);
+    setPageNumberInventory(1);
     setInventoryUnit(inventoryForChange);
-    handleSectUnitOfInventory(inventoryForChange);
+    handleGetInventoryList(inventoryForChange);
   };
 
   const fillRandomId = () => {
@@ -107,8 +111,12 @@ function PurchaseOrder() {
     return formattedId;
   };
 
-  const handleGetInventoryList = () => {
-    let res = CitransApi.getInventoryData(isAuthenticated, pageNumberInventory);
+  const handleGetInventoryList = (unit) => {
+    let res = CitransApi.getInventoryDataByUnit(
+      isAuthenticated,
+      pageNumberInventory,
+      inventoryUnit || unit
+    );
     res.then((data) => {
       if (
         data.code === STATUS_CODES.INVALID_TOKEN ||
@@ -148,6 +156,9 @@ function PurchaseOrder() {
       }
     });
   };
+
+  console.log("inventoryListarr ", inventoryListarr);
+  console.log("selectedItems ", selectedItems);
 
   useEffect(() => {
     fillRandomId();
@@ -374,7 +385,6 @@ function PurchaseOrder() {
     });
   };
 
-  console.log("selectedItems... ", selectedItems);
   useEffect(() => {
     const calculatedTotalAmount = selectedItems?.reduce((total, item) => {
       const unitPrice = parseFloat(item.unit_price);
@@ -396,16 +406,6 @@ function PurchaseOrder() {
 
     setValue("TotalQuantity", roundedTotalQuantity);
   }, [selectedItems]);
-
-  const handleSectUnitOfInventory = (selectValue) => {
-    setShowChange(false);
-    setSelectedItems([]);
-    const filteredInventoryList = inventoryListarr.filter(
-      (item) => item.meta_unit_of_inventory === parseInt(selectValue, 10)
-    );
-
-    setFilterInventory(filteredInventoryList);
-  };
 
   return (
     <>
@@ -527,7 +527,7 @@ function PurchaseOrder() {
                               }}
                             >
                               <ListGroup variant="flush">
-                                {filterInventory?.map((item, index) => {
+                                {inventoryListarr?.map((item, index) => {
                                   return (
                                     <React.Fragment>
                                       <ListGroup.Item
@@ -1079,7 +1079,6 @@ function PurchaseOrder() {
       </div>
       <SureToChangeUnit
         show={showChange}
-        handleSectUnitOfInventory={handleSectUnitOfInventory}
         setInventoryUnit={setInventoryUnit}
         handleNotChangeUnit={handleNotChangeUnit}
         handleChangeUnit={handleChangeUnit}
