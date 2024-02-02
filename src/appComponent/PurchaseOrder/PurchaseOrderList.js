@@ -23,6 +23,7 @@ import { debounce } from "lodash";
 import { LanguageContext } from "../../Context/LanguageContext";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import DeleteOrder from "./DeleteOrder.js";
+import { setInitialShipments } from "../../Redux/Slices/shipmentSlice.js";
 
 function PurchaseOrderList() {
   const { setValue } = useForm({
@@ -37,6 +38,7 @@ function PurchaseOrderList() {
   const dispatch = useDispatch();
 
   const itemsPerPage = PAGINATE.PER_PAGE;
+  let date = new Date().getTime();
 
   const [isDeleting, setIsDeleting] = useState({
     status: false,
@@ -178,7 +180,14 @@ function PurchaseOrderList() {
     });
   };
 
-  console.log("purchaseOrderLists ", purchaseOrderLists);
+  const goForOrderDetails = (id) => {
+    dispatch(setInitialShipments([{ id: date, isSubmitted: false, data: {} }]));
+    navigate("/purchase-order-details", {
+      state: { orderid: id },
+    });
+  };
+
+  // console.log("purchaseOrderLists ", purchaseOrderLists);
 
   return (
     <section>
@@ -216,11 +225,7 @@ function PurchaseOrderList() {
                 <div
                   key={index}
                   className={styles.suppliersCard}
-                  onClick={() =>
-                    navigate("/purchase-order-details", {
-                      state: { orderid: item.order_id },
-                    })
-                  }
+                  onClick={() => goForOrderDetails(item.order_id)}
                 >
                   <div className={styles.suppliersCardHead}>
                     <h3>{item.registered_user_company}</h3>

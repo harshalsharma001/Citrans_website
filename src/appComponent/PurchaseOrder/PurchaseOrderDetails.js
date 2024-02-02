@@ -22,6 +22,12 @@ import Loader from "../../Common/LoadingSpinner";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 import DeleteOrder from "./DeleteOrder";
 import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
+import {
+  addShipments,
+  deleteShipmentById,
+  setInitialShipments,
+  updateOrderType,
+} from "../../Redux/Slices/shipmentSlice";
 
 export default function PurchaseOrderDetails() {
   const location = useLocation();
@@ -30,12 +36,15 @@ export default function PurchaseOrderDetails() {
   const order_id = location.state.orderid;
 
   const isAuthenticated = useSelector((state) => state.user.userToken);
+  const shipmentData = useSelector((state) => state.shipment);
+  const isOneSubmitted = shipmentData.shipments.some((val) => val.isSubmitted);
 
   const { purchaseOrderList, setPurchaseOrderList, setPurchaseOrder_isedit } =
     useContext(LanguageContext);
 
   const dispatch = useDispatch();
   const { t } = useTranslation();
+  let date = new Date().getTime();
 
   const [showshiping, setshowshiping] = useState(false);
   const [showshipment, setshowShipment] = useState(false);
@@ -43,15 +52,20 @@ export default function PurchaseOrderDetails() {
   const handleMethodClose = () => setshowshiping(false);
   const handleShipmentClose = () => setshowShipment(false);
   const handleShow = () => setshowshiping(true);
-  const handleShipmentShow = () => setshowShipment(true);
+
+  const handleShipmentShow = (ship) => {
+    setSelectedShipment(ship);
+    setshowShipment(true);
+  };
   const [shipmentCount, setshipmentCount] = useState(1);
   const [noOfShipment, setNoOfShipment] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [orderId, setOrderId] = useState();
-  const [OrderType, setOrderType] = useState("Complete");
+  const OrderType = shipmentData.type;
   const [orderedItems, setOrderedItems] = useState([]);
   const [methods, setMethods] = useState([]);
+  const [selectedShipment, setSelectedShipment] = useState();
 
   const getOrderDetail = () => {
     let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
@@ -70,6 +84,13 @@ export default function PurchaseOrderDetails() {
       }
     });
   };
+
+  useEffect(() => {
+    if (location.pathname !== "/purchase-order-details")
+      dispatch(
+        setInitialShipments([{ id: date, isSubmitted: false, data: {} }])
+      );
+  }, [location]);
 
   useEffect(() => {
     const res = CitransApi.getOrderItems(isAuthenticated, order_id);
@@ -126,6 +147,7 @@ export default function PurchaseOrderDetails() {
   };
 
   const backTo = () => {
+    dispatch(setInitialShipments([{ id: date, isSubmitted: false, data: {} }]));
     setIsLoading(true);
     let res = CitransApi.deleteAnShipment(isAuthenticated, order_id);
     res
@@ -152,13 +174,54 @@ export default function PurchaseOrderDetails() {
     const orderTypeValue = OrderType === "Complete" ? 1 : 2;
     postData.append("shipment_method", selectedMethod?.value_code);
     postData.append("order_type", orderTypeValue);
-    postData.append("number_of_shipment", "");
-
-    let res = CitransApi.submitShipment(isAuthenticated, order_id, postData);
-    res.then((data) => {
-      console.log(data, "reponse data of submitShipment");
+    postData.append("number_of_shipment", shipmentData.shipments.length);
+    if (!selectedMethod?.value_desc) {
+      Toster("Please select shipping method!", "error");
       setIsLoading(false);
+    } else if (!isOneSubmitted) {
+      Toster("Please sumbit at least one shipment!", "error");
+      setIsLoading(false);
+    } else {
+      let res = CitransApi.submitShipment(isAuthenticated, order_id, postData);
+      res.then((data) => {
+        console.log(data, "reponse data of submitShipment");
+        setIsLoading(false);
+        {
+          data.code == 200 &&
+            Toster("Shipment submitted successfully!", "success");
+        }
+      });
+    }
+  };
+
+  const addShipment = () => {
+    let date = new Date().getTime();
+    dispatch(addShipments({ id: date, isSubmitted: false }));
+  };
+
+  const removeShipment = (id) => {
+    dispatch(deleteShipmentById(id));
+  };
+
+  const handleTypeChange = (type) => {
+    if (isOneSubmitted) {
+      return;
+    } else {
+      dispatch(updateOrderType(type));
+      dispatch(
+        setInitialShipments([{ id: date, isSubmitted: false, data: {} }])
+      );
+    }
+  };
+
+  const getTotalQuantity = () => {
+    let sum = 0;
+    let unit = "";
+    purchaseOrderList?.inventoryItems?.map((val) => {
+      sum = sum + val.product_quantity;
+      unit = val.meta_unit_of_inventory_desc;
     });
+    return sum + " " + unit;
   };
 
   return (
@@ -227,32 +290,36 @@ export default function PurchaseOrderDetails() {
                       </div> */}
                       {purchaseOrderList.status !== 1 ? (
                         <div className={styles.iconsClass}>
-                          <p
-                            className={styles.iconsClassEdit}
-                            onClick={() => {
-                              handleUpdateOrder();
-                            }}
-                          >
-                            <Icon
-                              icon="ic:round-edit"
-                              color="#626262"
-                              width="20"
-                              height="20"
-                            />
-                          </p>
-                          <p
-                            className={styles.iconsClassDelete}
-                            onClick={() => {
-                              handleShowDelete();
-                            }}
-                          >
-                            <Icon
-                              icon="ic:baseline-delete"
-                              color="red"
-                              width="20"
-                              height="20"
-                            />
-                          </p>
+                          {!isOneSubmitted && (
+                            <>
+                              <p
+                                className={styles.iconsClassEdit}
+                                onClick={() => {
+                                  handleUpdateOrder();
+                                }}
+                              >
+                                <Icon
+                                  icon="ic:round-edit"
+                                  color="#626262"
+                                  width="20"
+                                  height="20"
+                                />
+                              </p>
+                              <p
+                                className={styles.iconsClassDelete}
+                                onClick={() => {
+                                  handleShowDelete();
+                                }}
+                              >
+                                <Icon
+                                  icon="ic:baseline-delete"
+                                  color="red"
+                                  width="20"
+                                  height="20"
+                                />
+                              </p>
+                            </>
+                          )}
                         </div>
                       ) : (
                         ""
@@ -327,7 +394,8 @@ export default function PurchaseOrderDetails() {
                             className={styles.orderComplete}
                             onClick={() => {
                               handleAddShipment(1, 10);
-                              setOrderType("Complete");
+                              // setOrderType("Complete");
+                              handleTypeChange("Complete");
                               setshipmentCount(1);
                             }}
                           >
@@ -336,7 +404,8 @@ export default function PurchaseOrderDetails() {
                           <span
                             className={styles.orderSplit}
                             onClick={() => {
-                              setOrderType("Split");
+                              // setOrderType("Split");
+                              handleTypeChange("Split");
                             }}
                           >
                             {t("Split")}
@@ -347,9 +416,10 @@ export default function PurchaseOrderDetails() {
                           <span
                             className={styles.orderSplit}
                             onClick={() => {
-                              handleAddShipment(1, 10);
-                              setOrderType("Complete");
-                              setshipmentCount(1);
+                              handleTypeChange("Complete");
+                              // handleAddShipment(1, 10);
+                              // setOrderType("Complete");
+                              // setshipmentCount(1);
                             }}
                           >
                             {t("COMPLETE")}
@@ -357,7 +427,8 @@ export default function PurchaseOrderDetails() {
                           <span
                             className={styles.orderComplete}
                             onClick={() => {
-                              setOrderType("Split");
+                              // setOrderType("Split");
+                              handleTypeChange("Split");
                             }}
                           >
                             {t("Split")}
@@ -374,15 +445,14 @@ export default function PurchaseOrderDetails() {
                             {t("VARIATIONS_OF_PASSAGES")}
                           </h6>
                           <p>
-                            {t("QUANTITY")} : <span>40 kg</span>
+                            {t("QUANTITY")} : <span>{getTotalQuantity()}</span>
                           </p>
                           <p>
-                            {t("TOTAL_PRICE")} : <span>$355.00</span>
-                          </p>
-                        </div>
-                        <div>
-                          <p>
-                            {t("PER_UNIT_PRICE")} : <span>$25.00</span>
+                            {t("TOTAL_PRICE")} :{" "}
+                            <span>
+                              {purchaseOrderList?.meta_currency_of_order_desc}{" "}
+                              {purchaseOrderList?.order_amount}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -411,7 +481,7 @@ export default function PurchaseOrderDetails() {
                               </Form.Group>
                             </Col>
                             <Col lg={6}>
-                              <Form.Group className="LoginInput">
+                              {/* <Form.Group className="LoginInput">
                                 <Form.Control
                                   type="number"
                                   min={1}
@@ -419,7 +489,7 @@ export default function PurchaseOrderDetails() {
                                   disabled={OrderType === "Complete"}
                                   onChange={(e) => {
                                     const enteredValue = e.target.value;
-                                    if (enteredValue <= 10) {
+                                    if (enteredValue <= 4) {
                                       setshipmentCount(enteredValue);
                                       handleAddShipment(enteredValue, 10);
                                     }
@@ -428,23 +498,66 @@ export default function PurchaseOrderDetails() {
                                   placeholder={t("ENTER_NUMBER_OF_SHIPMENT")}
                                   autoComplete="off"
                                 />
-                              </Form.Group>
+                              </Form.Group> */}
+                              {OrderType == "Split" && (
+                                <Button
+                                  className={styles.addShipmentBtn}
+                                  onClick={() => addShipment()}
+                                  disabled={shipmentData.shipments.length >= 4}
+                                >
+                                  + Add Shipment
+                                </Button>
+                              )}
                             </Col>
                           </Row>
                         </div>
                       </div>
                       <Row className={styles.shipmentType} lg={6}>
-                        {noOfShipment?.map((shipment, index) => {
+                        {shipmentData.shipments?.map((shipment, index, arr) => {
                           return (
-                            <Col
-                              key={index}
-                              className={styles.selectShipment}
-                              onClick={() => handleShipmentShow()}
-                            >
-                              {t("SHIPMENT")} {shipment + 1}
+                            <Col key={index} className={styles.selectShipment}>
+                              <div
+                                onClick={() => handleShipmentShow(shipment)}
+                                className={styles.shipmentText}
+                              >
+                                {t("SHIPMENT")} {index + 1}{" "}
+                              </div>
+                              <div>
+                                {!shipment.isSubmitted && arr.length > 1 && (
+                                  <Icon
+                                    icon="ic:baseline-delete"
+                                    color="white"
+                                    width="20"
+                                    height="20"
+                                    style={{ cursor: "pointer" }}
+                                    onClick={() => removeShipment(shipment.id)}
+                                  />
+                                )}
+                                {shipment.isSubmitted && (
+                                  <Icon
+                                    icon="mingcute:check-fill"
+                                    color="white"
+                                    width="20"
+                                    height="20"
+                                  />
+                                )}
+                              </div>
                             </Col>
                           );
                         })}
+                        {/* {shipmentData.shipments.length > 1 && (
+                          <Button
+                            onClick={() =>
+                              dispatch(
+                                setInitialShipments([
+                                  { id: date, isSubmitted: false, data: {} },
+                                ])
+                              )
+                            }
+                          >
+                            All Clear
+                          </Button>
+                        )} */}
                       </Row>
                       <div className={styles.submitSection}>
                         <Button
@@ -478,6 +591,7 @@ export default function PurchaseOrderDetails() {
         purchaseOrderList={purchaseOrderList}
         order_id={order_id}
         inventoryItems={orderedItems}
+        selectedShipment={selectedShipment}
       />
       <DeleteOrder
         show={showDelete}

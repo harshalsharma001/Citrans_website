@@ -300,14 +300,21 @@
 .selectShipment {
   background-color: #3270a0;
   color: white;
-  padding: 8px 33px;
+  padding: 8px 20px;
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.shipmentText {
+  cursor: pointer;
 }
 
 .shipmentOption {
   background-color: white;
 }
 
-.shipmentType span {
+/* .shipmentType span {
   display: flex;
   justify-content: normal;
   padding: 11px 33px;
@@ -315,7 +322,7 @@
   gap: 15px;
   width: 100%;
   font-size: 18px;
-}
+} */
 
 .productTitle {
   color: #828282;
@@ -342,4 +349,9 @@
   font-size: 20px;
   font-family: "Poppins";
   font-weight: 600;
+}
+
+.addShipmentBtn {
+  margin-top: 18px;
+  float: right;
 }

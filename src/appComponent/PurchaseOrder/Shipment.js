@@ -10,8 +10,9 @@ import { useForm } from "react-hook-form";
 import { validation } from "./validation";
 import Toster from "../../Utils/Toster";
 import CitransApi from "../../helpers/Api";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../Common/LoadingSpinner";
+import { updateShipment } from "../../Redux/Slices/shipmentSlice";
 
 export default function Shipment({
   show,
@@ -19,9 +20,15 @@ export default function Shipment({
   purchaseOrderList,
   order_id,
   inventoryItems,
+  selectedShipment,
 }) {
+  console.log(selectedShipment, "selectedShipment...//");
+  // let isView = selectedShipment?.isSubmitted;
+  const [isView, setIsView] = useState(false);
+  console.log(isView, "isview..");
   // console.log(inventoryItems, "inventoryItems...");
   const { t } = useTranslation();
+  const dispatch = useDispatch();
   const { register, handleSubmit, setValue, formState, reset } = useForm({
     mode: "onChange",
   });
@@ -32,8 +39,36 @@ export default function Shipment({
   // console.log(selectedItems, "selectedItems");
 
   const isRequired = () => {
-    return false ? null : <span className={styles.requiredAsterisk}>*</span>;
+    return isView ? null : <span className={styles.requiredAsterisk}>*</span>;
   };
+
+  useEffect(() => {
+    const res = CitransApi.getOrderItems(userToken, order_id);
+    res.then((data) => {
+      // setOrderedItems(data.data.orderItems);
+      console.log(data.data.orderItems, "ooooiieems");
+    });
+  }, [show]);
+
+  useEffect(() => {
+    resetStates();
+  }, []);
+
+  useEffect(() => {
+    setIsView(selectedShipment?.isSubmitted);
+  }, [selectedShipment]);
+
+  useEffect(() => {
+    if (isView) {
+      updateContainersState(selectedShipment.data);
+    }
+  }, [isView, show]);
+
+  useEffect(() => {
+    if (isView) {
+      setViewValues();
+    }
+  }, [isView, show]);
 
   useEffect(() => {
     let arr = [];
@@ -57,22 +92,78 @@ export default function Shipment({
     { id: date, container, product: products },
   ]);
 
-  console.log(containers, "containers...");
+  // console.log(containers, "containers...");
+  const getProductName = (id) => {
+    let res = inventoryItems?.find((val) => val.order_item_id == id);
+    return res?.product_use;
+  };
+
+  const updateContainersState = (data) => {
+    console.log(data, "data in update state");
+    let mainArr = [];
+
+    data.container_items?.map((element) => {
+      let proArr = [];
+      element.container_items.map((val) => {
+        let proObj = {
+          product: getProductName(val.order_item_id),
+          quantity: val.quantity,
+          balance: "",
+        };
+        proArr.push(proObj);
+      });
+      let mainObj = {
+        container: {
+          batchNumber: element.batch_number,
+          containerNumber: element.container_number,
+          location: element.location,
+        },
+        product: proArr,
+      };
+      mainArr.push(mainObj);
+      setContainers(mainArr);
+    });
+  };
+
+  const setViewValues = () => {
+    setValue("BL_BOOKING", selectedShipment.data.bl_number);
+    setValue("POL", selectedShipment.data.pol);
+    setValue("SHIPPING_LINE", selectedShipment.data.shipping_line);
+    setValue("VESSEL", selectedShipment.data.vessel);
+    setValue("INVOICE_NUMBER", selectedShipment.data.invoice_number);
+    setValue("POD", selectedShipment.data.pod);
+    setValue("ETD_DATE", selectedShipment.data.etd_date);
+    setValue("ETA_DATE", selectedShipment.data.eta_date);
+    setValue("DELIVERY_DATE", selectedShipment.data.delivery_date);
+  };
 
   let modifiedArray = [];
-  containers.map((val) => {
-    val.product.map((item) => {
+
+  containers.forEach((val) => {
+    let container_item = []; // Reset container_item array for each container
+
+    val.product.forEach((item) => {
       let getProductId = inventoryItems.find(
-        (pro) => pro.product_use == item.product
+        (pro) => pro.product_use === item.product
       );
-      let obj = {
+
+      let itemObject = {
         order_item_id: getProductId?.order_item_id,
         quantity: item.quantity,
-        remaining_quantity: item.balance,
       };
-      modifiedArray.push(obj);
+      container_item.push(itemObject);
     });
+
+    let containerObject = {
+      container_number: val.container.containerNumber,
+      batch_number: val.container.batchNumber,
+      location: val.container.location,
+      container_items: container_item,
+    };
+    modifiedArray.push(containerObject);
   });
+
+  // console.log(modifiedArray, "modifiedArray...");
 
   const handelSubmit = (formData) => {
     // console.log(formData, "formData...");
@@ -86,8 +177,23 @@ export default function Shipment({
     postData.append("etd_date", formData.ETD_DATE);
     postData.append("eta_date", formData.ETA_DATE);
     postData.append("delivery_date", formData.DELIVERY_DATE);
-    postData.append("container_items", modifiedArray);
+    postData.append("container_items", JSON.stringify(modifiedArray));
     console.log(modifiedArray, "modifiedArray...");
+
+    // Manually create an object with payload data properties
+    const payloadData = {
+      bl_number: formData.BL_BOOKING,
+      pod: formData.POD,
+      pol: formData.POL,
+      shipping_line: formData.SHIPPING_LINE,
+      vessel: formData.VESSEL,
+      invoice_number: formData.INVOICE_NUMBER,
+      etd_date: formData.ETD_DATE,
+      eta_date: formData.ETA_DATE,
+      delivery_date: formData.DELIVERY_DATE,
+      container_items: modifiedArray, // Assuming modifiedArray contains the container items
+    };
+
     containers.map((val) => {
       if (
         !val.container.containerNumber ||
@@ -111,7 +217,17 @@ export default function Shipment({
             res.then((data) => {
               console.log(data, "response data of saveTemporaryShipment");
               setIsLoading(false);
-              // handelIconClose();
+              handelIconClose();
+              if (data.code == 200) {
+                dispatch(
+                  updateShipment({
+                    id: selectedShipment.id,
+                    isSubmitted: true,
+                    data: payloadData,
+                  })
+                );
+                Toster("Shipment saved successfully!", "success");
+              }
             });
             res.catch(() => {
               setIsLoading(false);
@@ -122,12 +238,17 @@ export default function Shipment({
     });
   };
 
-  const handelIconClose = () => {
+  const resetStates = () => {
     setProducts([{ id: date, product: "", quantity: "", balance: "" }]);
     setContainer({ containerNumber: "", batchNumber: "", location: "" });
     setContainers([{ id: date, container, product: products }]);
-    handleClose();
     reset();
+  };
+
+  const handelIconClose = () => {
+    resetStates();
+    handleClose();
+    // setIsView(false);
   };
 
   useEffect(() => {
@@ -298,6 +419,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("ENTER_BL_OR_BOOKING")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         {...register("BL_BOOKING", validation.BL_BOOKING)}
                         isInvalid={!!formState.errors.BL_BOOKING}
                         type="text"
@@ -321,6 +443,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("ENTER_POL")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         {...register("POL", validation.POL)}
                         isInvalid={!!formState.errors.POL}
                         placeholder={t("ENTER_POL")}
@@ -343,6 +466,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("ENTER_SHIPPING_LINE")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         {...register("SHIPPING_LINE", validation.SHIPPING_LINE)}
                         isInvalid={!!formState.errors.SHIPPING_LINE}
                         placeholder={t("ENTER_SHIPPING_LINE")}
@@ -365,6 +489,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("ENTER_VESSEL")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         {...register("VESSEL", validation.VESSEL)}
                         isInvalid={!!formState.errors.VESSEL}
                         placeholder={t("ENTER_VESSEL")}
@@ -389,6 +514,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("ENTER_INVOICE_NUMBER")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         {...register(
                           "INVOICE_NUMBER",
                           validation.INVOICE_NUMBER
@@ -414,6 +540,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("ENTER_POD")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         {...register("POD", validation.POD)}
                         isInvalid={!!formState.errors.POD}
                         placeholder={t("ENTER_POD")}
@@ -436,7 +563,9 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("SELECT_ETD_DATE")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         type="date"
+                        min={today}
                         {...register("ETD_DATE", validation.ETD_DATE)}
                         isInvalid={!!formState.errors.ETD_DATE}
                         placeholder={t("SELECT_ETD_DATE")}
@@ -461,7 +590,9 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("SELECT_ETA_DATE")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         type="date"
+                        min={today}
                         {...register("ETA_DATE", validation.ETA_DATE)}
                         isInvalid={!!formState.errors.ETA_DATE}
                         placeholder={t("SELECT_ETA_DATE")}
@@ -484,6 +615,7 @@ export default function Shipment({
                     <Form.Group className="LoginInput">
                       <Form.Label>{t("SELECT_DELIVERY_DATE")}</Form.Label>
                       <Form.Control
+                        disabled={isView}
                         type="date"
                         min={today}
                         {...register("DELIVERY_DATE", validation.DELIVERY_DATE)}
@@ -507,7 +639,9 @@ export default function Shipment({
                 </Row>
                 <hr />
                 <div className={styles.addContainerSection}>
-                  <Button onClick={addContainer}>Add Container</Button>
+                  {!isView && (
+                    <Button onClick={addContainer}>Add Container</Button>
+                  )}
                 </div>
                 {containers.map((fields) => {
                   return (
@@ -520,6 +654,7 @@ export default function Shipment({
                               {isRequired()}
                             </Form.Label>
                             <Form.Control
+                              disabled={isView}
                               type="text"
                               placeholder={`${t("ENTER")} ${t(
                                 "CONTAINER_NUMBER"
@@ -551,6 +686,7 @@ export default function Shipment({
                               {isRequired()}
                             </Form.Label>
                             <Form.Control
+                              disabled={isView}
                               type="text"
                               placeholder={`${t("ENTER")} ${t("BATCH_NUMBER")}`}
                               style={{
@@ -580,6 +716,7 @@ export default function Shipment({
                               {isRequired()}
                             </Form.Label>
                             <Form.Control
+                              disabled={isView}
                               type="text"
                               placeholder={`${t("ENTER")} ${t("LOCATION")}`}
                               style={{
@@ -603,7 +740,7 @@ export default function Shipment({
                           </Form.Group>
                         </Col>
                         <Col>
-                          {containers.length > 1 && (
+                          {containers.length > 1 && !isView && (
                             <p className={styles.iconsClassDelete}>
                               <Icon
                                 icon="fluent:delete-12-filled"
@@ -629,6 +766,7 @@ export default function Shipment({
                                 <div className={styles.productCountsdd}>
                                   <Form.Group className="LoginInputs">
                                     <Form.Select
+                                      disabled={isView}
                                       style={{
                                         height: "40px",
                                         marginTop: "12px",
@@ -684,7 +822,7 @@ export default function Shipment({
                                         product.id
                                       )
                                     }
-                                    disabled={!product.product}
+                                    disabled={!product.product || isView}
                                     // onInput={(e) => {
                                     //   const value = e.target.value;
                                     //   const parts = value.split(".");
@@ -720,7 +858,8 @@ export default function Shipment({
                                   {t("PRODUCT")} 1 ({t("BALANCE")})
                                 </div>
                                 <div className={styles.productBalance}>
-                                  {product.balance}{" "}
+                                  {product.balance &&
+                                    Number(product.balance).toFixed(2)}{" "}
                                   {
                                     inventoryItems?.find(
                                       (val) =>
@@ -735,29 +874,33 @@ export default function Shipment({
                               </div>
                               {fields.product.length > 1 ? (
                                 <div className={styles.deleteWrapper}>
-                                  <p className={styles.iconsClassDelete}>
-                                    <Icon
-                                      icon="fluent:delete-12-filled"
-                                      color="red"
-                                      width="24"
-                                      height="24"
-                                      onClick={() =>
-                                        removeProduct(fields.id, product.id)
-                                      }
-                                    />
-                                  </p>
+                                  {!isView && (
+                                    <p className={styles.iconsClassDelete}>
+                                      <Icon
+                                        icon="fluent:delete-12-filled"
+                                        color="red"
+                                        width="24"
+                                        height="24"
+                                        onClick={() =>
+                                          removeProduct(fields.id, product.id)
+                                        }
+                                      />
+                                    </p>
+                                  )}
                                 </div>
                               ) : (
                                 <div className={styles.deleteWrapper}>
-                                  <p className={styles.iconsClassNotDelete}>
-                                    <Icon
-                                      icon="fluent:delete-12-filled"
-                                      color="grey"
-                                      width="24"
-                                      height="24"
-                                      disabled
-                                    />
-                                  </p>
+                                  {!isView && (
+                                    <p className={styles.iconsClassNotDelete}>
+                                      <Icon
+                                        icon="fluent:delete-12-filled"
+                                        color="grey"
+                                        width="24"
+                                        height="24"
+                                        disabled
+                                      />
+                                    </p>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -765,9 +908,11 @@ export default function Shipment({
                         );
                       })}
                       <div className={styles.addMoreSection}>
-                        <Button onClick={() => addProduct(fields)}>
-                          Add More
-                        </Button>
+                        {!isView && (
+                          <Button onClick={() => addProduct(fields)}>
+                            Add More
+                          </Button>
+                        )}
                       </div>
                       <div>
                         <hr />
@@ -781,9 +926,11 @@ export default function Shipment({
               <Button variant="secondary" onClick={handelIconClose} size="lg">
                 {t("CLOSE")}
               </Button>
-              <Button type="submit" size="lg" variant="primary">
-                {t("SUBMIT")}
-              </Button>
+              {!isView && (
+                <Button type="submit" size="lg" variant="primary">
+                  {t("SUBMIT")}
+                </Button>
+              )}
             </Modal.Footer>
           </Form>
         </div>
