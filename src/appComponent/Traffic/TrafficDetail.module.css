@@ -325,6 +325,20 @@
   text-align: left;
   margin-left: 2%;
 }
+.documentUploaded {
+  display: flex;
+  height: 100%;
+  width: 70%;
+  align-items: center;
+  justify-content: space-around;
+  font-family: Poppins;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  text-align: left;
+  margin-left: 2%;
+}
 .warning {
   color: #e8112d;
   font-family: Poppins;

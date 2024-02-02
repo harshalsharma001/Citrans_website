@@ -178,6 +178,25 @@ class CitransApi {
     return res;
   }
 
+  /* ------GET TRAFFIC  DETAIL API -----*/
+  static async getTrafficDetail(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/traffic/${id}`, "", "get", header);
+    return res;
+  }
+
+  /* ------POST DOCUMENT IN TRAFFIC  DETAIL API -----*/
+  static async postDocumentInTraffic(authToken, id, data) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(
+      `/customs/${id}/uploadDocument`,
+      data,
+      "post",
+      header
+    );
+    return res;
+  }
+
   // ------------ADD SUPPLIERS DATA------------
   static async addSuppliersData(authToken, data) {
     let header = { "access-token": `${authToken}` };

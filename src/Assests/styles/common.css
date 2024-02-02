@@ -737,6 +737,11 @@
 .was-validated .form-control:valid {
   background-image: none;
 }
+
+.form-control:disabled {
+  background-color: none !important;
+  opacity: 1;
+}
 .css-13cymwt-control {
   height: 50px;
 }

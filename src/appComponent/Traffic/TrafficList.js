@@ -18,8 +18,9 @@ import { useDispatch, useSelector } from "react-redux";
 import CitransApi from "../../helpers/Api";
 import ReactPaginate from "react-paginate";
 import { debounce } from "lodash";
-import { PAGINATE } from "../../Utils/Constants";
+import { ORDER_STATUS, PAGINATE, SHIPMENT_STATUS } from "../../Utils/Constants";
 import Loader from "../../Common/LoadingSpinner";
+import { STATUS_MSG } from "../../Utils/StatusMsg";
 
 function TrafficList() {
   const { t } = useTranslation();
@@ -183,78 +184,114 @@ function TrafficList() {
           </Row> */}
           <div className="ContentBody">
             {Array.isArray(getTrafficList) &&
-              getTrafficList?.map((item, index) => (
-                <div key={index}>
-                  <div className={styles.suppliersCard}>
-                    <div className={styles.suppliersCardHead}>
-                      <h3>
-                        {t("SHIPMENT")} {index + 1}
-                      </h3>
-                      <p>
-                        {t("ORDER_ID")} : <span>{item.custom_order_id}</span>
-                      </p>
-                      <p>
-                        {t("APPLICANT_AREA")} :{" "}
-                        <span>{item.applicant_area}</span>
-                      </p>
-                      <p>
-                        {t("ORDER_NUMBER")} : <span>{item.order_number}</span>
-                      </p>
-                      <p>
-                        {t("CLOSING_DATE")} : <span>----</span>
-                      </p>
-                      <p>
-                        {t("ARRIVING_DATE")} : <span>{item.arriving_date}</span>
-                      </p>
-                    </div>
+              getTrafficList?.map((item, index) => {
+                var dateArrvingObject = new Date(item.arriving_date);
+                var dayArr = dateArrvingObject.getUTCDate();
+                var monthArr = dateArrvingObject.getUTCMonth() + 1; // Month is zero-based, so add 1
+                var yearArr = dateArrvingObject.getUTCFullYear();
+                var ArrivingDate = `${monthArr}/${dayArr}/${yearArr}`;
 
-                    <div className={`${styles.suppliersCardHead}`}>
-                      <p>
-                        {t("TYPE_OF_ORDER")} : <span>{item.type_of_order}</span>
-                      </p>
-                      <p>
-                        {t("ORDER_STATUS")} :{" "}
-                        {item.shipment_status == 1 ||
-                        item.shipment_status == 2 ? (
-                          <span className={styles.orderStatusPending}>
-                            Pending
-                          </span>
-                        ) : (
-                          <span className={styles.orderStatusComplete}>
-                            Complete
-                          </span>
-                        )}
-                      </p>
-                      <p>
-                        {t("ORDER_AMOUNT")} : <span>{item.order_amount}</span>
-                      </p>
+                var dateDeliveryObject = new Date(item.delivery_date);
+                var dayDel = dateDeliveryObject.getUTCDate();
+                var monthDel = dateDeliveryObject.getUTCMonth() + 1; // Month is zero-based, so add 1
+                var yearDel = dateDeliveryObject.getUTCFullYear();
+                var DeliveryDate = `${monthDel}/${dayDel}/${yearDel}`;
 
-                      <div className={styles.iconsClass}>
-                        {item == 1 || item == 2 ? (
-                          <p onClick={() => navigate("/traffic-detail")}>
-                            <img
-                              src={IconPending}
-                              width="40px"
-                              height="40px"
-                            ></img>
-                          </p>
-                        ) : (
-                          <p onClick={() => navigate("/traffic-detail")}>
-                            <img
-                              src={IconComplete}
-                              width="40px"
-                              height="40px"
-                            ></img>
-                          </p>
-                        )}
+                return (
+                  <div key={index}>
+                    <div className={styles.suppliersCard}>
+                      <div className={styles.suppliersCardHead}>
+                        <h3>
+                          {t("SHIPMENT")} {index + 1}
+                        </h3>
+                        <p>
+                          {t("ORDER_ID")} : <span>{item.custom_order_id}</span>
+                        </p>
+                        <p>
+                          {t("APPLICANT_AREA")} :{" "}
+                          <span>{item.applicant_area}</span>
+                        </p>
+                        <p>
+                          {t("ORDER_NUMBER")} : <span>{item.order_number}</span>
+                        </p>
+                        <p>
+                          {t("CLOSING_DATE")} : <span>{DeliveryDate}</span>
+                        </p>
+                        <p>
+                          {t("ARRIVING_DATE")} : <span>{ArrivingDate}</span>
+                        </p>
+                      </div>
+
+                      <div className={`${styles.suppliersCardHead}`}>
+                        <p>
+                          {t("TYPE_OF_ORDER")} :{" "}
+                          <span>{item.type_of_order}</span>
+                        </p>
+                        <p>
+                          {t("ORDER_STATUS")} :{" "}
+                          {item.shipment_status === SHIPMENT_STATUS.PENDING ||
+                          item.shipment_status ===
+                            SHIPMENT_STATUS.DOCUMENT_REJECTED ||
+                          item.shipment_status ===
+                            SHIPMENT_STATUS.PAYMENT_PENDING ||
+                          item.shipment_status === null ? (
+                            <span className={styles.orderStatusPending}>
+                              {t(STATUS_MSG[item.shipment_status])}
+                            </span>
+                          ) : (
+                            <span className={styles.orderStatusComplete}>
+                              {t(STATUS_MSG[item.shipment_status])}
+                            </span>
+                          )}
+                        </p>
+                        <p>
+                          {t("ORDER_AMOUNT")} : <span>{item.order_amount}</span>
+                        </p>
+
+                        <div className={styles.iconsClass}>
+                          {item.shipment_status === SHIPMENT_STATUS.PENDING ||
+                          item.shipment_status ===
+                            SHIPMENT_STATUS.DOCUMENT_REJECTED ||
+                          item.shipment_status ===
+                            SHIPMENT_STATUS.PAYMENT_PENDING ||
+                          item.shipment_status === null ? (
+                            <p
+                              onClick={() =>
+                                navigate("/traffic-detail", {
+                                  state: { shipment_id: item.shipment_id },
+                                })
+                              }
+                            >
+                              <img
+                                src={IconPending}
+                                width="40px"
+                                height="40px"
+                              ></img>
+                            </p>
+                          ) : (
+                            <p
+                              onClick={() =>
+                                navigate("/traffic-detail", {
+                                  state: { shipment_id: item.shipment_id },
+                                })
+                              }
+                            >
+                              <img
+                                src={IconComplete}
+                                width="40px"
+                                height="40px"
+                              ></img>
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
+                    {index !== getTrafficList?.length - 1 ? (
+                      <div className={styles.devider}></div>
+                    ) : null}
                   </div>
-                  {index !== getTrafficList?.length - 1 ? (
-                    <div className={styles.devider}></div>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
 
             {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
             {searchKey === "" ? (

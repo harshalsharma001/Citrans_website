@@ -30,11 +30,16 @@
   "BL_OR_BOOKING": "BL or booking",
   "POL": "POL",
   "VESSEL": "Vessel",
-  "DELEVERY_DATE": "Delevery Date",
+  "DELEVERY_DATE": "Delivery Date",
   "ETA_DATE": "ETA date",
   "QUANTITY_OF_CONTAINERS": "Quantity of containers",
   "SHIPPING_LINE": "Shipping line",
   "ETD_DATE": "ETD date",
+  "DOCUMENT_UPLOADED": "Document uploaded",
+  "DOCUMENT_REJECTED": "Document rejected",
+  "PAYMENT_PENDING": "Payment pending",
+  "TRANSPORTATION": "Transportation",
+  "DELIVERED": "Delivered",
   "POD": "POD",
   "BATCH_NO": "Batch No",
   "LOCATION": "Location",
@@ -340,6 +345,9 @@
   "ORDER_DELETED": "Order deleted successfully.",
 
   "LOGOUT_SUCCESSFULLY": "Logout successfully.",
+  "INVALID_FILE_EXTENSION": "Invalid file extension",
+  "DOCUMENT_REQUIRED": "Document required",
+  "SHIPMENT_DOC_STATUS_ALREADY_EXIST_IN_DB": "Sipment doc status already",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 

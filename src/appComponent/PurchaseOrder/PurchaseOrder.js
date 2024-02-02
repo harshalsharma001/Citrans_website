@@ -94,28 +94,17 @@ function PurchaseOrder() {
     setShowChange(false);
     setValue("Inventory_Unit", inventoryForChange);
     setInventoryListarr([]);
+    setSelectedItems([]);
     setPageNumberInventory(1);
     setInventoryUnit(inventoryForChange);
+
     handleGetInventoryList(inventoryForChange);
   };
-
-  const fillRandomId = () => {
-    let randomInteger = Math.floor(Math.random() * 1000000); // Generate a number between 0 and 999999
-
-    while (randomInteger < 100000) {
-      randomInteger *= 10;
-    }
-
-    const formattedId = `ORD${randomInteger.toString().slice(0, 6)}`;
-    setRandomId(formattedId);
-    return formattedId;
-  };
-
   const handleGetInventoryList = (unit) => {
     let res = CitransApi.getInventoryDataByUnit(
       isAuthenticated,
       pageNumberInventory,
-      inventoryUnit || unit
+      unit
     );
     res.then((data) => {
       if (
@@ -128,12 +117,24 @@ function PurchaseOrder() {
         const newInventoryList = data.data.inventoryList || [];
 
         if (Array.isArray(newInventoryList)) {
-          setInventoryListarr([...inventoryListarr, ...newInventoryList]);
+          setInventoryListarr(newInventoryList);
         } else {
           console.log("Invalid data format: inventoryList is not an array");
         }
       }
     });
+  };
+
+  const fillRandomId = () => {
+    let randomInteger = Math.floor(Math.random() * 1000000); // Generate a number between 0 and 999999
+
+    while (randomInteger < 100000) {
+      randomInteger *= 10;
+    }
+
+    const formattedId = `ORD${randomInteger.toString().slice(0, 6)}`;
+    setRandomId(formattedId);
+    return formattedId;
   };
 
   const handleGetSuppliersList = () => {
@@ -304,13 +305,44 @@ function PurchaseOrder() {
         setValue("OrderType", purchaseOrderList?.meta_type_of_order);
         setValue("Applicant_area", purchaseOrderList?.meta_applicant_area);
         setValue("OrderCurrency", purchaseOrderList?.meta_currency_of_order);
+        handleGetInventoryList(
+          purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
+        );
+        setInventoryUnit(
+          purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
+        );
+        setValue(
+          "Inventory_Unit",
+          purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
+        );
       };
 
       const timeoutId = setTimeout(delayedSetValue, delay);
 
       return () => clearTimeout(timeoutId);
     }
-  }, [setValue]);
+  }, []);
+
+  useMemo(() => {
+    const delay = 1000;
+
+    const delayedSetValue = () => {
+      handleGetInventoryList(
+        purchaseOrderList?.inventoryItems[0]?.meta_unit_of_inventory
+      );
+      setInventoryUnit(
+        purchaseOrderList?.inventoryItems[0]?.meta_unit_of_inventory
+      );
+      setValue(
+        "Inventory_Unit",
+        purchaseOrderList?.inventoryItems[0]?.meta_unit_of_inventory
+      );
+    };
+
+    const timeoutId = setTimeout(delayedSetValue, delay);
+
+    return () => clearTimeout(timeoutId);
+  }, []);
 
   const handleCreateData = (formData) => {
     setIsLoading(true);
@@ -906,6 +938,7 @@ function PurchaseOrder() {
                         "TotalQuantity",
                         validationSchema.TotalQuantity
                       )}
+                      disabled={true}
                       required
                       isInvalid={!!formState.errors.TotalQuantity}
                       type="number"
@@ -984,6 +1017,7 @@ function PurchaseOrder() {
                           required
                           isInvalid={!!formState.errors.OrderAmount}
                           type="number"
+                          disabled={true}
                           step="0.01"
                           placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
                           onChange={(e) => {
