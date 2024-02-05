@@ -189,6 +189,7 @@ export default function PurchaseOrderDetails() {
         {
           data.code == 200 &&
             Toster("Shipment submitted successfully!", "success");
+          navigate("/traffic");
         }
       });
     }

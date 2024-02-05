@@ -16,3 +16,14 @@ export const LOGGED_IN = {
 export const PAGINATE = {
   PER_PAGE: 10,
 };
+
+// 1-Pending, 2-Document uploaded, 3-Document rejected, 4-Payment pending, 5-Transportation, 6-Delivered
+
+export const SHIPMENT_STATUS = {
+  PENDING: 1,
+  DOCUMENT_UPLOADED: 2,
+  DOCUMENT_REJECTED: 3,
+  PAYMENT_PENDING: 4,
+  TRANSPORTATION: 5,
+  DELIVERED: 6,
+};

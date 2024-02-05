@@ -16,9 +16,10 @@ import { STATUS_CODES } from "../../Utils/StatusCode";
 import Loader from "../../Common/LoadingSpinner";
 import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import Toster from "../../Utils/Toster";
-import { PAGINATE } from "../../Utils/Constants";
+import { PAGINATE, SHIPMENT_STATUS } from "../../Utils/Constants";
 import ReactPaginate from "react-paginate";
 import { debounce } from "lodash";
+import { STATUS_MSG } from "../../Utils/StatusMsg";
 
 function CustomsList() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
@@ -133,91 +134,110 @@ function CustomsList() {
               </Row>
 
               {Array.isArray(customList) &&
-                customList?.map((item, index) => (
-                  <div key={index}>
-                    <div className={styles.suppliersCard}>
-                      <div className={styles.suppliersCardHead}>
-                        <h3>
-                          {t("SHIPMENT")} {index + 1}
-                        </h3>
-                        <p>
-                          {t("ORDER_ID")} : <span>{item.custom_order_id}</span>
-                        </p>
-                        <p>
-                          {t("APPLICANT_AREA")} :{" "}
-                          <span>{item.applicant_area}</span>
-                        </p>
-                        {/* <p>
+                customList?.map((item, index) => {
+                  var dateObject = new Date(item.arriving_date);
+                  var day = dateObject.getUTCDate();
+                  var month = dateObject.getUTCMonth() + 1; // Month is zero-based, so add 1
+                  var year = dateObject.getUTCFullYear();
+                  var formatedDate = `${month}/${day}/${year}`;
+                  return (
+                    <div key={index}>
+                      <div className={styles.suppliersCard}>
+                        <div className={styles.suppliersCardHead}>
+                          <h3>
+                            {t("SHIPMENT")} {index + 1}
+                          </h3>
+                          <p>
+                            {t("ORDER_ID")} :{" "}
+                            <span>{item.custom_order_id}</span>
+                          </p>
+                          <p>
+                            {t("APPLICANT_AREA")} :{" "}
+                            <span>{item.applicant_area}</span>
+                          </p>
+                          {/* <p>
                       {t("QUANTITY_UNIT")} : <span>55 kg</span>
                     </p> */}
-                        <p>
-                          {t("ORDER_NUMBER")} : <span>{item.order_number}</span>
-                        </p>
-                      </div>
+                          <p>
+                            {t("ORDER_NUMBER")} :{" "}
+                            <span>{item.order_number}</span>
+                          </p>
+                        </div>
 
-                      <div className={`${styles.suppliersCardHead}`}>
-                        <p>
-                          {t("TYPE_OF_ORDER")} :{" "}
-                          <span>{item.type_of_order}</span>
-                        </p>
-                        <p>
-                          {t("ORDER_STATUS")} :{" "}
-                          {item == 1 || item == 2 ? (
-                            <span className={styles.orderStatusPending}>
-                              Pending
-                            </span>
-                          ) : (
-                            <span className={styles.orderStatusComplete}>
-                              Complete
-                            </span>
-                          )}
-                        </p>
-                        <p>
-                          {t("ORDER_AMOUNT")} : <span>{item.order_amount}</span>
-                        </p>
-                        <p>
-                          {t("ARRIVING_DATE")} :{" "}
-                          <span>{item.arriving_date}</span>
-                        </p>
-                        <div className={styles.iconsClass}>
-                          {item == 1 || item == 2 ? (
-                            <p
-                              onClick={() =>
-                                navigate("/customs-detail", {
-                                  state: { shipment_id: item.shipment_id },
-                                })
-                              }
-                            >
-                              <img
-                                src={IconPending}
-                                width="40px"
-                                height="40px"
-                              ></img>
-                            </p>
-                          ) : (
-                            <p
-                              onClick={() =>
-                                navigate("/customs-detail", {
-                                  state: { shipment_id: item.shipment_id },
-                                })
-                              }
-                            >
-                              <img
-                                src={IconComplete}
-                                width="40px"
-                                height="40px"
-                              ></img>
-                            </p>
-                          )}
+                        <div className={`${styles.suppliersCardHead}`}>
+                          <p>
+                            {t("TYPE_OF_ORDER")} :{" "}
+                            <span>{item.type_of_order}</span>
+                          </p>
+                          <p>
+                            {t("ORDER_STATUS")} :{" "}
+                            {item.shipment_status === SHIPMENT_STATUS.PENDING ||
+                            item.shipment_status ===
+                              SHIPMENT_STATUS.DOCUMENT_REJECTED ||
+                            item.shipment_status ===
+                              SHIPMENT_STATUS.PAYMENT_PENDING ||
+                            item.shipment_status === null ? (
+                              <span className={styles.orderStatusPending}>
+                                {t(STATUS_MSG[item.shipment_status])}
+                              </span>
+                            ) : (
+                              <span className={styles.orderStatusComplete}>
+                                {t(STATUS_MSG[item.shipment_status])}
+                              </span>
+                            )}
+                          </p>
+                          <p>
+                            {t("ORDER_AMOUNT")} :{" "}
+                            <span>{item.order_amount}</span>
+                          </p>
+                          <p>
+                            {t("ARRIVING_DATE")} : <span>{formatedDate}</span>
+                          </p>
+                          <div className={styles.iconsClass}>
+                            {item.shipment_status === SHIPMENT_STATUS.PENDING ||
+                            item.shipment_status ===
+                              SHIPMENT_STATUS.DOCUMENT_REJECTED ||
+                            item.shipment_status ===
+                              SHIPMENT_STATUS.PAYMENT_PENDING ||
+                            item.shipment_status === null ? (
+                              <p
+                                onClick={() =>
+                                  navigate("/customs-detail", {
+                                    state: { shipment_id: item.shipment_id },
+                                  })
+                                }
+                              >
+                                <img
+                                  src={IconPending}
+                                  width="40px"
+                                  height="40px"
+                                ></img>
+                              </p>
+                            ) : (
+                              <p
+                                onClick={() =>
+                                  navigate("/customs-detail", {
+                                    state: { shipment_id: item.shipment_id },
+                                  })
+                                }
+                              >
+                                <img
+                                  src={IconComplete}
+                                  width="40px"
+                                  height="40px"
+                                ></img>
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
+                      {index !== arr.length - 1 ? (
+                        <div className={styles.devider}></div>
+                      ) : null}
                     </div>
-                    {index !== arr.length - 1 ? (
-                      <div className={styles.devider}></div>
-                    ) : null}
-                  </div>
-                ))}
-              {!customList ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
+                  );
+                })}
+              {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
               {searchKey === "" ? (
                 <div className={styles.tableDetail}>
                   <div className={styles.totalRecord}>

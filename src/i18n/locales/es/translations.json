@@ -32,6 +32,11 @@
   "VESSEL": "Buque",
   "DELEVERY_DATE": "Fecha de entrega",
   "ETA_DATE": "Fecha ETA",
+  "DOCUMENT_UPLOADED": "Documento subido",
+  "DOCUMENT_REJECTED": "Documento rechazado",
+  "PAYMENT_PENDING": "Pago pendiente",
+  "TRANSPORTATION": "Transporte",
+  "DELIVERED": "Entregada",
   "QUANTITY_OF_CONTAINERS": "Cantidad de contenedores",
   "SHIPPING_LINE": "Línea de envío",
   "ETD_DATE": "Fecha ETD",
@@ -347,6 +352,11 @@
 
   "LOGOUT_SUCCESSFULLY": "Cerrar sesión exitosamente.",
   "ORDER_DELETED": "Orden eliminada exitosamente.",
+
+  "INVALID_FILE_EXTENSION": "Extensión de archivo no válida.",
+  "DOCUMENT_REQUIRED": "Documento requerido.",
+  "SHIPMENT_DOC_STATUS_ALREADY_EXIST_IN_DB": "El estado del documento de envío ya existe en la base de datos.",
+
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
   "PLEASE_PROVIDE_SUPPLIER_NAME": "Por favor proporcione un nombre de proveedor.",

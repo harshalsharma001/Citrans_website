@@ -65,6 +65,30 @@ function CustomsDetail() {
   const [isloading, setIsloading] = useState(true);
   const [detail, setDetail] = useState();
 
+  // =======FORMAT DELIVERY DATE======
+  const originalDeliveryDate = detail?.delivery_date;
+  const deliveridate = new Date(originalDeliveryDate);
+  const daydelivery = deliveridate.getUTCDate();
+  const monthdelivery = deliveridate.getUTCMonth() + 1;
+  const yeardelivery = deliveridate.getUTCFullYear();
+  const formattedDeliveryDate = `${monthdelivery}/${daydelivery}/${yeardelivery}`;
+
+  // =======FORMAT ETA DATE======
+  const originalETADate = detail?.eta_date;
+  const ETAdate = new Date(originalETADate);
+  const dayETA = ETAdate.getUTCDate();
+  const monthETA = ETAdate.getUTCMonth() + 1;
+  const yearETA = ETAdate.getUTCFullYear();
+  const formattedETADate = `${monthETA}/${dayETA}/${yearETA}`;
+
+  // =======FORMAT ETD DATE======
+  const originalETDDate = detail?.etd_date;
+  const ETDdate = new Date(originalETDDate);
+  const dayETD = ETDdate.getUTCDate();
+  const monthETD = ETDdate.getUTCMonth() + 1;
+  const yearETD = ETDdate.getUTCFullYear();
+  const formattedETDDate = `${monthETD}/${dayETD}/${yearETD}`;
+
   useEffect(() => {
     handleGetCustomDetail();
   }, []);
@@ -156,7 +180,7 @@ function CustomsDetail() {
                       {t("DELEVERY_DATE")} :{" "}
                     </p>
                     <p className={styles.BLorbooking_value}>
-                      {detail?.delivery_date}
+                      {formattedDeliveryDate}
                     </p>
                     <img
                       src={DateImg}
@@ -168,7 +192,7 @@ function CustomsDetail() {
                   <Stack direction="horizontal" gap={1}>
                     <p className={styles.BLorbooking_key}>{t("ETA_DATE")} :</p>
                     <p className={styles.BLorbooking_value}>
-                      {detail?.eta_date}
+                      {formattedETADate}
                     </p>
                     <img
                       src={DateImg}
@@ -202,7 +226,7 @@ function CustomsDetail() {
                   <div className={styles.bookingDetailRightFlex}>
                     <p className={styles.BLorbooking_key}>{t("ETD_DATE")} :</p>
                     <p className={styles.BLorbooking_value_right}>
-                      {detail?.etd_date}
+                      {formattedETDDate}
                     </p>
                     <img
                       src={DateImg}
@@ -306,7 +330,7 @@ function CustomsDetail() {
                   <p>{t("ANNEX_DOCUMENTS")}</p>
                 </div>
                 <Row className="gx-1 gy-3">
-                  {documents_arr.slice(0, 3).map((doc, index) => {
+                  {documents_arr.map((doc, index) => {
                     return (
                       <Col xs={12} sm={12} key={index}>
                         <div className={styles.documentColumn}>
