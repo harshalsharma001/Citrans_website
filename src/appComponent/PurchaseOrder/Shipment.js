@@ -13,6 +13,7 @@ import CitransApi from "../../helpers/Api";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../Common/LoadingSpinner";
 import { updateShipment } from "../../Redux/Slices/shipmentSlice";
+import { STATUS_CODES } from "../../Utils/StatusCode";
 
 export default function Shipment({
   show,
@@ -22,11 +23,7 @@ export default function Shipment({
   inventoryItems,
   selectedShipment,
 }) {
-  console.log(selectedShipment, "selectedShipment...//");
-  // let isView = selectedShipment?.isSubmitted;
   const [isView, setIsView] = useState(false);
-  console.log(isView, "isview..");
-  // console.log(inventoryItems, "inventoryItems...");
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { register, handleSubmit, setValue, formState, reset } = useForm({
@@ -36,7 +33,6 @@ export default function Shipment({
 
   const [isLoading, setIsLoading] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
-  // console.log(selectedItems, "selectedItems");
 
   const isRequired = () => {
     return isView ? null : <span className={styles.requiredAsterisk}>*</span>;
@@ -163,10 +159,7 @@ export default function Shipment({
     modifiedArray.push(containerObject);
   });
 
-  // console.log(modifiedArray, "modifiedArray...");
-
   const handelSubmit = (formData) => {
-    // console.log(formData, "formData...");
     let postData = new FormData();
     postData.append("bl_number", formData.BL_BOOKING);
     postData.append("pod", formData.POD);
@@ -180,7 +173,7 @@ export default function Shipment({
     postData.append("container_items", JSON.stringify(modifiedArray));
     console.log(modifiedArray, "modifiedArray...");
 
-    // Manually create an object with payload data properties
+    // Prepare payload data
     const payloadData = {
       bl_number: formData.BL_BOOKING,
       pod: formData.POD,
@@ -194,48 +187,57 @@ export default function Shipment({
       container_items: modifiedArray, // Assuming modifiedArray contains the container items
     };
 
-    containers.map((val) => {
-      if (
-        !val.container.containerNumber ||
-        !val.container.batchNumber ||
-        !val.container.location
-      ) {
-        Toster("Please fill container details!", "error");
-      } else {
-        val.product.map((values) => {
-          if (!values.product || !values.quantity) {
-            Toster("Please fill product details!", "error");
-          } else if (values.balance < 0) {
-            Toster("Balance can't be negative!", "error");
-          } else {
-            setIsLoading(true);
-            const res = CitransApi.saveTemporaryShipment(
-              userToken,
-              order_id,
-              postData
-            );
-            res.then((data) => {
-              console.log(data, "response data of saveTemporaryShipment");
-              setIsLoading(false);
-              handelIconClose();
-              if (data.code == 200) {
-                dispatch(
-                  updateShipment({
-                    id: selectedShipment.id,
-                    isSubmitted: true,
-                    data: payloadData,
-                  })
-                );
-                Toster("Shipment saved successfully!", "success");
-              }
-            });
-            res.catch(() => {
-              setIsLoading(false);
-            });
-          }
-        });
-      }
+    // Check if all container details are filled
+    const isValid = containers.every((val) => {
+      return (
+        val.container.containerNumber &&
+        val.container.batchNumber &&
+        val.container.location
+      );
     });
+
+    if (!isValid) {
+      Toster("Please fill container details for all containers!", "error");
+      return;
+    }
+
+    // Check if all product details are filled
+    const areProductsValid = containers.every((val) => {
+      return val.product.every((values) => {
+        return values.product && values.quantity && values.balance >= 0;
+      });
+    });
+
+    if (!areProductsValid) {
+      Toster(
+        "Please fill all product details and ensure balance is non-negative for all products!",
+        "error"
+      );
+      return;
+    }
+
+    // Perform API call to save shipment
+    setIsLoading(true);
+    const res = CitransApi.saveTemporaryShipment(userToken, order_id, postData);
+    res
+      .then((data) => {
+        console.log(data, "response data of saveTemporaryShipment");
+        setIsLoading(false);
+        handelIconClose();
+        if (data.code === STATUS_CODES.SUCCESS) {
+          dispatch(
+            updateShipment({
+              id: selectedShipment.id,
+              isSubmitted: true,
+              data: payloadData,
+            })
+          );
+          Toster("Shipment saved successfully!", "success");
+        }
+      })
+      .catch(() => {
+        setIsLoading(false);
+      });
   };
 
   const resetStates = () => {
