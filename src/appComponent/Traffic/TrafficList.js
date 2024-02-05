@@ -108,81 +108,25 @@ function TrafficList() {
           <div className="PageContentHead">
             <h3>{t("TRAFFIC_LIST")}</h3>
           </div>
-          <Row>
-            <Col lg={6}>
-              <Form>
-                <Form.Group className="LoginInput">
-                  <Form.Label>{t("SEARCH")}</Form.Label>
-                  <Form.Control
-                    // className={styles.SearchField}
-                    type="search"
-                    placeholder={t("SEARCH_BY_ORDER_NO_CUSTOM_ORDER_ID")}
-                    onChange={(e) => {
-                      handleChange(e.target.value);
-                    }}
-                  />
-                </Form.Group>
-              </Form>
-            </Col>
-          </Row>
 
-          {/* <Row>
-            <Col xs={12} sm={4} md={6} lg={3}>
-              <Form.Group className={styles.LoginInput}>
-                <Form.Label>{t("CATEGORY")}</Form.Label>
-                <Form.Control as="select" name="day">
-                  <option value="">{t("SELECT_CATEGORY")}</option>
-                  {sortingCategory.map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </Form.Control>
-                <Icon
-                  icon="material-symbols:category-outline"
-                  // color="rgba(130, 130, 130, 0.8509803921568627)"
-                  width="22"
-                  height="22"
-                  // vFlip={true}
-                />
-              </Form.Group>
-            </Col>
-            <Col xs={12} sm={4} md={6} lg={3}>
-              <Form.Group className={styles.LoginInput}>
-                <Form.Label>{t("ARRIVING_DATE")}</Form.Label>
-                <Form.Control
-                  type="date"
-                  name="product"
-                  placeholder="Start date"
-                />
-              </Form.Group>
-            </Col>
-            <Col xs={12} sm={4} md={6} lg={3}>
-              <Form.Group className={styles.LoginInput}>
-                <Form.Label>{t("CLOSING_DATE")}</Form.Label>
-                <Form.Control
-                  type="date"
-                  name="product"
-                  placeholder="Start date"
-                />
-              </Form.Group>
-            </Col>
-            <Col xs={12} sm={4} md={6} lg={3}>
-              <Button
-                style={{
-                  backgroundColor: "#3270a0",
-                  borderColor: "#3270a0",
-
-                  marginTop: "10%",
-                  fontSize: "15px",
-                  width: "100%",
-                }}
-              >
-                {t("APPLY_SORTING")}
-              </Button>
-            </Col>
-          </Row> */}
           <div className="ContentBody">
+            <Row>
+              <Col lg={6}>
+                <Form>
+                  <Form.Group className="LoginInput">
+                    <Form.Label>{t("SEARCH")}</Form.Label>
+                    <Form.Control
+                      // className={styles.SearchField}
+                      type="search"
+                      placeholder={t("SEARCH_BY_ORDER_NO_CUSTOM_ORDER_ID")}
+                      onChange={(e) => {
+                        handleChange(e.target.value);
+                      }}
+                    />
+                  </Form.Group>
+                </Form>
+              </Col>
+            </Row>
             {Array.isArray(getTrafficList) &&
               getTrafficList?.map((item, index) => {
                 var dateArrvingObject = new Date(item.arriving_date);

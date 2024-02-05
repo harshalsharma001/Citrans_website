@@ -73,6 +73,7 @@ function PurchaseOrder() {
   const handleShowChange = (e) => {
     if (!inventoryUnit) {
       setInventoryUnit(e.target.value);
+      setInventoryForChange(e.target.value);
       setValue("Inventory_Unit", e.target.value);
       handleGetInventoryList(e.target.value);
     } else {
@@ -100,11 +101,12 @@ function PurchaseOrder() {
 
     handleGetInventoryList(inventoryForChange);
   };
+
   const handleGetInventoryList = (unit) => {
     let res = CitransApi.getInventoryDataByUnit(
       isAuthenticated,
       pageNumberInventory,
-      unit
+      unit || inventoryUnit
     );
     res.then((data) => {
       if (
@@ -558,33 +560,37 @@ function PurchaseOrder() {
                                 }
                               }}
                             >
-                              <ListGroup variant="flush">
-                                {inventoryListarr?.map((item, index) => {
-                                  return (
-                                    <React.Fragment>
-                                      <ListGroup.Item
-                                        className={styles.listView}
-                                        key={index}
-                                        onClick={() =>
-                                          handleCheckboxChange(item)
-                                        }
-                                      >
-                                        {item.product_use}
-                                        <input
-                                          type="checkbox"
-                                          checked={selectedItems.some(
-                                            (selectedItem) =>
-                                              selectedItem.inventory_id ===
-                                                item.inventory_id &&
-                                              selectedItem.product_use ===
-                                                item.product_use
-                                          )}
-                                        />
-                                      </ListGroup.Item>
-                                    </React.Fragment>
-                                  );
-                                })}
-                              </ListGroup>
+                              {inventoryListarr?.length !== 0 ? (
+                                <ListGroup variant="flush">
+                                  {inventoryListarr?.map((item, index) => {
+                                    return (
+                                      <React.Fragment>
+                                        <ListGroup.Item
+                                          className={styles.listView}
+                                          key={index}
+                                          onClick={() =>
+                                            handleCheckboxChange(item)
+                                          }
+                                        >
+                                          {item.product_use}
+                                          <input
+                                            type="checkbox"
+                                            checked={selectedItems.some(
+                                              (selectedItem) =>
+                                                selectedItem.inventory_id ===
+                                                  item.inventory_id &&
+                                                selectedItem.product_use ===
+                                                  item.product_use
+                                            )}
+                                          />
+                                        </ListGroup.Item>
+                                      </React.Fragment>
+                                    );
+                                  })}
+                                </ListGroup>
+                              ) : (
+                                t("NO_RESULT_FOUND")
+                              )}
                             </Dropdown.Menu>
                           </Dropdown>
                         </>

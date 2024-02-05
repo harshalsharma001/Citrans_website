@@ -11,7 +11,7 @@ import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import { useLocation } from "react-router-dom";
-
+import { Tooltip } from "react-tooltip";
 import FileImg from "../../Assests/Images/Rectangle56.png";
 import DateImg from "../../Assests/Images/DateImg.svg";
 import RightImg from "../../Assests/Images/RightImg.svg";
@@ -444,6 +444,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -476,6 +477,25 @@ function TrafficDetail() {
                       ) : (
                         ""
                       )}
+                      {document?.commercial_invoice_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() =>
+                            window.open(document.commercial_invoice_file)
+                          }
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </Col>
 
@@ -503,6 +523,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -532,6 +553,25 @@ function TrafficDetail() {
                       ) : (
                         ""
                       )}
+                      {document?.packing_list_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() =>
+                            window.open(document.packing_list_file)
+                          }
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </Col>
 
@@ -557,6 +597,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -582,6 +623,23 @@ function TrafficDetail() {
                             width="20"
                             height="20"
                           />
+                        </div>
+                      ) : (
+                        ""
+                      )}
+                      {document?.permit_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(document.permit_file)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
                       ) : (
                         ""
@@ -613,6 +671,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -645,6 +704,25 @@ function TrafficDetail() {
                       ) : (
                         ""
                       )}
+                      {document?.bl_of_booking_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() =>
+                            window.open(document.bl_of_booking_file)
+                          }
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </Col>
 
@@ -672,6 +750,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -704,6 +783,25 @@ function TrafficDetail() {
                       ) : (
                         ""
                       )}
+                      {document?.bl_of_shipment_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() =>
+                            window.open(document.bl_of_shipment_file)
+                          }
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </Col>
 
@@ -731,6 +829,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -763,6 +862,25 @@ function TrafficDetail() {
                       ) : (
                         ""
                       )}
+                      {document?.certificates_of_origin_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() =>
+                            window.open(document.certificates_of_origin_file)
+                          }
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
+                        </div>
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </Col>
 
@@ -790,6 +908,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -818,6 +937,25 @@ function TrafficDetail() {
                             width="20"
                             height="20"
                           />
+                        </div>
+                      ) : (
+                        ""
+                      )}
+                      {document?.other_documents_file ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() =>
+                            window.open(document.other_documents_file)
+                          }
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
                       ) : (
                         ""

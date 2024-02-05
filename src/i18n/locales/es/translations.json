@@ -357,6 +357,8 @@
   "DOCUMENT_REQUIRED": "Documento requerido.",
   "SHIPMENT_DOC_STATUS_ALREADY_EXIST_IN_DB": "El estado del documento de envío ya existe en la base de datos.",
 
+  "NO_RESULT_FOUND": "No se han encontrado resultados",
+
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
   "PLEASE_PROVIDE_SUPPLIER_NAME": "Por favor proporcione un nombre de proveedor.",

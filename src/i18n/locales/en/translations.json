@@ -349,6 +349,8 @@
   "DOCUMENT_REQUIRED": "Document required",
   "SHIPMENT_DOC_STATUS_ALREADY_EXIST_IN_DB": "Sipment doc status already",
 
+  "NO_RESULT_FOUND": "No result found",
+
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
   "PLEASE_PROVIDE_SUPPLIER_NAME": "Please provide a supplier name.",

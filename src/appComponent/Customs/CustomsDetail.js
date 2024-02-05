@@ -358,7 +358,7 @@ function CustomsDetail() {
                             ></img>
                           </div>
                         </div>
-                        {index !== 2 ? (
+                        {index !== documents_arr.length - 1 ? (
                           <div className={styles.devider}></div>
                         ) : null}
                       </Col>

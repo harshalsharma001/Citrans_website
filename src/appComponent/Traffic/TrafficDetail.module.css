@@ -264,6 +264,8 @@
   /* line-height: 16px; */
   letter-spacing: 0em;
   color: #333;
+  height: auto;
+  word-break: break-all;
 }
 .productQuantity {
   font-family: Poppins;
@@ -276,6 +278,7 @@
 .quantity {
   height: 100%;
   width: 25%;
+  padding-left: 1%;
 }
 .balance {
   height: 100%;
@@ -290,8 +293,10 @@
 .productBox2 {
   display: flex;
   width: 94%;
-  margin: 3%;
-  height: 50px;
+  margin-right: 3%;
+  margin-left: 3%;
+  margin-top: 3%;
+  height: auto;
 }
 
 .container_holds_product {
