@@ -225,7 +225,11 @@ export const validationSchema = {
     ...sanitizeHtmlTags(),
   },
   SelectOrderId: {
-    required: "Order id is require",
+    required: "PROVIDE_ORDER_ID",
+    minLength: {
+      value: 5,
+      message: "ORDER_ID_SHOULD_BE_MIN_5_CH",
+    },
     maxLength: {
       value: 20,
       message: "ORDER_ID_NOT_MORE_THAN_20_CH",

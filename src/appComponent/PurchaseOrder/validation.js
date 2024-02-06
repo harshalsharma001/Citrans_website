@@ -2,39 +2,95 @@ import { sanitizeHtmlTags } from "../../Common/ValidationSchema";
 
 export const validation = {
   BL_BOOKING: {
-    required: "Enter BL or booking",
+    required: "ENTER_BL_OR_BOOKING",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 20,
+      message: "SHOULD_BE_MAX_20_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   POL: {
-    required: "Enter POL",
+    required: "ENTER_POL",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 20,
+      message: "SHOULD_BE_MAX_20_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   SHIPPING_LINE: {
-    required: "Enter shipping line",
+    required: "ENTER_SHIPPING_LINE",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 100,
+      message: "SHOULD_BE_MAX_100_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   VESSEL: {
-    required: "Enter vessel",
+    required: "ENTER_VESSEL",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 100,
+      message: "SHOULD_BE_MAX_100_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   INVOICE_NUMBER: {
-    required: "Enter invoice number",
+    required: "ENTER_INVOICE_NUMBER",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 20,
+      message: "SHOULD_BE_MAX_20_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   POD: {
-    required: "Enter POD",
+    required: "ENTER_POD",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 20,
+      message: "SHOULD_BE_MAX_20_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   ETD_DATE: {
-    required: "Enter ETD date",
+    required: "SELECT_ETD_DATE",
+    minLength: {
+      value: 5,
+      message: "SHOULD_BE_MIN_5_CHARACTERS",
+    },
+    maxLength: {
+      value: 20,
+      message: "SHOULD_BE_MAX_20_CHARACTERS",
+    },
     ...sanitizeHtmlTags(),
   },
   ETA_DATE: {
-    required: "Enter ETA date",
+    required: "SELECT_ETA_DATE",
     ...sanitizeHtmlTags(),
   },
   DELIVERY_DATE: {
-    required: "Enter delivery date",
+    required: "SELECT_DELIVERY_DATE",
     ...sanitizeHtmlTags(),
   },
 };
