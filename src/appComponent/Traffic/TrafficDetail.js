@@ -11,7 +11,7 @@ import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import { useLocation } from "react-router-dom";
-
+import { Tooltip } from "react-tooltip";
 import FileImg from "../../Assests/Images/Rectangle56.png";
 import DateImg from "../../Assests/Images/DateImg.svg";
 import RightImg from "../../Assests/Images/RightImg.svg";
@@ -161,21 +161,22 @@ function TrafficDetail() {
       setIsloading(false);
       const ResponseCode = STATUS_MSG[response.data?.code];
       if (response.code === STATUS_CODES.SUCCESS) {
+        console.log("++++ ", response);
         Toster(t("DOCUMENT_UPLOADED"), "success");
         if (key == "commercial_invoice_file") {
-          setCommercialInvoice("uploaded");
+          setCommercialInvoice(response.data.document.commercial_invoice_file);
         } else if (key == "packing_list_file") {
-          setPackingList("uploaded");
+          setPackingList(response.data.document.packing_list_file);
         } else if (key == "permit_file") {
-          setPermit("uploaded");
+          setPermit(response.data.document.permit_file);
         } else if (key == "bl_of_booking_file") {
-          setBlOrBooking("uploaded");
+          setBlOrBooking(response.data.document.bl_of_booking_file);
         } else if (key == "bl_of_shipment_file") {
-          setBlShipment("uploaded");
+          setBlShipment(response.data.document.bl_of_shipment_file);
         } else if (key == "certificates_of_origin_file") {
-          setCertification("uploaded");
+          setCertification(response.data.document.certificates_of_origin_file);
         } else if (key == "other_documents_file") {
-          setOtherDoc("uploaded");
+          setOtherDoc(response.data.document.other_documents_file);
         }
       } else {
         if (
@@ -189,6 +190,8 @@ function TrafficDetail() {
       }
     });
   };
+
+  console.log("+++ ", commercialInvoice);
 
   return (
     <section>
@@ -336,11 +339,15 @@ function TrafficDetail() {
               <div className={styles.devider}></div>
 
               {detail?.containers?.map((product, index) => {
+                var container_no = product.container_number;
+                var uppercaseContainer_no = container_no.toUpperCase();
                 return (
                   <div className={styles.container_holds_product} key={index}>
                     <div className={styles.productBox}>
                       <div className={styles.productId1}>
-                        <p>{product.container_number}</p>
+                        <p className={styles.BLorbooking_value}>
+                          {uppercaseContainer_no}
+                        </p>
                       </div>
                       <div className={styles.productId2}>
                         <Stack direction="horizontal" gap={2}>
@@ -365,12 +372,14 @@ function TrafficDetail() {
                     </div>
 
                     {product?.containerItemsDetails?.map((info, index) => {
+                      var BL_no = info.bl_number;
+                      var uppercaseBL_no = BL_no.toUpperCase();
                       return (
                         <React.Fragment key={index}>
                           <div className={styles.productBox2}>
                             <div className={styles.booking}>
                               <p className={styles.productTitle}>
-                                {t("BL_OR_BOOKING")} {info.bl_number}
+                                {t("BL_OR_BOOKING")} {uppercaseBL_no}
                               </p>
                             </div>
                             <div className={styles.quantity}>
@@ -444,6 +453,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -464,15 +474,47 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_0")}</div>
                       </div>
-                      {commercialInvoice === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {commercialInvoice ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => {
+                            window.open(commercialInvoice);
+                          }}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+                      {!commercialInvoice ? (
+                        <React.Fragment>
+                          {document?.commercial_invoice_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() =>
+                                window.open(document.commercial_invoice_file)
+                              }
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}
@@ -503,6 +545,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -520,15 +563,46 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_1")}</div>
                       </div>
-                      {packingList === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {packingList ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(packingList)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+
+                      {!packingList ? (
+                        <React.Fragment>
+                          {document?.packing_list_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() =>
+                                window.open(document.packing_list_file)
+                              }
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}
@@ -557,6 +631,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -574,15 +649,44 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_2")}</div>
                       </div>
-                      {permit === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {permit ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(permit)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+
+                      {!permit ? (
+                        <React.Fragment>
+                          {document?.permit_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() => window.open(document.permit_file)}
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}
@@ -613,6 +717,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -633,15 +738,46 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_3")}</div>
                       </div>
-                      {blOrBooking === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {blOrBooking ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(blOrBooking)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+
+                      {!blOrBooking ? (
+                        <React.Fragment>
+                          {document?.bl_of_booking_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() =>
+                                window.open(document.bl_of_booking_file)
+                              }
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}
@@ -672,6 +808,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -692,15 +829,46 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_4")}</div>
                       </div>
-                      {blShipment === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {blShipment ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(blShipment)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+
+                      {!blShipment ? (
+                        <React.Fragment>
+                          {document?.bl_of_shipment_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() =>
+                                window.open(document.bl_of_shipment_file)
+                              }
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}
@@ -731,6 +899,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -751,15 +920,48 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_5")}</div>
                       </div>
-                      {certification === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {certification ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(certification)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+
+                      {!certification ? (
+                        <React.Fragment>
+                          {document?.certificates_of_origin_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() =>
+                                window.open(
+                                  document.certificates_of_origin_file
+                                )
+                              }
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}
@@ -790,6 +992,7 @@ function TrafficDetail() {
                               width="50px"
                               height="50px"
                               alt="File Icon"
+                              style={{ cursor: "pointer" }}
                             />
                           </label>
                           <input
@@ -810,15 +1013,46 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>{t("DOCUMENT_ARR_6")}</div>
                       </div>
-                      {otherDoc === "uploaded" ? (
-                        <div className={styles.documentUploaded}>
-                          <Icon
-                            icon="mingcute:check-fill"
-                            color="red"
-                            width="20"
-                            height="20"
-                          />
+                      {otherDoc ? (
+                        <div
+                          className={styles.documentUploaded}
+                          onClick={() => window.open(otherDoc)}
+                        >
+                          <span title="click to preview">
+                            <Icon
+                              icon="mdi:file-outline"
+                              color="grey"
+                              width="30"
+                              height="30"
+                            />
+                          </span>
                         </div>
+                      ) : (
+                        ""
+                      )}
+
+                      {!otherDoc ? (
+                        <React.Fragment>
+                          {document?.other_documents_file ? (
+                            <div
+                              className={styles.documentUploaded}
+                              onClick={() =>
+                                window.open(document.other_documents_file)
+                              }
+                            >
+                              <span title="click to preview">
+                                <Icon
+                                  icon="mdi:file-outline"
+                                  color="grey"
+                                  width="30"
+                                  height="30"
+                                />
+                              </span>
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </React.Fragment>
                       ) : (
                         ""
                       )}

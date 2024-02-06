@@ -67,12 +67,15 @@ function PurchaseOrder() {
   const [isLoading, setIsLoading] = useState(false);
   const [signature, setSignature] = useState();
   const [showChange, setShowChange] = useState(false);
+  const [inventoryCurrency, setInventoryCurrency] = useState();
 
   const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER},${MetaDetaKey.UNIT_OF_INVENTORY}`;
 
   const handleShowChange = (e) => {
-    if (!inventoryUnit) {
+    if (selectedItems.length == 0) {
+      setInventoryListarr([]);
       setInventoryUnit(e.target.value);
+      setInventoryForChange(e.target.value);
       setValue("Inventory_Unit", e.target.value);
       handleGetInventoryList(e.target.value);
     } else {
@@ -100,11 +103,12 @@ function PurchaseOrder() {
 
     handleGetInventoryList(inventoryForChange);
   };
+
   const handleGetInventoryList = (unit) => {
     let res = CitransApi.getInventoryDataByUnit(
       isAuthenticated,
       pageNumberInventory,
-      unit
+      unit || inventoryUnit
     );
     res.then((data) => {
       if (
@@ -305,6 +309,7 @@ function PurchaseOrder() {
         setValue("OrderType", purchaseOrderList?.meta_type_of_order);
         setValue("Applicant_area", purchaseOrderList?.meta_applicant_area);
         setValue("OrderCurrency", purchaseOrderList?.meta_currency_of_order);
+
         handleGetInventoryList(
           purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
         );
@@ -315,6 +320,8 @@ function PurchaseOrder() {
           "Inventory_Unit",
           purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
         );
+
+        setInventoryCurrency(purchaseOrderList?.meta_currency_of_order_desc);
       };
 
       const timeoutId = setTimeout(delayedSetValue, delay);
@@ -439,6 +446,20 @@ function PurchaseOrder() {
     setValue("TotalQuantity", roundedTotalQuantity);
   }, [selectedItems]);
 
+  console.log("inventoryCurrency ", inventoryCurrency);
+
+  const handleSetInventoryCurrency = (currency) => {
+    console.log("chala");
+    const selectedValueCode = currency;
+
+    const selectedCurrency = orderCurrency?.find(
+      (currency) => currency.value_code === selectedValueCode
+    );
+
+    const selectedCurrencyDesc = selectedCurrency?.value_desc;
+    setInventoryCurrency(selectedCurrencyDesc);
+  };
+
   return (
     <>
       {isLoading ? (
@@ -558,33 +579,37 @@ function PurchaseOrder() {
                                 }
                               }}
                             >
-                              <ListGroup variant="flush">
-                                {inventoryListarr?.map((item, index) => {
-                                  return (
-                                    <React.Fragment>
-                                      <ListGroup.Item
-                                        className={styles.listView}
-                                        key={index}
-                                        onClick={() =>
-                                          handleCheckboxChange(item)
-                                        }
-                                      >
-                                        {item.product_use}
-                                        <input
-                                          type="checkbox"
-                                          checked={selectedItems.some(
-                                            (selectedItem) =>
-                                              selectedItem.inventory_id ===
-                                                item.inventory_id &&
-                                              selectedItem.product_use ===
-                                                item.product_use
-                                          )}
-                                        />
-                                      </ListGroup.Item>
-                                    </React.Fragment>
-                                  );
-                                })}
-                              </ListGroup>
+                              {inventoryListarr?.length !== 0 ? (
+                                <ListGroup variant="flush">
+                                  {inventoryListarr?.map((item, index) => {
+                                    return (
+                                      <React.Fragment>
+                                        <ListGroup.Item
+                                          className={styles.listView}
+                                          key={index}
+                                          onClick={() =>
+                                            handleCheckboxChange(item)
+                                          }
+                                        >
+                                          {item.product_use}
+                                          <input
+                                            type="checkbox"
+                                            checked={selectedItems.some(
+                                              (selectedItem) =>
+                                                selectedItem.inventory_id ===
+                                                  item.inventory_id &&
+                                                selectedItem.product_use ===
+                                                  item.product_use
+                                            )}
+                                          />
+                                        </ListGroup.Item>
+                                      </React.Fragment>
+                                    );
+                                  })}
+                                </ListGroup>
+                              ) : (
+                                t("NO_RESULT_FOUND")
+                              )}
                             </Dropdown.Menu>
                           </Dropdown>
                         </>
@@ -764,7 +789,7 @@ function PurchaseOrder() {
                           <div className="p-2">
                             <p className={styles.ProctLabel}>Per unit price</p>
                             <p className={styles.ProctUnit}>
-                              ${item.unit_price}
+                              {inventoryCurrency} {item.unit_price}
                             </p>
                           </div>
                           <div className="p-2  ms-auto">
@@ -985,6 +1010,7 @@ function PurchaseOrder() {
                         setValue("OrderCurrency", e.target.value, {
                           shouldValidate: true,
                         });
+                        handleSetInventoryCurrency(e.target.value);
                       }}
                     >
                       <option value="" defaultValue>

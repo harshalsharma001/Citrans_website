@@ -46,4 +46,5 @@ export const STATUS_MSG = {
   5: "TRANSPORTATION",
   6: "DELIVERED",
   null: "PENDING",
+  178: "CONTAINER_ALREADY_ADDED",
 };

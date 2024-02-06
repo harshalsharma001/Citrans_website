@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../Common/LoadingSpinner";
 import { updateShipment } from "../../Redux/Slices/shipmentSlice";
 import { STATUS_CODES } from "../../Utils/StatusCode";
+import { STATUS_MSG } from "../../Utils/StatusMsg";
 
 export default function Shipment({
   show,
@@ -224,6 +225,7 @@ export default function Shipment({
         console.log(data, "response data of saveTemporaryShipment");
         setIsLoading(false);
         handelIconClose();
+        const ResponseCode = STATUS_MSG[data.data?.code];
         if (data.code === STATUS_CODES.SUCCESS) {
           dispatch(
             updateShipment({
@@ -233,6 +235,8 @@ export default function Shipment({
             })
           );
           Toster("Shipment saved successfully!", "success");
+        } else {
+          Toster(t(ResponseCode), "error");
         }
       })
       .catch(() => {
