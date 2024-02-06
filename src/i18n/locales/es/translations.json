@@ -420,7 +420,11 @@
   "INVENTORY_UNIT": "Por favor selecciona la unidad de inventario.",
   "PROVIDE_DESCRIPTION": "Por favor proporciona la descripción del producto.",
   "PRODUCT_DESCRIPTION_NOT_MORE_THAN_200_CH": "La descripción del producto debe tener menos de 200 caracteres.",
-
+  "PROVIDE_ORDER_ID": "por favor proporcione el ID del pedido",
+  "ORDER_ID_SHOULD_BE_MIN_5_CH": "La identificación del pedido debe tener al menos 5 caracteres.",
+  "SHOULD_BE_MIN_5_CHARACTERS": "Se permiten un mínimo de 5 caracteres.",
+  "SHOULD_BE_MAX_20_CHARACTERS": "Se permiten un máximo de 20 caracteres.",
+  "SHOULD_BE_MAX_100_CHARACTERS": "Se permiten un máximo de 100 caracteres.",
   "ORDER_ID_NOT_MORE_THAN_20_CH": "El pedido debe tener menos de 20 caracteres.",
   "REGISTERED_COMPANY_NOT_MORE_THAN_50_CH": "La empresa del usuario registrado debe tener menos de 50 caracteres.",
 

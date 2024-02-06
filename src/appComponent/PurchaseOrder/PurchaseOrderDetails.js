@@ -63,7 +63,7 @@ export default function PurchaseOrderDetails() {
   const [showDelete, setShowDelete] = useState(false);
   const [orderId, setOrderId] = useState();
   const OrderType = shipmentData.type;
-  const [orderedItems, setOrderedItems] = useState([]);
+  // const [orderedItems, setOrderedItems] = useState([]);
   const [methods, setMethods] = useState([]);
   const [selectedShipment, setSelectedShipment] = useState();
 
@@ -92,12 +92,12 @@ export default function PurchaseOrderDetails() {
       );
   }, [location]);
 
-  useEffect(() => {
-    const res = CitransApi.getOrderItems(isAuthenticated, order_id);
-    res.then((data) => {
-      setOrderedItems(data.data.orderItems);
-    });
-  }, []);
+  // useEffect(() => {
+  //   const res = CitransApi.getOrderItems(isAuthenticated, order_id);
+  //   res.then((data) => {
+  //     setOrderedItems(data.data.orderItems);
+  //   });
+  // }, []);
 
   useEffect(() => {
     getOrderDetail();
@@ -222,7 +222,7 @@ export default function PurchaseOrderDetails() {
       sum = sum + val.product_quantity;
       unit = val.meta_unit_of_inventory_desc;
     });
-    return sum + " " + unit;
+    return sum?.toFixed(2) + " " + unit;
   };
 
   return (
@@ -606,9 +606,7 @@ export default function PurchaseOrderDetails() {
       <Shipment
         show={showshipment}
         handleClose={handleShipmentClose}
-        purchaseOrderList={purchaseOrderList}
         order_id={order_id}
-        inventoryItems={orderedItems}
         selectedShipment={selectedShipment}
       />
       <DeleteOrder

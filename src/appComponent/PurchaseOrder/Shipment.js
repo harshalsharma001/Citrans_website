@@ -19,9 +19,9 @@ import { STATUS_MSG } from "../../Utils/StatusMsg";
 export default function Shipment({
   show,
   handleClose,
-  purchaseOrderList,
+  // purchaseOrderList,
   order_id,
-  inventoryItems,
+  // inventoryItems,
   selectedShipment,
 }) {
   const [isView, setIsView] = useState(false);
@@ -34,6 +34,7 @@ export default function Shipment({
 
   const [isLoading, setIsLoading] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [inventoryItems, setInventoryItems] = useState([]);
 
   const isRequired = () => {
     return isView ? null : <span className={styles.requiredAsterisk}>*</span>;
@@ -44,12 +45,15 @@ export default function Shipment({
     res.then((data) => {
       // setOrderedItems(data.data.orderItems);
       console.log(data.data.orderItems, "ooooiieems");
+      setInventoryItems(data.data.orderItems);
     });
   }, [show]);
 
   useEffect(() => {
-    resetStates();
-  }, []);
+    if (!isView) {
+      resetStates();
+    }
+  }, [show, isView]);
 
   useEffect(() => {
     setIsView(selectedShipment?.isSubmitted);
@@ -101,11 +105,16 @@ export default function Shipment({
 
     data.container_items?.map((element) => {
       let proArr = [];
+
       element.container_items.map((val) => {
+        const getTotal = inventoryItems.find(
+          (ele) => ele.order_item_id === val.order_item_id
+        );
+        var totalQuantity = getTotal?.remaining_quantity;
         let proObj = {
           product: getProductName(val.order_item_id),
           quantity: val.quantity,
-          balance: "",
+          balance: totalQuantity,
         };
         proArr.push(proObj);
       });
@@ -202,6 +211,22 @@ export default function Shipment({
       return;
     }
 
+    const isValidDateFormat = (dateString) => {
+      // Regular expression to match YYYY-MM-DD format
+      const regex = /^\d{4}-\d{2}-\d{2}$/;
+      return regex.test(dateString);
+    };
+
+    const isDateValid =
+      isValidDateFormat(formData.ETD_DATE) &&
+      isValidDateFormat(formData.ETA_DATE) &&
+      isValidDateFormat(formData.DELIVERY_DATE);
+
+    if (!isDateValid) {
+      Toster("Date must be a valid format (YYYY-MM-DD)!", "error");
+      return;
+    }
+
     // Check if all product details are filled
     const areProductsValid = containers.every((val) => {
       return val.product.every((values) => {
@@ -245,7 +270,7 @@ export default function Shipment({
   };
 
   const resetStates = () => {
-    setProducts([{ id: date, product: "", quantity: "", balance: "" }]);
+    // setProducts([{ id: date, product: "", quantity: "", balance: "" }]);
     setContainer({ containerNumber: "", batchNumber: "", location: "" });
     setContainers([{ id: date, container, product: products }]);
     reset();
@@ -329,7 +354,7 @@ export default function Shipment({
               const getTotal = inventoryItems.find(
                 (val) => val.product_use === value
               );
-              var totalQuantity = getTotal?.product_quantity;
+              var totalQuantity = getTotal?.remaining_quantity;
               // Update the product value
               return { ...product, product: value, balance: totalQuantity };
             } else {
@@ -359,7 +384,7 @@ export default function Shipment({
                 (val) => val.product_use === product.product
               );
               // console.log(getTotal, "ggtt");
-              var bal = getTotal?.product_quantity - value;
+              var bal = getTotal?.remaining_quantity - value;
               // Update the quantity value
               return {
                 ...product,
@@ -818,6 +843,7 @@ export default function Shipment({
                                       boxSizing: "border-box",
                                       marginTop: "10px",
                                     }}
+                                    placeholder={" Enter quantity"}
                                     type="number"
                                     step="0.01"
                                     value={product.quantity}
