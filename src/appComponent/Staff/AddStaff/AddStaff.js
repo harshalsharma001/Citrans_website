@@ -98,19 +98,19 @@ function AddStaff({
         ) {
           setIsLoading(false);
           Toster(response.data.message, "error");
-          handleClose();
-          setLocation();
-          handleGetStaffDetail(pageNumber);
+          // handleClose();
+          // setLocation();
+          // handleGetStaffDetail(pageNumber);
           setSearchKey("");
-          reset();
+          // reset();
         } else {
           setIsLoading(false);
           Toster(t(ResponseCode), "error");
-          handleClose();
-          setLocation();
-          handleGetStaffDetail(pageNumber);
+          // handleClose();
+          // setLocation();
+          // handleGetStaffDetail(pageNumber);
           setSearchKey("");
-          reset();
+          // reset();
         }
       }
     });

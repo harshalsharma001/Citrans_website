@@ -54,15 +54,15 @@ function CustomsList() {
 
     res.then((data) => {
       if (
-        data.code == STATUS_CODES.INVALID_TOKEN ||
-        data.data.code == STATUS_CODES.INVALID_TOKEN
+        data?.code == STATUS_CODES.INVALID_TOKEN ||
+        data?.data.code == STATUS_CODES.INVALID_TOKEN
       ) {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        setCustomList(data.data.customsList);
+        setCustomList(data?.data.customsList);
         console.log("handleGetCustomList ", data);
-        setTotalRecords(data.data.count);
+        setTotalRecords(data?.data.count);
         setIsloading(false);
       }
     });
@@ -137,7 +137,7 @@ function CustomsList() {
                 customList?.map((item, index) => {
                   var dateObject = new Date(item.arriving_date);
                   var day = dateObject.getUTCDate();
-                  var month = dateObject.getUTCMonth() + 1; // Month is zero-based, so add 1
+                  var month = dateObject.getUTCMonth() + 1;
                   var year = dateObject.getUTCFullYear();
                   var formatedDate = `${month}/${day}/${year}`;
                   return (
@@ -188,7 +188,9 @@ function CustomsList() {
                           </p>
                           <p>
                             {t("ORDER_AMOUNT")} :{" "}
-                            <span>{item.order_amount}</span>
+                            <span>
+                              {item.currency_of_order} {item.order_amount}
+                            </span>
                           </p>
                           <p>
                             {t("ARRIVING_DATE")} : <span>{formatedDate}</span>

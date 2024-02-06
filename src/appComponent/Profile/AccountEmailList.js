@@ -176,11 +176,11 @@ export default function AccountEmailList({ reFetch, setReFetch }) {
               </Col>
             ))}
         </Row>
-        {_.isEmpty(emailList) ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
+        {totalRecords === 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
         {searchKey === "" ? (
           <div className={styles.tableDetail}>
             <div className={styles.totalRecord}>
-              {totalRecords !== 0 ? (
+              {/* {totalRecords !== 0 ? (
                 <p>
                   {t("SHOWING")} {1 + pageNumber * 10 - 10}-
                   {(pageNumber - 1) * 10 + emailList?.length} of {totalRecords}{" "}
@@ -188,7 +188,7 @@ export default function AccountEmailList({ reFetch, setReFetch }) {
                 </p>
               ) : (
                 ""
-              )}
+              )} */}
             </div>
             <div>
               {totalRecords > itemsPerPage && (

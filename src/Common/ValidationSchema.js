@@ -355,4 +355,239 @@ export const validationSchema = {
     },
     ...sanitizeHtmlTags(),
   },
+
+  // ================PAYMENT============
+  DeclarationNo: {
+    required: "Declaration no is required",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 20,
+      message: "Declaration number should not more than 20 character.",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  SettlementNo: {
+    required: "Settlement no is required",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 20,
+      message: "Settlement number should not more than 20 character.",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  IgraNo: {
+    required: "Igra no is required",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 20,
+      message: "Igra number should not more than 20 character.",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  VerificationDate: {
+    required: "Verification date is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  CustomAmount: {
+    required: "Amount is required",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
+  },
+  CustomPin: {
+    required: "Pin is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  CustomQuotation: {
+    required: "Quotation is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  CustomPay: {
+    required: "Invoive is required",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  VerificationAmount: {
+    required: "Amount is required",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
+  },
+  VerificationPin: {
+    required: "Pin is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  VerificationQuotation: {
+    required: "Quotation is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  VerificationPay: {
+    required: "Invoive is required",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  ClerkAmount: {
+    required: "Amount is required",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
+  },
+  ClerkPin: {
+    required: "Pin is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  ClerkQuotation: {
+    required: "Quotation is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  ClerkPay: {
+    required: "Invoive is required",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  ConsolidatingAmount: {
+    required: "Amount is required",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
+  },
+  ConsolidatingPin: {
+    required: "Pin is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  ConsolidatingQuotation: {
+    required: "Quotation is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  ConsolidatingPay: {
+    required: "Invoive is required",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  VaceAmount: {
+    required: "Amount is required",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
+  },
+  VacePin: {
+    required: "Pin is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  VaceQuotation: {
+    required: "Quotation is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  VacePay: {
+    required: "Invoive is required",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  ChassisAmount: {
+    required: "Amount is required",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "Amount should not negative or smaller than 0";
+        }
+        return true;
+      },
+    },
+  },
+  ChassisPin: {
+    required: "Pin is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  ChassisQuotation: {
+    required: "Quotation is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  ChassisPay: {
+    required: "Invoive is required",
+
+    ...sanitizeHtmlTags(),
+  },
+  VerificationDeposit: {
+    required: "FIELD_IS_REQUIRED",
+  },
+  ShippingClerk: {
+    required: "FIELD_IS_REQUIRED",
+  },
+  Consolidating: {
+    required: "FIELD_IS_REQUIRED",
+  },
+  CustomCurrency: {
+    required: "Please select currency",
+  },
+  VerificationCurrency: {
+    required: "Please select currency",
+  },
+  ShippingClerkCurrency: {
+    required: "Please select currency",
+  },
+  ConsolidatingCurrency: {
+    required: "Please select currency",
+  },
+  VaceCurrency: {
+    required: "Please select currency",
+  },
+  ChassisCurrency: {
+    required: "Please select currency",
+  },
 };

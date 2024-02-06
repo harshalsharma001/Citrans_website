@@ -426,8 +426,8 @@ function PurchaseOrder() {
 
   useEffect(() => {
     const calculatedTotalAmount = selectedItems?.reduce((total, item) => {
-      const unitPrice = parseFloat(item.unit_price);
-      const productQuantity = parseInt(item.product_quantity);
+      const unitPrice = item.unit_price;
+      const productQuantity = item.product_quantity;
       return total + unitPrice * productQuantity;
     }, 0);
 
@@ -584,25 +584,29 @@ function PurchaseOrder() {
                                   {inventoryListarr?.map((item, index) => {
                                     return (
                                       <React.Fragment>
-                                        <ListGroup.Item
-                                          className={styles.listView}
-                                          key={index}
-                                          onClick={() =>
-                                            handleCheckboxChange(item)
-                                          }
-                                        >
-                                          {item.product_use}
-                                          <input
-                                            type="checkbox"
-                                            checked={selectedItems.some(
-                                              (selectedItem) =>
-                                                selectedItem.inventory_id ===
-                                                  item.inventory_id &&
-                                                selectedItem.product_use ===
-                                                  item.product_use
-                                            )}
-                                          />
-                                        </ListGroup.Item>
+                                        {item.status === 1 ? (
+                                          <ListGroup.Item
+                                            className={styles.listView}
+                                            key={index}
+                                            onClick={() =>
+                                              handleCheckboxChange(item)
+                                            }
+                                          >
+                                            {item.product_use}
+                                            <input
+                                              type="checkbox"
+                                              checked={selectedItems.some(
+                                                (selectedItem) =>
+                                                  selectedItem.inventory_id ===
+                                                    item.inventory_id &&
+                                                  selectedItem.product_use ===
+                                                    item.product_use
+                                              )}
+                                            />
+                                          </ListGroup.Item>
+                                        ) : (
+                                          ""
+                                        )}
                                       </React.Fragment>
                                     );
                                   })}

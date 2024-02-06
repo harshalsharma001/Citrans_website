@@ -596,7 +596,7 @@ export default function Shipment({
                       <Form.Control
                         disabled={isView}
                         type="date"
-                        min={today}
+                        // min={today}
                         {...register("ETD_DATE", validation.ETD_DATE)}
                         isInvalid={!!formState.errors.ETD_DATE}
                         placeholder={t("SELECT_ETD_DATE")}
@@ -623,7 +623,7 @@ export default function Shipment({
                       <Form.Control
                         disabled={isView}
                         type="date"
-                        min={today}
+                        // min={today}
                         {...register("ETA_DATE", validation.ETA_DATE)}
                         isInvalid={!!formState.errors.ETA_DATE}
                         placeholder={t("SELECT_ETA_DATE")}
@@ -648,7 +648,7 @@ export default function Shipment({
                       <Form.Control
                         disabled={isView}
                         type="date"
-                        min={today}
+                        // min={today}
                         {...register("DELIVERY_DATE", validation.DELIVERY_DATE)}
                         isInvalid={!!formState.errors.DELIVERY_DATE}
                         placeholder={t("SELECT_DELIVERY_DATE")}

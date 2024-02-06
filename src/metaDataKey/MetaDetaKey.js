@@ -9,4 +9,7 @@ export const MetaDetaKey = {
   CURRENCY_OF_ORDER: "currency_of_order",
   POSITION: "position",
   SHIPPING_METHOD: "shipping_method",
+  CONSOLIDATING_COMPANY: "consolidating_shipping_company",
+  VERIFICATION_DEPOSIT: "verification_deposit",
+  SHIPPING_CLERK: "shipping_clerk",
 };

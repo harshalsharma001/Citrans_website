@@ -27,3 +27,46 @@ export const SHIPMENT_STATUS = {
   TRANSPORTATION: 5,
   DELIVERED: 6,
 };
+
+export const DOCUMENT_KEY = [
+  {
+    doc_name: "DOCUMENT_ARR_0",
+    doc_key: "commercial_invoice_file",
+    status_name: "commercial_invoice_approve_status",
+  },
+  {
+    doc_name: "DOCUMENT_ARR_1",
+    doc_key: "packing_list_file",
+    status_name: "packing_list_approve_status",
+  },
+  {
+    doc_name: "DOCUMENT_ARR_2",
+    doc_key: "permit_file",
+    status_name: "permit_approve_status",
+  },
+  {
+    doc_name: "DOCUMENT_ARR_3",
+    doc_key: "bl_of_booking_file",
+    status_name: "bl_of_booking_approve_status",
+  },
+  {
+    doc_name: "DOCUMENT_ARR_4",
+    doc_key: "bl_of_shipment_file",
+    status_name: "bl_of_shipment_approve_status",
+  },
+  {
+    doc_name: "DOCUMENT_ARR_5",
+    doc_key: "certificates_of_origin_file",
+    status_name: "certificates_of_origin_approve_status",
+  },
+  {
+    doc_name: "DOCUMENT_ARR_6",
+    doc_key: "other_documents_file",
+    status_name: "other_documents_approve_status",
+  },
+];
+
+export const DOCUMENT_APPROVE = {
+  APPROVE: 1,
+  CANCEL: 2,
+};

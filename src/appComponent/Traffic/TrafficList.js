@@ -240,17 +240,22 @@ function TrafficList() {
             {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
             {searchKey === "" ? (
               <div className={styles.tableDetail}>
-                <div className={styles.totalRecord}>
-                  {totalRecords !== 0 ? (
-                    <p>
-                      {t("SHOWING")} {1 + pageNumber * 10 - 10}-
-                      {(pageNumber - 1) * 10 + getTrafficList?.length} of{" "}
-                      {totalRecords} {t("RECORDS")}
-                    </p>
-                  ) : (
-                    ""
-                  )}
-                </div>
+                {totalRecords !== 0 ? (
+                  <div className={styles.totalRecord}>
+                    {totalRecords !== 0 ? (
+                      <p>
+                        {t("SHOWING")} {1 + pageNumber * 10 - 10}-
+                        {(pageNumber - 1) * 10 + getTrafficList?.length} of{" "}
+                        {totalRecords} {t("RECORDS")}
+                      </p>
+                    ) : (
+                      ""
+                    )}
+                  </div>
+                ) : (
+                  ""
+                )}
+
                 <div>
                   {totalRecords > itemsPerPage && (
                     <ReactPaginate
