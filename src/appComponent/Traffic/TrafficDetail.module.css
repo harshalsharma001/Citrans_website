@@ -184,7 +184,7 @@
 }
 .BLorbooking_key {
   font-family: Poppins;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 16px;
   letter-spacing: 0em;
@@ -192,11 +192,12 @@
 }
 .BLorbooking_value {
   font-family: Poppins;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 16px;
   letter-spacing: 0em;
   color: #000;
+  word-break: break-all;
 }
 .BLorbooking_value_right {
   font-family: Poppins;
@@ -221,11 +222,12 @@
   display: flex;
   width: 94%;
   margin-left: 3%;
-  height: 20px;
+  height: auto;
+  column-gap: 2%;
 }
 
 .productId1 {
-  height: 38px;
+  height: auto;
   width: 25%;
   font-family: Poppins;
   font-size: 15px;
@@ -233,6 +235,7 @@
   line-height: 20px;
   letter-spacing: 0em;
   text-align: left;
+  word-break: break-all;
 }
 .productId2 {
   height: 100%;
@@ -297,6 +300,7 @@
   margin-left: 3%;
   margin-top: 3%;
   height: auto;
+  column-gap: 1%;
 }
 
 .container_holds_product {

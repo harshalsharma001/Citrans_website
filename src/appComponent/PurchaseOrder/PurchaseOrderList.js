@@ -149,37 +149,6 @@ function PurchaseOrderList() {
     delayedSearch(event);
   };
 
-  const handleDeleteOrder = (id) => {
-    setIsloading(true);
-    let res = CitransApi.deleteOrderDetails(isAuthenticated, id);
-
-    res.then((response) => {
-      setIsloading(false);
-      const ResponseCode = STATUS_MSG[response.data?.code];
-      if (
-        response.code == STATUS_CODES.INVALID_TOKEN ||
-        response.data?.code == STATUS_CODES.INVALID_TOKEN
-      ) {
-        dispatch(userLogoutClear());
-        Toster(t("SESSION_EXPIRED"), "error");
-      } else {
-        if (response.code === STATUS_CODES.SUCCESS) {
-          Toster(t("ORDER_DELETED"), "success");
-          handleGetOrderDetail();
-        } else {
-          if (
-            response.code == STATUS_CODES.VALIDATION_ERROR ||
-            response.data.code == STATUS_CODES.VALIDATION_ERROR
-          ) {
-            Toster(response.data.message, "error");
-          } else {
-            Toster(t(ResponseCode), "error");
-          }
-        }
-      }
-    });
-  };
-
   const goForOrderDetails = (id) => {
     dispatch(setInitialShipments([{ id: date, isSubmitted: false, data: {} }]));
     navigate("/purchase-order-details", {
@@ -221,93 +190,97 @@ function PurchaseOrderList() {
               </Col>
             </Row>
             {Array.isArray(orderList) &&
-              orderList.map((item, index) => (
-                <div
-                  key={index}
-                  className={styles.suppliersCard}
-                  onClick={() => goForOrderDetails(item.order_id)}
-                >
-                  <div className={styles.suppliersCardHead}>
-                    <h3>{item.registered_user_company}</h3>
-                    <p>
-                      {t("ORDER_ID")} : <span>#{item.custom_order_id}</span>
-                    </p>
-                    <p>
-                      {t("APPLICANT_AREA")} :{" "}
-                      <span>{item.meta_applicant_area_desc}</span>
-                    </p>
-                    {/* <p>
+              orderList?.map((item, index) => {
+                var order_no = item.order_number;
+                var uppercaseOrder_no = order_no.toUpperCase();
+                return (
+                  <div
+                    key={index}
+                    className={styles.suppliersCard}
+                    onClick={() => goForOrderDetails(item.order_id)}
+                  >
+                    <div className={styles.suppliersCardHead}>
+                      <h3>{item.registered_user_company}</h3>
+                      <p>
+                        {t("ORDER_ID")} : <span>#{item.custom_order_id}</span>
+                      </p>
+                      <p>
+                        {t("APPLICANT_AREA")} :{" "}
+                        <span>{item.meta_applicant_area_desc}</span>
+                      </p>
+                      {/* <p>
                     {t("QUANTITY_UNIT")} : <span>{item.quantityUnit}</span>
                   </p> */}
-                    <p>
-                      {t("ORDER_NUMBER")} : <span>{item.order_number}</span>
-                    </p>
-                  </div>
-                  <div className={`${styles.suppliersCardHead}`}>
-                    <p>
-                      {t("TYPE_OF_ORDER")} :{" "}
-                      <span>{item.meta_type_of_order_desc}</span>
-                    </p>
-
-                    <p>
-                      {t("ORDER_AMOUNT")} :{" "}
-                      <span>
-                        {item.meta_currency_of_order_desc} {item.order_amount}
-                      </span>
-                    </p>
-                    <div className={styles.iconsClass}>
-                      <p
-                        className={styles.iconsClassReload}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handelClickIcon(item.order_id, 0);
-                        }}
-                      >
-                        <Icon
-                          icon="ooui:reload"
-                          color="#3270a0"
-                          width="24"
-                          height="24"
-                        />
+                      <p>
+                        {t("ORDER_NUMBER")} : <span>{uppercaseOrder_no}</span>
                       </p>
-                      {orderList?.status !== 1 ? (
-                        <>
-                          <p
-                            className={styles.iconsClassEdit}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handelClickIcon(item.order_id, 1);
-                            }}
-                          >
-                            <Icon
-                              icon="ic:round-edit"
-                              color="#626262"
-                              width="24"
-                              height="24"
-                            />
-                          </p>
-                          <p
-                            className={styles.iconsClassDelete}
-                            onClick={(e) => {
-                              e.stopPropagation();
+                    </div>
+                    <div className={`${styles.suppliersCardHead}`}>
+                      <p>
+                        {t("TYPE_OF_ORDER")} :{" "}
+                        <span>{item.meta_type_of_order_desc}</span>
+                      </p>
 
-                              handleShowDelete();
-                              setOrderId(item.order_id);
-                            }}
-                          >
-                            <Icon
-                              icon="ic:baseline-delete"
-                              color="red"
-                              width="24"
-                              height="24"
-                            />
-                          </p>
-                        </>
-                      ) : null}
+                      <p>
+                        {t("ORDER_AMOUNT")} :{" "}
+                        <span>
+                          {item.meta_currency_of_order_desc} {item.order_amount}
+                        </span>
+                      </p>
+                      <div className={styles.iconsClass}>
+                        <p
+                          className={styles.iconsClassReload}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handelClickIcon(item.order_id, 0);
+                          }}
+                        >
+                          <Icon
+                            icon="ooui:reload"
+                            color="#3270a0"
+                            width="24"
+                            height="24"
+                          />
+                        </p>
+                        {orderList?.status !== 1 ? (
+                          <>
+                            <p
+                              className={styles.iconsClassEdit}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handelClickIcon(item.order_id, 1);
+                              }}
+                            >
+                              <Icon
+                                icon="ic:round-edit"
+                                color="#626262"
+                                width="24"
+                                height="24"
+                              />
+                            </p>
+                            <p
+                              className={styles.iconsClassDelete}
+                              onClick={(e) => {
+                                e.stopPropagation();
+
+                                handleShowDelete();
+                                setOrderId(item.order_id);
+                              }}
+                            >
+                              <Icon
+                                icon="ic:baseline-delete"
+                                color="red"
+                                width="24"
+                                height="24"
+                              />
+                            </p>
+                          </>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             {totalRecords === 0 && <div>Does not found any results.!</div>}
             {searchKey === "" ? (
               <div className={styles.tableDetail}>

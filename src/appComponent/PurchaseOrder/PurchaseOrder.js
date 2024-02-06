@@ -67,11 +67,13 @@ function PurchaseOrder() {
   const [isLoading, setIsLoading] = useState(false);
   const [signature, setSignature] = useState();
   const [showChange, setShowChange] = useState(false);
+  const [inventoryCurrency, setInventoryCurrency] = useState();
 
   const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER},${MetaDetaKey.UNIT_OF_INVENTORY}`;
 
   const handleShowChange = (e) => {
-    if (!inventoryUnit) {
+    if (selectedItems.length == 0) {
+      setInventoryListarr([]);
       setInventoryUnit(e.target.value);
       setInventoryForChange(e.target.value);
       setValue("Inventory_Unit", e.target.value);
@@ -307,6 +309,7 @@ function PurchaseOrder() {
         setValue("OrderType", purchaseOrderList?.meta_type_of_order);
         setValue("Applicant_area", purchaseOrderList?.meta_applicant_area);
         setValue("OrderCurrency", purchaseOrderList?.meta_currency_of_order);
+
         handleGetInventoryList(
           purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
         );
@@ -317,6 +320,8 @@ function PurchaseOrder() {
           "Inventory_Unit",
           purchaseOrderList.inventoryItems[0].meta_unit_of_inventory
         );
+
+        setInventoryCurrency(purchaseOrderList?.meta_currency_of_order_desc);
       };
 
       const timeoutId = setTimeout(delayedSetValue, delay);
@@ -440,6 +445,20 @@ function PurchaseOrder() {
 
     setValue("TotalQuantity", roundedTotalQuantity);
   }, [selectedItems]);
+
+  console.log("inventoryCurrency ", inventoryCurrency);
+
+  const handleSetInventoryCurrency = (currency) => {
+    console.log("chala");
+    const selectedValueCode = currency;
+
+    const selectedCurrency = orderCurrency?.find(
+      (currency) => currency.value_code === selectedValueCode
+    );
+
+    const selectedCurrencyDesc = selectedCurrency?.value_desc;
+    setInventoryCurrency(selectedCurrencyDesc);
+  };
 
   return (
     <>
@@ -770,7 +789,7 @@ function PurchaseOrder() {
                           <div className="p-2">
                             <p className={styles.ProctLabel}>Per unit price</p>
                             <p className={styles.ProctUnit}>
-                              ${item.unit_price}
+                              {inventoryCurrency} {item.unit_price}
                             </p>
                           </div>
                           <div className="p-2  ms-auto">
@@ -991,6 +1010,7 @@ function PurchaseOrder() {
                         setValue("OrderCurrency", e.target.value, {
                           shouldValidate: true,
                         });
+                        handleSetInventoryCurrency(e.target.value);
                       }}
                     >
                       <option value="" defaultValue>

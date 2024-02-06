@@ -111,7 +111,7 @@ export default function PurchaseOrderDetails() {
     });
   }, []);
 
-  const handleUpdateOrder = () => {
+  const handleUpdateOrder = (isedit) => {
     let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
 
     res.then((data) => {
@@ -123,7 +123,7 @@ export default function PurchaseOrderDetails() {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         navigate("/purchase-order", {
-          state: { purchaseOrderList: data.data, purchaseOrder_isedit: 1 },
+          state: { purchaseOrderList: data.data, purchaseOrder_isedit: isedit },
         });
       }
     });
@@ -286,17 +286,31 @@ export default function PurchaseOrderDetails() {
                       </p>
                     </div>
                     <div className={styles.pendingWrapper}>
-                      {/* <div>
-                        <span className={styles.pending}>{t("Pending")}</span>
-                      </div> */}
+                      {/* TAB FOR UPDATE / DELETE / CLONE */}
                       {purchaseOrderList.status !== 1 ? (
                         <div className={styles.iconsClass}>
                           {!isOneSubmitted && (
                             <>
+                              {/* CLONE OPTION */}
+                              <p
+                                className={styles.iconsClassReload}
+                                onClick={() => {
+                                  handleUpdateOrder(0);
+                                }}
+                              >
+                                <Icon
+                                  icon="ooui:reload"
+                                  color="#3270a0"
+                                  width="24"
+                                  height="24"
+                                />
+                              </p>
+
+                              {/* UPDATE OPTION */}
                               <p
                                 className={styles.iconsClassEdit}
                                 onClick={() => {
-                                  handleUpdateOrder();
+                                  handleUpdateOrder(1);
                                 }}
                               >
                                 <Icon
@@ -306,6 +320,8 @@ export default function PurchaseOrderDetails() {
                                   height="20"
                                 />
                               </p>
+
+                              {/* DELETE OPTION */}
                               <p
                                 className={styles.iconsClassDelete}
                                 onClick={() => {
@@ -362,6 +378,7 @@ export default function PurchaseOrderDetails() {
                               Per unit price
                             </div>
                             <div className={styles.productValue}>
+                              {purchaseOrderList?.meta_currency_of_order_desc}{" "}
                               {item.unit_price}
                             </div>
                           </Col>
