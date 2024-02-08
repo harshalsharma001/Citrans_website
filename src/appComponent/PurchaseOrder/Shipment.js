@@ -12,7 +12,11 @@ import Toster from "../../Utils/Toster";
 import CitransApi from "../../helpers/Api";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../Common/LoadingSpinner";
-import { updateShipment } from "../../Redux/Slices/shipmentSlice";
+import {
+  setInitialItems,
+  updateItems,
+  updateShipment,
+} from "../../Redux/Slices/shipmentSlice";
 import { STATUS_CODES } from "../../Utils/StatusCode";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 
@@ -31,13 +35,42 @@ export default function Shipment({
     mode: "onChange",
   });
   const userToken = useSelector((state) => state.user.userToken);
+  const shipmentData = useSelector((state) => state.shipment.items);
+  const getShipment = useSelector((state) => state.shipment);
+
+  const isOneSubmitted = getShipment.shipments.some((val) => val.isSubmitted);
+
+  console.log(shipmentData, "shipmentDataItems.....");
 
   const [isLoading, setIsLoading] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
   const [inventoryItems, setInventoryItems] = useState([]);
+  const [pro, setPro] = useState();
+  const [qun, setQun] = useState();
+  const [ball, setBall] = useState();
+  const [containerId, setContainerId] = useState();
+
+  useEffect(() => {
+    let res = shipmentData.find((ele) => ele.product_use == pro);
+    setBall(res?.remaining_quantity);
+  }, [pro, qun]);
+
+  const getUpdateBalance = () => {
+    return ball;
+  };
+
+  useEffect(() => {
+    updateContainer();
+  }, [ball, pro, containerId]);
 
   const isRequired = () => {
     return isView ? null : <span className={styles.requiredAsterisk}>*</span>;
+  };
+
+  const handelIconClose = () => {
+    resetStates();
+    handleClose();
+    // setIsView(false);
   };
 
   useEffect(() => {
@@ -46,6 +79,8 @@ export default function Shipment({
       // setOrderedItems(data.data.orderItems);
       console.log(data.data.orderItems, "ooooiieems");
       setInventoryItems(data.data.orderItems);
+      setSelectedItems(data.data.orderItems);
+      dispatch(setInitialItems(data.data.orderItems));
     });
   }, [show]);
 
@@ -92,6 +127,28 @@ export default function Shipment({
   const [containers, setContainers] = useState([
     { id: date, container, product: products },
   ]);
+
+  const updateContainer = () => {
+    setContainers(() => {
+      return containers.map((container) => {
+        const updatedProducts = container.product.map((product) => {
+          const matchedShipmentProduct = shipmentData.find(
+            (shipmentProduct) => shipmentProduct.product_use === product.product
+          );
+          if (matchedShipmentProduct) {
+            return {
+              ...product,
+              balance: matchedShipmentProduct.remaining_quantity,
+            };
+          } else {
+            return product;
+          }
+        });
+
+        return { ...container, product: updatedProducts };
+      });
+    });
+  };
 
   // console.log(containers, "containers...");
   const getProductName = (id) => {
@@ -252,6 +309,10 @@ export default function Shipment({
         handelIconClose();
         const ResponseCode = STATUS_MSG[data.data?.code];
         if (data.code === STATUS_CODES.SUCCESS) {
+          const res2 = CitransApi.getOrderItems(userToken, order_id);
+          res2.then((data) => {
+            dispatch(setInitialItems(data.data.orderItems));
+          });
           dispatch(
             updateShipment({
               id: selectedShipment.id,
@@ -259,6 +320,8 @@ export default function Shipment({
               data: payloadData,
             })
           );
+          setPro("");
+          setQun("");
           Toster("Shipment saved successfully!", "success");
         } else {
           Toster(t(ResponseCode), "error");
@@ -274,12 +337,6 @@ export default function Shipment({
     setContainer({ containerNumber: "", batchNumber: "", location: "" });
     setContainers([{ id: date, container, product: products }]);
     reset();
-  };
-
-  const handelIconClose = () => {
-    resetStates();
-    handleClose();
-    // setIsView(false);
   };
 
   useEffect(() => {
@@ -342,68 +399,301 @@ export default function Shipment({
     }
   };
 
-  const handelProductChange = (value, containerId, productId) => {
-    setContainers((prevContainers) => {
-      return prevContainers.map((container) => {
-        // Check if this is the container we want to update
-        if (container.id === containerId) {
-          // Update the product array within this container
-          const updatedProducts = container.product.map((product) => {
-            // Check if this is the product we want to update
-            if (product.id === productId) {
-              const getTotal = inventoryItems.find(
-                (val) => val.product_use === value
-              );
-              var totalQuantity = getTotal?.remaining_quantity;
-              // Update the product value
-              return { ...product, product: value, balance: totalQuantity };
-            } else {
-              return product; // Return unchanged product
-            }
-          });
+  useEffect(() => {
+    if (!isOneSubmitted) {
+      getTotalProductQuantity(pro);
+    }
+  }, [containers]);
 
-          // Return the updated container object with the updated product array
-          return { ...container, product: updatedProducts };
+  // useEffect(() => {
+  //   getTotalProductBalance(pro);
+  // }, [containers]);
+
+  const getTotalProductQuantity = (productname) => {
+    var totalQuantity2 = 0;
+    containers.map((ele) => {
+      ele.product.map((elee) => {
+        if (productname == elee.product) {
+          totalQuantity2 = totalQuantity2 + Number(elee.quantity);
+          // dispatch(
+          //   updateItems({
+          //     productName: productname,
+          //     newQuantity: Number(totalQuantity2),
+          //   })
+          // );
+          return totalQuantity2;
         } else {
-          return container; // Return unchanged container
+          return 0;
         }
       });
     });
+    setQun(totalQuantity2);
+    dispatch(
+      updateItems({
+        productName: productname,
+        newQuantity: Number(totalQuantity2),
+      })
+    );
+    return Number(totalQuantity2);
   };
 
-  const handleProductQuantityChange = (value, containerId, productId) => {
-    setContainers((prevContainers) => {
-      return prevContainers.map((container) => {
-        // Check if this is the container we want to update
-        if (container.id === containerId) {
-          // Update the product array within this container
-          const updatedProducts = container.product.map((product) => {
-            // Check if this is the product we want to update
-            if (product.id === productId) {
-              const getTotal = inventoryItems.find(
-                (val) => val.product_use === product.product
-              );
-              // console.log(getTotal, "ggtt");
-              var bal = getTotal?.remaining_quantity - value;
-              // Update the quantity value
-              return {
-                ...product,
-                quantity: value,
-                balance: bal,
-              };
+  // const getTotalProductBalance = (product) => {
+  //   const getTotal = inventoryItems.find((val) => val.product_use === product);
+  //   const totalQuantity = Number(getTotal?.remaining_quantity);
+  //   var totalBal = totalQuantity - getTotalProductQuantity(product);
+  //   console.log(totalBal, "getTotalProductBalance........");
+  //   return Number(totalBal);
+  // };
+
+  const handelProductChange = (value, containerId, productId, productName) => {
+    setPro(value);
+    setContainerId(containerId);
+    // getTotalProductQuantity(productname);
+    // getTotalProductQuantity(productName);
+    // console.log(value, "value in handelProductChange...");
+    // dispatch(
+    //   updateItems({
+    //     productName,
+    //     newQuantity: getTotalProductQuantity(productName),
+    //   })
+    // );
+    setSelectedItems((pre) => pre.filter((el) => el.product_use !== value));
+
+    containers.map((el) => {
+      const shouldAllowUpdate = el.product.every((obj) => {
+        // Check if obj meets the condition
+        if (el.id === containerId) {
+          if (obj.product == value) {
+            Toster("Same product is not allowed in container!", "error");
+          }
+          return obj.product !== value;
+        } else {
+        }
+      });
+
+      if (shouldAllowUpdate) {
+        console.log("Allow update");
+        setContainers((prevContainers) => {
+          return prevContainers.map((container) => {
+            if (container.id === containerId) {
+              const updatedProducts = container.product.map((product) => {
+                if (product.id === productId) {
+                  const getTotal = inventoryItems.find(
+                    (val) => val.product_use === value
+                  );
+                  const totalQuantity = getTotal?.remaining_quantity;
+                  return {
+                    ...product,
+                    product: value,
+                    // balance: getTotalProductBalance(productname),
+                    balance: totalQuantity,
+                  };
+                } else {
+                  return product;
+                }
+              });
+              return { ...container, product: updatedProducts };
             } else {
-              return product; // Return unchanged product
+              return container;
             }
           });
+        });
+      } else {
+        // console.log("Not allow update");
+        // Toster("Same items are not allowed in container!", "error");
+      }
+    });
 
-          // Return the updated container object with the updated product array
-          return { ...container, product: updatedProducts };
+    // console.log(hasSameProduct, "hasSameProduct...");
+    // setContainers((prevContainers) => {
+    //   return prevContainers.map((container) => {
+    //     // Check if this is the container we want to update
+    //     if (container.id === containerId) {
+    //       // Update the product array within this container
+    //       // const hasSameProduct = containers.map.every(
+    //       //   (obj, index, arr) => obj[key] === arr[0][key]
+    //       // );
+    //       const key = "product";
+
+    //       const updatedProducts = container.product.map((product) => {
+    //         // Check if this is the product we want to update
+    //         if (product.id === productId) {
+    //           const getTotal = inventoryItems.find(
+    //             (val) => val.product_use === value
+    //           );
+    //           var totalQuantity = getTotal?.remaining_quantity;
+    //           // Update the product value
+    //           return { ...product, product: value, balance: totalQuantity };
+    //         } else {
+    //           return product; // Return unchanged product
+    //         }
+    //       });
+
+    //       // Return the updated container object with the updated product array
+    //       return { ...container, product: updatedProducts };
+    //     } else {
+    //       return container; // Return unchanged container
+    //     }
+    //   });
+    // });
+  };
+
+  const handleProductQuantityChange = (
+    value,
+    containerId,
+    productId,
+    productName
+  ) => {
+    console.log(value, "value in handleProductQuantityChange");
+    setPro(productName);
+    // dispatch(
+    //   updateItems({
+    //     productName,
+    //     newQuantity: getTotalProductQuantity(productName),
+    //   })
+    // );
+    getTotalProductQuantity(productName);
+
+    containers.map((container) => {
+      container.product.map((pro) => {
+        if (pro.product == productName) {
+          setContainers((prevContainers) => {
+            return prevContainers.map((container) => {
+              // Check if this is the container we want to update
+              // if (container.id === containerId) {
+              if (true) {
+                // Update the product array within this container
+                var tt = 0;
+                const updatedProducts = container.product.map((product) => {
+                  tt = tt + Number(product.quantity);
+                  // Check if this is the product we want to update
+                  if (product.product === productName) {
+                    const getTotal = inventoryItems.find(
+                      (val) => val.product_use === product.product
+                    );
+                    // console.log(getTotal, "ggtt");
+                    var bal = getTotal?.remaining_quantity - value;
+                    let res = shipmentData.filter(
+                      (ele) => ele.product_use == productName
+                    );
+                    // Update the quantity value
+                    const matchedShipmentProduct = inventoryItems.find(
+                      (shipmentProduct) =>
+                        shipmentProduct.product_use === product.product
+                    );
+                    var ss = matchedShipmentProduct.remaining_quantity - qun;
+                    return {
+                      ...product,
+                      quantity:
+                        container.id === containerId ? value : product.quantity,
+                      balance: getUpdateBalance(),
+                    };
+                  } else {
+                    return product; // Return unchanged product
+                  }
+                });
+
+                // Return the updated container object with the updated product array
+                return { ...container, product: updatedProducts };
+              } else {
+                return container; // Return unchanged container
+              }
+            });
+          });
         } else {
-          return container; // Return unchanged container
+          setContainers((prevContainers) => {
+            return prevContainers.map((container) => {
+              // Check if this is the container we want to update
+              if (container.id === containerId) {
+                // if (true) {
+                // Update the product array within this container
+                const updatedProducts = container.product.map((product) => {
+                  // Check if this is the product we want to update
+                  if (product.product === productName) {
+                    const getTotal = inventoryItems.find(
+                      (val) => val.product_use === product.product
+                    );
+                    // console.log(getTotal, "ggtt");
+                    var bal = getTotal?.remaining_quantity - value;
+                    let res = shipmentData.filter(
+                      (ele) => ele.product_use == productName
+                    );
+                    // Update the quantity value
+                    const matchedShipmentProduct = shipmentData.find(
+                      (shipmentProduct) =>
+                        shipmentProduct.product_use === product.product
+                    );
+                    return {
+                      ...product,
+                      quantity: value,
+                      balance: ball,
+                    };
+                  } else {
+                    return product; // Return unchanged product
+                  }
+                });
+
+                // Return the updated container object with the updated product array
+                return { ...container, product: updatedProducts };
+              } else {
+                return container; // Return unchanged container
+              }
+            });
+          });
         }
       });
     });
+    // setContainers((prevContainers) => {
+    //   return prevContainers.map((container) => {
+    //     // Check if this is the container we want to update
+    //     if (container.id === containerId) {
+    //       // if (true) {
+    //       // Update the product array within this container
+    //       const updatedProducts = container.product.map((product) => {
+    //         console.log(product, "pppppppppp");
+    //         // Check if this is the product we want to update
+    //         if (product.product === productName) {
+    //           const getTotal = inventoryItems.find(
+    //             (val) => val.product_use === product.product
+    //           );
+    //           // console.log(getTotal, "ggtt");
+    //           var bal = getTotal?.remaining_quantity - value;
+    //           let res = shipmentData.filter(
+    //             (ele) => ele.product_use == productName
+    //           );
+    //           console.log(res, "res.............");
+    //           // Update the quantity value
+    //           const matchedShipmentProduct = shipmentData.find(
+    //             (shipmentProduct) =>
+    //               shipmentProduct.product_use === product.product
+    //           );
+    //           console.log(
+    //             matchedShipmentProduct,
+    //             "matchedShipmentProduct12323"
+    //           );
+    //           return {
+    //             ...product,
+    //             quantity: value,
+    //             balance: bal,
+    //           };
+    //         } else {
+    //           return product; // Return unchanged product
+    //         }
+    //       });
+
+    //       // Return the updated container object with the updated product array
+    //       return { ...container, product: updatedProducts };
+    //     } else {
+    //       return container; // Return unchanged container
+    //     }
+    //   });
+    // });
+    // updateContainer();
   };
+
+  // useEffect(() => {
+  //   updateContainer();
+  // }, [pro, qun, handleProductQuantityChange]);
 
   console.log("containers ", containers);
 
@@ -806,7 +1096,8 @@ export default function Shipment({
                                         handelProductChange(
                                           e.target.value,
                                           fields.id,
-                                          product.id
+                                          product.id,
+                                          product.product
                                         )
                                       }
                                       value={product.product}
@@ -851,7 +1142,8 @@ export default function Shipment({
                                       handleProductQuantityChange(
                                         e.target.value,
                                         fields.id,
-                                        product.id
+                                        product.id,
+                                        product.product
                                       )
                                     }
                                     disabled={!product.product || isView}
