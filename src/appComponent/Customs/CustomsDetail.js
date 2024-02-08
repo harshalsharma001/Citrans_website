@@ -37,6 +37,7 @@ import { userLogoutClear } from "../../Redux/Slices/userSlice";
 import { useDispatch, useSelector } from "react-redux";
 import CitransApi from "../../helpers/Api";
 import Loader from "../../Common/LoadingSpinner";
+import { DOCUMENT_APPROVE, DOCUMENT_KEY } from "../../Utils/Constants";
 
 function CustomsDetail() {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ function CustomsDetail() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
   const dispatch = useDispatch();
 
-  const shipment_id = location.state.shipment_id;
+  const shipment_id = location?.state.shipment_id;
   const arr = [1, 2, 3, 4, 5];
   const documents_arr = [
     t("DOCUMENT_ARR_0"),
@@ -64,6 +65,9 @@ function CustomsDetail() {
   const navigate = useNavigate();
   const [isloading, setIsloading] = useState(true);
   const [detail, setDetail] = useState();
+  const [documents, setDocuments] = useState();
+  const [docKey, setDocKey] = useState("");
+  const [approve, setApprove] = useState();
 
   // =======FORMAT DELIVERY DATE======
   const originalDeliveryDate = detail?.delivery_date;
@@ -99,17 +103,20 @@ function CustomsDetail() {
 
     res.then((data) => {
       if (
-        data.code == STATUS_CODES.INVALID_TOKEN ||
-        data.data.code == STATUS_CODES.INVALID_TOKEN
+        data?.code == STATUS_CODES.INVALID_TOKEN ||
+        data?.data.code == STATUS_CODES.INVALID_TOKEN
       ) {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         console.log("handleGetCustomList ", data);
-        setDetail(data.data.customsDetails);
+        setDetail(data?.data.customsDetails);
+        setDocuments(data?.data.customsDetails.document);
       }
     });
   };
+
+  console.log("document...", documents);
 
   return (
     <section>
@@ -288,7 +295,8 @@ function CustomsDetail() {
                               {t("PRODUCT")} {index + 1} ({t("QUANTITY")})
                             </p>
                             <p className={styles.productTitle}>
-                              {product.product_quantity}
+                              {product.product_quantity}{" "}
+                              {product.unit_of_inventory}
                             </p>
                           </div>
                           <div className={styles.balance}>
@@ -296,7 +304,8 @@ function CustomsDetail() {
                               {t("PRODUCT")} {index + 1} ({t("BALANCE")})
                             </p>
                             <p className={styles.productTitle}>
-                              {product.remaining_quantity}
+                              {product.remaining_quantity}{" "}
+                              {product.unit_of_inventory}
                             </p>
                           </div>
                           <div className={styles.balance}>
@@ -330,47 +339,138 @@ function CustomsDetail() {
                   <p>{t("ANNEX_DOCUMENTS")}</p>
                 </div>
                 <Row className="gx-1 gy-3">
-                  {documents_arr.map((doc, index) => {
+                  {DOCUMENT_KEY?.map((doc, index) => {
                     return (
-                      <Col xs={12} sm={12} key={index}>
-                        <div className={styles.documentColumn}>
-                          <div className={styles.imgSet}>
-                            <img src={FileImg} width="50px" height="50px"></img>
-                          </div>
-                          <div className={styles.documentName}>
-                            <div>
-                              <div>{doc}</div>
+                      <React.Fragment>
+                        <Col xs={12} sm={12}>
+                          <div className={styles.documentColumn}>
+                            <div className={styles.fileimgSet}>
+                              <img
+                                src={FileImg}
+                                width="50px"
+                                height="50px"
+                              ></img>
+                            </div>
+                            <div className={styles.docBlock}>
+                              <div>
+                                <p className={styles.docname}>
+                                  {t(doc.doc_name)}
+                                </p>
+                                {documents?.[doc.status_name] === 1 ? (
+                                  <p className={styles.docApprove}>
+                                    {t("DOCUMENT_APPROVED")}
+                                  </p>
+                                ) : documents?.[doc.status_name] === 2 ? (
+                                  <p className={styles.docCancel}>
+                                    {t("DOCUMENT_CANCEL")}
+                                  </p>
+                                ) : (
+                                  ""
+                                )}
+                              </div>
+                            </div>
+
+                            <div className={styles.status}>
+                              {/* CANCEL DOCUMENT */}
+
+                              {documents?.[doc.status_name] === 2 ? (
+                                <div className={styles.imgSet}>
+                                  <img
+                                    src={CrossImg}
+                                    width="32px"
+                                    height="32px"
+                                  ></img>
+                                </div>
+                              ) : documents?.[doc.status_name] === 1 ? (
+                                <div className={styles.imgSet}>
+                                  <img
+                                    src={RightImg}
+                                    width="32px"
+                                    height="32px"
+                                  ></img>
+                                </div>
+                              ) : (
+                                <React.Fragment>
+                                  <div
+                                    className={styles.imgSet}
+                                    onClick={() => {
+                                      setDocKey(doc.doc_key);
+                                      setApprove(DOCUMENT_APPROVE.CANCEL);
+                                    }}
+                                  >
+                                    <img
+                                      src={CrossImg}
+                                      width="32px"
+                                      height="32px"
+                                      onClick={handleShow}
+                                      title="click to approve document"
+                                    ></img>
+                                  </div>
+                                  <div
+                                    className={styles.imgSet}
+                                    onClick={() => {
+                                      setDocKey(doc.doc_key);
+                                      setApprove(DOCUMENT_APPROVE.APPROVE);
+                                    }}
+                                  >
+                                    <img
+                                      src={RightImg}
+                                      width="32px"
+                                      height="32px"
+                                      onClick={handleShow}
+                                      title="click to approve document"
+                                    ></img>
+                                  </div>
+                                </React.Fragment>
+                              )}
                             </div>
                           </div>
-                          <div className={styles.imgSet}>
-                            <img
-                              src={CrossImg}
-                              width="32px"
-                              height="32px"
-                              onClick={handleShow}
-                            ></img>
-                          </div>
-                          <div className={styles.imgSet}>
-                            <img
-                              src={RightImg}
-                              width="32px"
-                              height="32px"
-                            ></img>
-                          </div>
-                        </div>
-                        {index !== documents_arr.length - 1 ? (
-                          <div className={styles.devider}></div>
-                        ) : null}
-                      </Col>
+                        </Col>
+
+                        <div className={styles.devider}></div>
+                      </React.Fragment>
                     );
                   })}
                 </Row>
               </div>
+
+              {detail?.shipment_status === 4 ? (
+                <div className={styles.transportationFields}>
+                  <div className="transportationFields">
+                    <Form>
+                      <Row>
+                        <div className="transportationButton">
+                          <Button
+                            style={{ marginTop: "50px" }}
+                            onClick={() =>
+                              navigate("/payment", {
+                                state: { shipment_id: shipment_id },
+                              })
+                            }
+                          >
+                            {t("GO_FOR_PAYMENT")}
+                          </Button>
+                        </div>
+                      </Row>
+                    </Form>
+                  </div>
+                </div>
+              ) : (
+                ""
+              )}
             </div>
           </div>
         </div>
       </div>
-      <Alert show={show} handleClose={handleClose} handleShow={handleShow} />
+      <Alert
+        show={show}
+        handleClose={handleClose}
+        handleShow={handleShow}
+        approve={approve}
+        docKey={docKey}
+        shipment_id={shipment_id}
+        handleGetCustomDetail={handleGetCustomDetail}
+      />
       <div>
         <Footer />
       </div>

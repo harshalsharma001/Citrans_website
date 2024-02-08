@@ -27,6 +27,7 @@ import CustomsDetail from "../appComponent/Customs/CustomsDetail";
 import PaymentDetail from "../appComponent/Customs/PaymentDetail";
 import TransportationSubmit from "../appComponent/Transportation/TransportationSubmit";
 import Dashboard from "../appComponent/Dashboard/Dashboard";
+
 import { USER_TYPE } from "../Utils/Constants";
 
 export const Router = () => {
@@ -70,6 +71,11 @@ export const Router = () => {
           exact
           path="/inventory"
           element={<PrivateRoute>{<InventoryList />}</PrivateRoute>}
+        />
+        <Route
+          exact
+          path="/payment"
+          element={<PrivateRoute>{<PaymentDetail />}</PrivateRoute>}
         />
         {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
           <Route

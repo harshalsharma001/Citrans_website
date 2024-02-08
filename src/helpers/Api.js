@@ -451,6 +451,53 @@ class CitransApi {
     return res;
   }
 
+  // ------------APPROVE DOC CUSTOM DETAIL  DATA------------
+  static async approveDocument(authToken, data, id) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(
+      `/customs/${id}/changeDocumentStatus`,
+      data,
+      "put",
+      header
+    );
+    return res;
+  }
+
+  // ------------GENERATE BILL------------
+  static async generateBill(authToken, data, id) {
+    let header = { "access-token": `${authToken}` };
+    let res = await this.request(
+      `/customs/${id}/paymentDetails`,
+      data,
+      "post",
+      header
+    );
+    return res;
+  }
+
+  // ------------GET TRANSPORT LIST  DATA------------
+  static async getTransportList(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/transportation?page_no=${pageNumber}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async searchTransportList(authToken, searchKey) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/transportation?search=${searchKey}`,
+      {},
+      "get",
+      header
+    );
+    return res;
+  }
+
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };

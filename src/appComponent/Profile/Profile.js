@@ -235,7 +235,7 @@ function Profile() {
   };
 
   const formateContact = (code, phone) => {
-    const number = `${code} ${phone.slice(code.length - 1).trim()}`;
+    const number = `${code} ${phone?.slice(code.length - 1).trim()}`;
     return number;
   };
 
@@ -252,19 +252,26 @@ function Profile() {
           <div className="PageContent">
             <div className="PageContentHead">
               <h3>{t("PROFILE")}</h3>
+
               {key === "second" && (
-                <div
-                  onClick={() => setShowaddMore(true)}
-                  className="ContentAddBtn"
-                >
-                  <Icon
-                    icon="octicon:feed-plus-16"
-                    color="white"
-                    width="22"
-                    height="22"
-                  />
-                  <span>{t("ADD_MORE")}</span>
-                </div>
+                <React.Fragment>
+                  {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
+                    <div
+                      onClick={() => setShowaddMore(true)}
+                      className="ContentAddBtn"
+                    >
+                      <Icon
+                        icon="octicon:feed-plus-16"
+                        color="white"
+                        width="22"
+                        height="22"
+                      />
+                      <span>{t("ADD_MORE")}</span>
+                    </div>
+                  ) : (
+                    ""
+                  )}
+                </React.Fragment>
               )}
             </div>
             <div className="ContentBody">
@@ -286,16 +293,22 @@ function Profile() {
                           {t("BASIC_INFORMATION")}
                         </Nav.Link>
                       </Nav.Item>
-                      <Nav.Item>
-                        <Nav.Link
-                          className={`${styles.profileTabsLink} ${
-                            key === "second" ? styles.profileTabsLinkActive : ""
-                          } `}
-                          eventKey="second"
-                        >
-                          {t("ACCOUNT_EMAIL")}
-                        </Nav.Link>
-                      </Nav.Item>
+                      {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
+                        <Nav.Item>
+                          <Nav.Link
+                            className={`${styles.profileTabsLink} ${
+                              key === "second"
+                                ? styles.profileTabsLinkActive
+                                : ""
+                            } `}
+                            eventKey="second"
+                          >
+                            {t("ACCOUNT_EMAIL")}
+                          </Nav.Link>
+                        </Nav.Item>
+                      ) : (
+                        ""
+                      )}
 
                       {/* UPLOAD_SIGNATURE */}
                       {userDetail.user_type !== USER_TYPE.IS_STAFF ? (

@@ -293,6 +293,9 @@
   width: 25%;
   text-align: right;
 }
+.transportationFields {
+  padding: 8px 22px;
+}
 .productBox2 {
   display: flex;
   width: 94%;
@@ -337,7 +340,7 @@
 .documentUploaded {
   display: flex;
   height: 100%;
-  width: 70%;
+
   align-items: center;
   justify-content: space-around;
   font-family: Poppins;
@@ -347,6 +350,8 @@
   letter-spacing: 0em;
   text-align: left;
   margin-left: 2%;
+  cursor: pointer;
+  margin-right: 5%;
 }
 .warning {
   color: #e8112d;

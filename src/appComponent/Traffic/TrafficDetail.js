@@ -16,7 +16,7 @@ import FileImg from "../../Assests/Images/Rectangle56.png";
 import DateImg from "../../Assests/Images/DateImg.svg";
 import RightImg from "../../Assests/Images/RightImg.svg";
 import CrossImg from "../../Assests/Images/CrossImg.svg";
-
+import { Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import CitransApi from "../../helpers/Api";
 import { STATUS_CODES } from "../../Utils/StatusCode";
@@ -25,6 +25,11 @@ import Toster from "../../Utils/Toster";
 import Loader from "../../Common/LoadingSpinner";
 import { useDispatch, useSelector } from "react-redux";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
+import {
+  ShippingClerks,
+  companyOptions,
+  verificationDeposits,
+} from "../../mockData";
 
 function TrafficDetail() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
@@ -472,7 +477,18 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_0")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_0")}
+
+                          {document?.commercial_invoice_approve_status === 1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {commercialInvoice ? (
                         <div
@@ -561,7 +577,17 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_1")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_1")}
+                          {document?.packing_list_approve_status === 1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {packingList ? (
                         <div
@@ -647,7 +673,17 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_2")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_2")}
+                          {document?.permit_approve_status === 1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {permit ? (
                         <div
@@ -736,7 +772,17 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_3")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_3")}
+                          {document?.bl_of_booking_approve_status === 1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {blOrBooking ? (
                         <div
@@ -827,7 +873,17 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_4")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_4")}
+                          {document?.bl_of_shipment_approve_status === 1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {blShipment ? (
                         <div
@@ -918,7 +974,18 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_5")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_5")}
+                          {document?.certificates_of_origin_approve_status ===
+                          1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {certification ? (
                         <div
@@ -1011,7 +1078,17 @@ function TrafficDetail() {
                       )}
 
                       <div className={styles.documentName}>
-                        <div>{t("DOCUMENT_ARR_6")}</div>
+                        <div>
+                          {t("DOCUMENT_ARR_6")}
+                          {document?.other_documents_approve_status === 1 ? (
+                            <div style={{ fontSize: "10px", color: "green" }}>
+                              {" "}
+                              approved{" "}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
                       </div>
                       {otherDoc ? (
                         <div

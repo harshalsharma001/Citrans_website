@@ -297,14 +297,14 @@ function InventoryModal({
           response.data.code == STATUS_CODES.VALIDATION_ERROR
         ) {
           Toster(response.data.message, "error");
-          handleGetInventoryList(pageNumber);
-          setSearchKey("");
-          handleClose();
+          // handleGetInventoryList(pageNumber);
+          // setSearchKey("");
+          // handleClose();
         } else {
           Toster(t(ResponseCode), "error");
-          handleGetInventoryList(pageNumber);
-          setSearchKey("");
-          handleClose();
+          // handleGetInventoryList(pageNumber);
+          // setSearchKey("");
+          // handleClose();
         }
       }
     });

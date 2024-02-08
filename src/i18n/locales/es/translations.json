@@ -60,6 +60,7 @@
   "WELCOME_TO_CITRANS": "Bienvenido a CITRANS",
   "SUNDAY_CLOSED": "Cerrado los domingos",
   "MON-SAT": "Lun-Sáb",
+  "GENERATE_BILL": "Factura generada",
   "EMAIL": "Correo electrónico",
   "CALL_US": "Llámanos",
   "BEST_LOGISTIC_OFFER": "Somos la mejor oferta logística",
@@ -199,6 +200,7 @@
   "ENTER_PIN": "Ingrese PIN",
   "ENTER_QUOTATION": "Ingrese cotización",
   "ENTER_INVOICE": "Ingrese factura a pagar",
+  "FIELD_IS_REQUIRED": "Se requiere campo",
   "ARR_0": "Aduanas",
   "ARR_1": "Depósito de verificación",
   "ARR_2": "Empleado de envío",
@@ -352,13 +354,16 @@
 
   "LOGOUT_SUCCESSFULLY": "Cerrar sesión exitosamente.",
   "ORDER_DELETED": "Orden eliminada exitosamente.",
-
+  "ARE_YOU_SURE_TO_APPROVE_DOC": "¿Estás segura de aprobar el documento?",
+  "ARE_YOU_SURE_TO_CANCEL_DOC": "¿Estás segura de cancelar el documento?",
   "INVALID_FILE_EXTENSION": "Extensión de archivo no válida.",
   "DOCUMENT_REQUIRED": "Documento requerido.",
-  "SHIPMENT_DOC_STATUS_ALREADY_EXIST_IN_DB": "El estado del documento de envío ya existe en la base de datos.",
-
+  "SHIPMENT_DOC_STATUS_ALREADY_EXIST_IN_DB": "Estado del documento de pago ya aprobado.",
+  "DOCUMENT_STATUS_UPDATED": "Estado del documento actualizado",
   "NO_RESULT_FOUND": "No se han encontrado resultados",
   "CONTAINER_ALREADY_ADDED": "Contenedor ya asignado a otro envío",
+  "DOCUMENT_APPROVED": "documento aprobado",
+  "DOCUMENT_CANCEL": "documento cancelado",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 

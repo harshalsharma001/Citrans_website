@@ -278,9 +278,7 @@ function StaffList() {
                   );
                 })}
 
-              {staffList.length == 0 ? (
-                <div>{t("RESULT_NOT_FOUND")}</div>
-              ) : null}
+              {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
               {searchKey === "" ? (
                 <div className={styles.tableDetail}>
                   <div className={styles.totalRecord}>
