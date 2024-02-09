@@ -319,7 +319,7 @@
   "SEARCH_BY_EMAIL_NAME": "Buscar por nombre, correo electrónico o contacto",
   "SEARCH_BY_ORDER_ID_AND_NUMBER": "Buscar por ID de pedido y número de pedido",
   "SEARCH_BY_EMAIL_NAME_LOCATION": "Buscar por nombre, correo electrónico o ubicación",
-
+  "PRODUCT_EXIST": "El producto ya existe",
   "SESSION_EXPIRED": "Sesión expirada. Por favor inicie sesión nuevamente.",
   "SEARCH_BY_ORDER_NO_CUSTOM_ORDER_ID": "Buscar por número de pedido e ID de pedido",
   "USER_NOT_VALID": "Usuario no válida",

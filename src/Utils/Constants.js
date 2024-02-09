@@ -69,4 +69,5 @@ export const DOCUMENT_KEY = [
 export const DOCUMENT_APPROVE = {
   APPROVE: 1,
   CANCEL: 2,
+  ALL_DOC_UPLOADED: 4,
 };

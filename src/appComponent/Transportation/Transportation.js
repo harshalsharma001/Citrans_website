@@ -135,7 +135,11 @@ export default function Transportation() {
                 return (
                   <div key={index}>
                     <div
-                      onClick={() => navigate("/transportation-details")}
+                      onClick={() =>
+                        navigate("/transportation-details", {
+                          state: { shipment_id: item.shipment_id },
+                        })
+                      }
                       className={styles.transportCard}
                     >
                       <div className={styles.transportCardHead}>

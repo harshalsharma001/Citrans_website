@@ -356,11 +356,13 @@ function CustomsDetail() {
                                 <p className={styles.docname}>
                                   {t(doc.doc_name)}
                                 </p>
-                                {documents?.[doc.status_name] === 1 ? (
+                                {documents?.[doc.status_name] ===
+                                DOCUMENT_APPROVE.APPROVE ? (
                                   <p className={styles.docApprove}>
                                     {t("DOCUMENT_APPROVED")}
                                   </p>
-                                ) : documents?.[doc.status_name] === 2 ? (
+                                ) : documents?.[doc.status_name] ===
+                                  DOCUMENT_APPROVE.CANCEL ? (
                                   <p className={styles.docCancel}>
                                     {t("DOCUMENT_CANCEL")}
                                   </p>
@@ -373,7 +375,8 @@ function CustomsDetail() {
                             <div className={styles.status}>
                               {/* CANCEL DOCUMENT */}
 
-                              {documents?.[doc.status_name] === 2 ? (
+                              {documents?.[doc.status_name] ===
+                              DOCUMENT_APPROVE.CANCEL ? (
                                 <div className={styles.imgSet}>
                                   <img
                                     src={CrossImg}
@@ -381,7 +384,8 @@ function CustomsDetail() {
                                     height="32px"
                                   ></img>
                                 </div>
-                              ) : documents?.[doc.status_name] === 1 ? (
+                              ) : documents?.[doc.status_name] ===
+                                DOCUMENT_APPROVE.APPROVE ? (
                                 <div className={styles.imgSet}>
                                   <img
                                     src={RightImg}
@@ -434,7 +438,7 @@ function CustomsDetail() {
                 </Row>
               </div>
 
-              {detail?.shipment_status === 4 ? (
+              {detail?.shipment_status === DOCUMENT_APPROVE.ALL_DOC_UPLOADED ? (
                 <div className={styles.transportationFields}>
                   <div className="transportationFields">
                     <Form>
