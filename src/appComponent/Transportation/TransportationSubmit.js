@@ -19,7 +19,13 @@ import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 import CitransApi from "../../helpers/Api";
 import Loader from "../../Common/LoadingSpinner";
 import { useForm } from "react-hook-form";
-import { validationSchema } from "../../Common/ValidationSchema";
+// import { validationSchema } from "../../Common/ValidationSchema";
+import { validation } from "./validation";
+import { useDispatch, useSelector } from "react-redux";
+import { STATUS_CODES } from "../../Utils/StatusCode";
+import { userLogoutClear } from "../../Redux/Slices/userSlice";
+import Toster from "../../Utils/Toster";
+import { STATUS_MSG } from "../../Utils/StatusMsg";
 
 export default function TransportationSubmit() {
   const { register, handleSubmit, setValue, formState, reset, control } =
@@ -28,8 +34,13 @@ export default function TransportationSubmit() {
     });
   const { t } = useTranslation();
   const location = useLocation();
+  const dispatch = useDispatch();
 
   const navigate = useNavigate();
+
+  const [phone1, setphone1] = useState("");
+  const [phone2, setphone2] = useState("");
+  const isAuthenticated = useSelector((state) => state.user.userToken);
 
   const metaDataApiKey = `${MetaDetaKey.TRANSPORT_RECEIVER},${MetaDetaKey.TRANSPORT_DRIVER},${MetaDetaKey.TRANSPORTATION_COMPANY},${MetaDetaKey.KEY_FOR_LOCATION}`;
 
@@ -58,7 +69,49 @@ export default function TransportationSubmit() {
     getMetaData();
   }, []);
 
-  const handlePayment = (formdata) => {};
+  const handlePayment = (formData) => {
+    let postData = new FormData();
+
+    postData.append("first_phone_dial_code", "+91");
+    postData.append("first_phone_number", phone1);
+    postData.append("second_phone_dial_code", "+91");
+    postData.append("second_phone_number", phone2);
+    postData.append("meta_transportation_company_name", formData.companyName);
+    postData.append("meta_transportation_driver_name", formData.driverName);
+    postData.append("meta_transportation_receiver_name", formData.receiverName);
+    postData.append("meta_location", formData.location);
+    postData.append("vehicle_license_plate", formData.vehicleLicence);
+    postData.append("vehicle_label", formData.vehicleLable);
+    postData.append("delivery_date", formData.deliveryDate);
+
+    if (phone1?.length < 5 || phone2?.length < 5) {
+      Toster(t("Phone number should be min 5 digit."), "error");
+    } else {
+      setIsloading(true);
+      let res = CitransApi.saveTransportationDetails(
+        isAuthenticated,
+        shipment_id,
+        postData
+      );
+
+      res.then((data) => {
+        setIsloading(false);
+        if (data?.code == STATUS_CODES.INVALID_TOKEN) {
+          dispatch(userLogoutClear());
+          Toster(t("SESSION_EXPIRED"), "error");
+        } else {
+          const ResponseCode = STATUS_MSG[data.data?.code];
+          if (data?.code == STATUS_CODES.SUCCESS) {
+            Toster("Transportation details saved successfully!", "success");
+            navigate("/dashboard");
+            reset();
+          } else {
+            Toster(t(ResponseCode), "error");
+          }
+        }
+      });
+    }
+  };
 
   return (
     <section>
@@ -86,7 +139,10 @@ export default function TransportationSubmit() {
                   <Row>
                     <Col lg={6}>
                       <Form.Group className="LoginInput">
-                        <Form.Select>
+                        <Form.Select
+                          {...register("companyName", validation.companyName)}
+                          isInvalid={!!formState.errors.companyName}
+                        >
                           <option value="" disabled selected>
                             {t("SELECT_COMPANY_NAME")}
                           </option>
@@ -98,6 +154,9 @@ export default function TransportationSubmit() {
                             );
                           })}
                         </Form.Select>
+                        <Form.Control.Feedback type="invalid">
+                          {t(formState.errors.companyName?.message)}
+                        </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
                     <Col lg={6}>
@@ -106,13 +165,16 @@ export default function TransportationSubmit() {
                           country={"us"}
                           // value={phone}
                           placeholder={t("ENTER_TELEPHONE_NO")}
-                          onChange={(phone) => console.log({ phone })}
+                          onChange={(phone) => setphone1(phone)}
                         />
                       </Form.Group>
                     </Col>
                     <Col lg={6}>
                       <Form.Group className="LoginInput">
-                        <Form.Select>
+                        <Form.Select
+                          {...register("driverName", validation.driverName)}
+                          isInvalid={!!formState.errors.driverName}
+                        >
                           <option value="" disabled selected>
                             {t("SELECT_DRIVER_NAME")}
                           </option>
@@ -124,6 +186,9 @@ export default function TransportationSubmit() {
                             );
                           })}
                         </Form.Select>
+                        <Form.Control.Feedback type="invalid">
+                          {t(formState.errors.driverName?.message)}
+                        </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
                     <Col lg={6}>
@@ -132,7 +197,7 @@ export default function TransportationSubmit() {
                           country={"in"}
                           // value={phone}
                           placeholder={t("ENTER_TELEPHONE_NO")}
-                          onChange={(phone) => console.log({ phone })}
+                          onChange={(phone) => setphone2(phone)}
                         />
                       </Form.Group>
                     </Col>
@@ -140,18 +205,17 @@ export default function TransportationSubmit() {
                       <Form.Group className="LoginInput">
                         <Form.Control
                           type="text"
-                          name="order"
+                          // name="order"
                           placeholder={t("ENTER_VEHICLE_LICENSE_PLATE")}
                           autoComplete="off"
                           {...register(
-                            "Registered_user_company",
-                            validationSchema.Registered_user_company
+                            "vehicleLicence",
+                            validation.vehicleLicence
                           )}
-                          required
-                          isInvalid={!!formState.errors.Registered_user_company}
+                          isInvalid={!!formState.errors.vehicleLicence}
                         />
                         <Form.Control.Feedback type="invalid">
-                          {t(formState.errors.Registered_user_company?.message)}
+                          {t(formState.errors.vehicleLicence?.message)}
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
@@ -159,18 +223,14 @@ export default function TransportationSubmit() {
                       <Form.Group className="LoginInput">
                         <Form.Control
                           type="text"
-                          name="order"
+                          // name="order"
                           placeholder={t("ENTER_VEHICLE_LABEL")}
                           autoComplete="off"
-                          {...register(
-                            "VehicleLable",
-                            validationSchema.VehicleLable
-                          )}
-                          required
-                          isInvalid={!!formState.errors.VehicleLable}
+                          {...register("vehicleLable", validation.vehicleLable)}
+                          isInvalid={!!formState.errors.vehicleLable}
                         />
                         <Form.Control.Feedback type="invalid">
-                          {t(formState.errors.VehicleLable?.message)}
+                          {t(formState.errors.vehicleLable?.message)}
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
@@ -178,16 +238,23 @@ export default function TransportationSubmit() {
                       <Form.Group>
                         <Form.Control
                           type="date"
-                          name="order"
                           placeholder={t("SELECT_DELIVERY_DATE")}
                           autoComplete="off"
                           style={{ height: "50px", color: "#828282" }}
+                          {...register("deliveryDate", validation.deliveryDate)}
+                          isInvalid={!!formState.errors.deliveryDate}
                         />
+                        <Form.Control.Feedback type="invalid">
+                          {t(formState.errors.deliveryDate?.message)}
+                        </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
                     <Col lg={6}>
                       <Form.Group className="LoginInput">
-                        <Form.Select>
+                        <Form.Select
+                          {...register("receiverName", validation.receiverName)}
+                          isInvalid={!!formState.errors.receiverName}
+                        >
                           <option value="" disabled selected>
                             {t("SELECT_RECEIVER_NAME")}
                           </option>
@@ -199,11 +266,17 @@ export default function TransportationSubmit() {
                             );
                           })}
                         </Form.Select>
+                        <Form.Control.Feedback type="invalid">
+                          {t(formState.errors.receiverName?.message)}
+                        </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
                     <Col lg={6}>
                       <Form.Group className="LoginInput">
-                        <Form.Select>
+                        <Form.Select
+                          {...register("location", validation.location)}
+                          isInvalid={!!formState.errors.location}
+                        >
                           <option value="" disabled selected>
                             {t("SELECT_LOCATION")}
                           </option>
@@ -215,6 +288,9 @@ export default function TransportationSubmit() {
                             );
                           })}
                         </Form.Select>
+                        <Form.Control.Feedback type="invalid">
+                          {t(formState.errors.location?.message)}
+                        </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
                     <div className="transportationButton">

@@ -9,7 +9,7 @@ import { Button, Col, Form, Row, Stack } from "react-bootstrap";
 import FileImg from "../../Assests/Images/Rectangle56.png";
 import DateImg from "../../Assests/Images/DateImg.svg";
 import RightImg from "../../Assests/Images/RightImg.svg";
-import { DOCUMENT_KEY } from "../../Utils/Constants";
+import { DOCUMENT_KEY, SHIPMENT_STATUS } from "../../Utils/Constants";
 import { DOCUMENT_APPROVE } from "../../Utils/Constants";
 import CrossImg from "../../Assests/Images/CrossImg.svg";
 import {
@@ -481,9 +481,11 @@ export default function TransportationDetails() {
                 <div className="transportationFields">
                   <Row>
                     <div className="transportationButton">
-                      <Button onClick={() => goForTransportation()}>
-                        {t("GO_FOR_TRANSPORTATION")}
-                      </Button>
+                      {detail.shipment_status !== SHIPMENT_STATUS.DELIVERED && (
+                        <Button onClick={() => goForTransportation()}>
+                          {t("GO_FOR_TRANSPORTATION")}
+                        </Button>
+                      )}
                     </div>
                   </Row>
                 </div>
