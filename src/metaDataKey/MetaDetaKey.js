@@ -12,4 +12,7 @@ export const MetaDetaKey = {
   CONSOLIDATING_COMPANY: "consolidating_shipping_company",
   VERIFICATION_DEPOSIT: "verification_deposit",
   SHIPPING_CLERK: "shipping_clerk",
+  TRANSPORTATION_COMPANY: "transportation_company_name",
+  TRANSPORT_DRIVER: "transportation_driver_name",
+  TRANSPORT_RECEIVER: "transportation_receiver_name",
 };

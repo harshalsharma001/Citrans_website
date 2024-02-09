@@ -590,4 +590,23 @@ export const validationSchema = {
   ChassisCurrency: {
     required: "Please select currency",
   },
+
+  VehicleLicence: {
+    required: "Please prove vehicle license plate",
+
+    maxLength: {
+      value: 20,
+      message: "Vehicle license plate must be less than 20 characters",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  VehicleLable: {
+    required: "Please prove vehicle label",
+
+    maxLength: {
+      value: 20,
+      message: "Vehicle label plate must be less than 20 characters",
+    },
+    ...sanitizeHtmlTags(),
+  },
 };

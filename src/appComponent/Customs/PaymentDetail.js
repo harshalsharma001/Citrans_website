@@ -477,7 +477,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "10px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -499,7 +499,7 @@ function CustomsDetail() {
                           aria-label="Default select example"
                           className="border-0"
                           style={{
-                            width: "88px",
+                            width: "107px",
                             height: "52px",
                             paddingRight: "0.5rem",
                             flex: "0.5",
@@ -513,7 +513,7 @@ function CustomsDetail() {
                           isInvalid={!!formState.errors.CustomCurrency}
                         >
                           <option value="" defaultValue>
-                            $
+                            Currency
                           </option>
                           {orderCurrency.map((val, index) => (
                             <option key={index} value={val.value_code}>
@@ -537,7 +537,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -560,7 +560,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -586,7 +586,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -643,7 +643,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "10px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -665,7 +665,7 @@ function CustomsDetail() {
                           aria-label="Default select example"
                           className="border-0"
                           style={{
-                            width: "88px",
+                            width: "107px",
                             height: "52px",
                             paddingRight: "0.5rem",
                             flex: "0.5",
@@ -679,7 +679,7 @@ function CustomsDetail() {
                           isInvalid={!!formState.errors.VerificationCurrency}
                         >
                           <option value="" defaultValue>
-                            $
+                            Currency
                           </option>
                           {orderCurrency.map((val, index) => (
                             <option key={index} value={val.value_code}>
@@ -703,7 +703,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -729,7 +729,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -755,7 +755,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -815,7 +815,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "10px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -837,7 +837,7 @@ function CustomsDetail() {
                           aria-label="Default select example"
                           className="border-0"
                           style={{
-                            width: "88px",
+                            width: "107px",
                             height: "52px",
                             paddingRight: "0.5rem",
                             flex: "0.5",
@@ -851,7 +851,7 @@ function CustomsDetail() {
                           isInvalid={!!formState.errors.ShippingClerkCurrency}
                         >
                           <option value="" defaultValue>
-                            $
+                            Currency
                           </option>
                           {orderCurrency.map((val, index) => (
                             <option key={index} value={val.value_code}>
@@ -875,7 +875,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -898,7 +898,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -924,7 +924,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -981,7 +981,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "10px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -1003,7 +1003,7 @@ function CustomsDetail() {
                           aria-label="Default select example"
                           className="border-0"
                           style={{
-                            width: "88px",
+                            width: "107px",
                             height: "52px",
                             paddingRight: "0.5rem",
                             flex: "0.5",
@@ -1017,7 +1017,7 @@ function CustomsDetail() {
                           isInvalid={!!formState.errors.ConsolidatingCurrency}
                         >
                           <option value="" defaultValue>
-                            $
+                            Currency
                           </option>
                           {orderCurrency.map((val, index) => (
                             <option key={index} value={val.value_code}>
@@ -1041,7 +1041,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -1067,7 +1067,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -1093,7 +1093,7 @@ function CustomsDetail() {
                           height: "52px",
                           color: "#828282",
                           fontFamily: "Poppins",
-                          fontSize: "13px",
+                          fontSize: "16px",
                           fontStyle: "normal",
                           fontWeight: "400",
                           lineHeight: "normal",
@@ -1148,7 +1148,7 @@ function CustomsDetail() {
                               height: "52px",
                               color: "#828282",
                               fontFamily: "Poppins",
-                              fontSize: "10px",
+                              fontSize: "16px",
                               fontStyle: "normal",
                               fontWeight: "400",
                               lineHeight: "normal",
@@ -1170,7 +1170,7 @@ function CustomsDetail() {
                             aria-label="Default select example"
                             className="border-0"
                             style={{
-                              width: "88px",
+                              width: "107px",
                               height: "52px",
                               paddingRight: "0.5rem",
                               flex: "0.5",
@@ -1184,7 +1184,7 @@ function CustomsDetail() {
                             isInvalid={!!formState.errors.VaceCurrency}
                           >
                             <option value="" defaultValue>
-                              $
+                              Currency
                             </option>
                             {orderCurrency.map((val, index) => (
                               <option key={index} value={val.value_code}>
@@ -1208,7 +1208,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "13px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -1231,7 +1231,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "13px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -1257,7 +1257,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "13px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -1311,7 +1311,7 @@ function CustomsDetail() {
                               height: "52px",
                               color: "#828282",
                               fontFamily: "Poppins",
-                              fontSize: "10px",
+                              fontSize: "16px",
                               fontStyle: "normal",
                               fontWeight: "400",
                               lineHeight: "normal",
@@ -1333,7 +1333,7 @@ function CustomsDetail() {
                             aria-label="Default select example"
                             className="border-0"
                             style={{
-                              width: "88px",
+                              width: "107px",
                               height: "52px",
                               paddingRight: "0.5rem",
                               flex: "0.5",
@@ -1347,7 +1347,7 @@ function CustomsDetail() {
                             isInvalid={!!formState.errors.ChassisCurrency}
                           >
                             <option value="" defaultValue>
-                              $
+                              Currency
                             </option>
                             {orderCurrency.map((val, index) => (
                               <option key={index} value={val.value_code}>
@@ -1371,7 +1371,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "13px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -1397,7 +1397,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "13px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",
@@ -1423,7 +1423,7 @@ function CustomsDetail() {
                             height: "52px",
                             color: "#828282",
                             fontFamily: "Poppins",
-                            fontSize: "13px",
+                            fontSize: "16px",
                             fontStyle: "normal",
                             fontWeight: "400",
                             lineHeight: "normal",

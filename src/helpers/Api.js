@@ -498,6 +498,13 @@ class CitransApi {
     return res;
   }
 
+  // ------------GET TRANSPORT DETAIL  DATA------------
+  static async getTransportDetail(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/transportation/${id}`, {}, "get", header);
+    return res;
+  }
+
   // ------------FETCH PROFILE DATA------------
   static async getProfileData(authToken, data) {
     let header = { "access-token": ` ${authToken}` };
