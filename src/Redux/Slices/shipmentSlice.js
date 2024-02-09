@@ -5,6 +5,7 @@ let date = new Date().getTime();
 const initialState = {
   shipments: [{ id: date, isSubmitted: false, data: {} }],
   type: "Complete",
+  items: [],
 };
 
 const shipmentSlice = createSlice({
@@ -43,6 +44,28 @@ const shipmentSlice = createSlice({
     updateOrderType: (state, action) => {
       state.type = action.payload;
     },
+
+    setInitialItems: (state, action) => {
+      state.items = action.payload;
+    },
+
+    updateItems: (state, action) => {
+      const { productName, newQuantity } = action.payload;
+      return {
+        ...state,
+        items: state.items.map((item) => {
+          if (item.product_use == productName) {
+            const remainingQuantity =
+              item.product_quantity - Number(newQuantity);
+            return {
+              ...item,
+              remaining_quantity: remainingQuantity,
+            };
+          }
+          return item;
+        }),
+      };
+    },
   },
 });
 
@@ -52,5 +75,7 @@ export const {
   setInitialShipments,
   deleteShipmentById,
   updateOrderType,
+  setInitialItems,
+  updateItems,
 } = shipmentSlice.actions;
 export default shipmentSlice.reducer;
