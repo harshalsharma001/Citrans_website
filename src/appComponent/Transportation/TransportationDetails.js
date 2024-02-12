@@ -481,7 +481,8 @@ export default function TransportationDetails() {
                 <div className="transportationFields">
                   <Row>
                     <div className="transportationButton">
-                      {detail.shipment_status !== SHIPMENT_STATUS.DELIVERED && (
+                      {detail?.shipment_status !==
+                        SHIPMENT_STATUS.DELIVERED && (
                         <Button onClick={() => goForTransportation()}>
                           {t("GO_FOR_TRANSPORTATION")}
                         </Button>
