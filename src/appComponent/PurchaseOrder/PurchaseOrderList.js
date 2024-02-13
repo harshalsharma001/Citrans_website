@@ -24,6 +24,7 @@ import { LanguageContext } from "../../Context/LanguageContext";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import DeleteOrder from "./DeleteOrder.js";
 import { setInitialShipments } from "../../Redux/Slices/shipmentSlice.js";
+import { DownloadPDF } from "./PDFDownload.js";
 
 function PurchaseOrderList() {
   const { setValue } = useForm({
@@ -323,6 +324,7 @@ function PurchaseOrderList() {
         </div>
       </div>
       <div>
+        <DownloadPDF />
         <Footer />
       </div>
       <ConfirmModal

@@ -326,6 +326,8 @@
   "SEARCH_BY_EMAIL_NAME_LOCATION": "Search by name, email or location",
   "SEARCH_BY_ORDER_NO_CUSTOM_ORDER_ID": "Search by order no and order id",
   "USER_NOT_VALID": "User not valid",
+  "INVALID_SHIPMENT_ID": "Invalid shipment id",
+  "TRANSPORTATION_DETAILS_ALREADY_EXISTS": "Transportation details already exists",
   "PRODUCT_EXIST": "Product already exist",
   "SESSION_EXPIRED": "Session expired. Please login again.",
 
