@@ -51,7 +51,7 @@ export default function Shipment({
   const [containerId, setContainerId] = useState();
 
   useEffect(() => {
-    let res = shipmentData.find((ele) => ele.product_use == pro);
+    let res = shipmentData?.find((ele) => ele.product_use == pro);
     setBall(res?.remaining_quantity);
   }, [pro, qun]);
 

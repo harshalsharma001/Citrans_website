@@ -251,14 +251,13 @@ function InventoryModal({
         ...formData,
       };
 
-      handleClose();
+      // handleClose();
     } else if (isView) {
       handleIconClose();
     } else {
       handlePostData(formData);
     }
     // handleClose();
-    reset();
   };
 
   const handlePostData = (formData) => {
@@ -291,6 +290,7 @@ function InventoryModal({
         setIsDatasheetUpload(false);
         setSearchKey("");
         setMsds("");
+        reset();
       } else {
         if (
           response.code == STATUS_CODES.VALIDATION_ERROR ||
@@ -343,6 +343,7 @@ function InventoryModal({
         handleGetInventoryList(pageNumber);
         setSearchKey("");
         handleClose();
+        reset();
       } else {
         if (
           response.code == STATUS_CODES.VALIDATION_ERROR ||
@@ -351,12 +352,12 @@ function InventoryModal({
           Toster(response.data.message, "error");
           handleGetInventoryList(pageNumber);
           setSearchKey("");
-          handleClose();
+          // handleClose();
         } else {
           Toster(t(ResponseCode), "error");
           handleGetInventoryList(pageNumber);
           setSearchKey("");
-          handleClose();
+          // handleClose();
         }
       }
     });

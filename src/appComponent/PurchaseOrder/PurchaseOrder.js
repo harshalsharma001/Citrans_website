@@ -84,8 +84,6 @@ function PurchaseOrder() {
     }
   };
 
-  console.log("purchaseOrderList ", purchaseOrderList);
-
   const handleNotChangeUnit = () => {
     setShowChange(false);
     setValue("Inventory_Unit", inventoryUnit);
@@ -161,9 +159,6 @@ function PurchaseOrder() {
       }
     });
   };
-
-  console.log("inventoryListarr ", inventoryListarr);
-  console.log("selectedItems ", selectedItems);
 
   useEffect(() => {
     fillRandomId();
@@ -449,7 +444,6 @@ function PurchaseOrder() {
   console.log("inventoryCurrency ", inventoryCurrency);
 
   const handleSetInventoryCurrency = (currency) => {
-    console.log("chala");
     const selectedValueCode = currency;
 
     const selectedCurrency = orderCurrency?.find(
@@ -592,7 +586,7 @@ function PurchaseOrder() {
                                               handleCheckboxChange(item)
                                             }
                                           >
-                                            {item.product_use}
+                                            {item.material_reference}
                                             <input
                                               type="checkbox"
                                               checked={selectedItems.some(
@@ -959,7 +953,7 @@ function PurchaseOrder() {
                   </Form.Group>
                 </Col>
 
-                <Col lg={6}>
+                {/* <Col lg={6}>
                   <Form.Group className={styles.LoginInput}>
                     <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
                     <Form.Control
@@ -997,6 +991,29 @@ function PurchaseOrder() {
                     <Form.Control.Feedback type="invalid">
                       {formState.errors.TotalQuantity?.message}
                     </Form.Control.Feedback>
+                  </Form.Group>
+                </Col> */}
+                <Col lg={6}>
+                  <Form.Group className={styles.LoginInput}>
+                    <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
+                    <Form.Control
+                      {...register(
+                        "TotalQuantity",
+                        validationSchema.TotalQuantity
+                      )}
+                      disabled={true}
+                      type="number"
+                      min={1}
+                      step="0.01"
+                      name="ORDER_ID"
+                      placeholder={`${t("ENTER")} ${t("QUANTITY")}`}
+                      onChange={(e) => {
+                        setValue("TotalQuantity", e.target.value, {
+                          shouldValidate: true,
+                        });
+                      }}
+                      style={{ height: "50px" }}
+                    />
                   </Form.Group>
                 </Col>
 
@@ -1036,7 +1053,7 @@ function PurchaseOrder() {
 
                 <Col lg={6}>
                   <Row>
-                    <Col lg={12}>
+                    {/* <Col lg={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("ORDER_AMOUNT")}</Form.Label>
                         <Form.Control
@@ -1071,6 +1088,27 @@ function PurchaseOrder() {
                         <Form.Control.Feedback type="invalid">
                           {formState.errors.OrderAmount?.message}
                         </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col> */}
+
+                    <Col lg={12}>
+                      <Form.Group className="LoginInput">
+                        <Form.Label>{t("ORDER_AMOUNT")}</Form.Label>
+                        <Form.Control
+                          {...register(
+                            "OrderAmount",
+                            validationSchema.OrderAmount
+                          )}
+                          type="number"
+                          disabled={true}
+                          step="0.01"
+                          placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
+                          onChange={(e) => {
+                            setValue("OrderAmount", e.target.value, {
+                              shouldValidate: true,
+                            });
+                          }}
+                        />
                       </Form.Group>
                     </Col>
 

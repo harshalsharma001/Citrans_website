@@ -8,6 +8,8 @@ export const LanguageProvider = ({ children }) => {
     storedLanguage || "en"
   );
   const [selectedItem, setSelectedItem] = useState("");
+  const [generate, setGenerate] = useState(0);
+  const [detail, setDetail] = useState();
 
   const [purchaseOrderList, setPurchaseOrderList] = useState(2);
   const [purchaseOrder_isedit, setPurchaseOrder_isedit] = useState();
@@ -34,6 +36,10 @@ export const LanguageProvider = ({ children }) => {
         setPurchaseOrderList,
         purchaseOrder_isedit,
         setPurchaseOrder_isedit,
+        generate,
+        setGenerate,
+        detail,
+        setDetail,
       }}
     >
       {children}

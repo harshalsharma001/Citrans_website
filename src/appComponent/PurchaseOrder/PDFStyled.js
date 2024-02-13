@@ -5,6 +5,11 @@ export const styles = StyleSheet.create({
     backgroundColor: "#E4E4E4",
     padding: "12px",
   },
+  signatureImage: {
+    width: 50, // Set the desired width
+    height: 20, // Set the desired height
+    marginLeft: 10, // Adjust as needed
+  },
   topHeader: {
     display: "flex",
     flexDirection: "column",
@@ -48,6 +53,7 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     flexDirection: "row",
     fontSize: "12px",
+    width: "100%",
   },
   tableData: {
     display: "flex",
@@ -80,6 +86,17 @@ export const styles = StyleSheet.create({
     height: 1,
     width: "40%",
     backgroundColor: "black",
+  },
+  signatureDate: {
+    fontSize: "20px",
+  },
+  signatureImg: {
+    display: "flex",
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    marginBottom: "-50px",
+    marginTop: "50px",
+    fontSize: "15px",
   },
   bottomText: {
     fontSize: "12px",

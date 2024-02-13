@@ -24,7 +24,7 @@ import { LanguageContext } from "../../Context/LanguageContext";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import DeleteOrder from "./DeleteOrder.js";
 import { setInitialShipments } from "../../Redux/Slices/shipmentSlice.js";
-import { DownloadPDF } from "./PDFDownload.js";
+// import { DownloadPDF } from "./PDFDownload.js";
 
 function PurchaseOrderList() {
   const { setValue } = useForm({
@@ -53,6 +53,8 @@ function PurchaseOrderList() {
   const [totalRecords, setTotalRecords] = useState();
   const [showDelete, setShowDelete] = useState(false);
   const [orderId, setOrderId] = useState();
+
+  const { generate, setGenerate, setDetail } = useContext(LanguageContext);
 
   const handleCloseDelete = () => {
     setShowDelete(false);
@@ -157,6 +159,28 @@ function PurchaseOrderList() {
     });
   };
 
+  const handleGetBill = (order_id) => {
+    console.log("handleGetBill", order_id);
+    setIsloading(true);
+    let res = CitransApi.getOrderBill(isAuthenticated, order_id);
+
+    res.then((data) => {
+      if (
+        data?.code == STATUS_CODES.INVALID_TOKEN ||
+        data?.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        setDetail(data?.data.orderReport);
+        setTimeout(() => {
+          setIsloading(false);
+          setGenerate(!generate);
+        }, 1000);
+      }
+    });
+  };
+
   // console.log("purchaseOrderLists ", purchaseOrderLists);
 
   return (
@@ -229,6 +253,28 @@ function PurchaseOrderList() {
                         </span>
                       </p>
                       <div className={styles.iconsClass}>
+                        {/* <p className={styles.iconsClassReload}>
+                          <Icon
+                            icon="material-symbols:download"
+                            color="#3270a0"
+                            width="24"
+                            height="24"
+                          />
+                        </p> */}
+                        <p
+                          className={styles.iconsClassReload}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleGetBill(item.order_id);
+                          }}
+                        >
+                          <Icon
+                            icon="material-symbols:download"
+                            color="#3270a0"
+                            width="24"
+                            height="24"
+                          />
+                        </p>
                         <p
                           className={styles.iconsClassReload}
                           onClick={(e) => {
@@ -324,7 +370,6 @@ function PurchaseOrderList() {
         </div>
       </div>
       <div>
-        <DownloadPDF />
         <Footer />
       </div>
       <ConfirmModal

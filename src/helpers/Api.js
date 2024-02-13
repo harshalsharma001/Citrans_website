@@ -322,6 +322,13 @@ class CitransApi {
     return res;
   }
 
+  /* ------GET ORDER  BILL API -----*/
+  static async getOrderBill(authToken, id) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(`/order/${id}/reportData`, "", "get", header);
+    return res;
+  }
+
   // ------------ADD STAFF DATA------------
   static async addOrderData(authToken, data) {
     let header = { "access-token": `${authToken}` };
