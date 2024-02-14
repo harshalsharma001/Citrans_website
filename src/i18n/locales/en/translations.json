@@ -319,7 +319,7 @@
   "ORDER_POST": "Order added succesfully.",
   "ORDER_UPDATED": "Order updated succesfully.",
 
-  "SEARCH_FIELD": "Search product name, code and material reference",
+  "SEARCH_FIELD": "Search by product name, code and material reference",
   "SEARCH_BY_ORDER_ID": "Search by company name and orderId",
   "SEARCH_BY_EMAIL_NAME": "Search by name, email, or contact",
   "SEARCH_BY_ORDER_ID_AND_NUMBER": "Search by order id and order number",

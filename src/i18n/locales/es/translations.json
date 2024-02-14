@@ -314,7 +314,7 @@
   "DELETE_SUCCESSFULLY": "Detalle del personal eliminado con éxito",
   "INVENTORY_UPDATE": "Inventario actualizado exitosamente.",
 
-  "SEARCH_FIELD": "Buscar nombre de producto, código y referencia de material",
+  "SEARCH_FIELD": "Búsqueda por nombre de producto, código y referencia de material",
   "SEARCH_BY_ORDER_ID": "Buscar por nombre de empresa e ID de pedido",
   "SEARCH_BY_EMAIL_NAME": "Buscar por nombre, correo electrónico o contacto",
   "SEARCH_BY_ORDER_ID_AND_NUMBER": "Buscar por ID de pedido y número de pedido",
