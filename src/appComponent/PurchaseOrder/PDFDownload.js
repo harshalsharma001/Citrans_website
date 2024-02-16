@@ -144,7 +144,7 @@ const Pdf = ({ detail }) => {
                 <View style={styles.printDate}>
                   <Text>{`${t(
                     "PRINTED_ON"
-                  )} ${formattedDateTime} page. 001`}</Text>
+                  )} ${formattedDateTime}`}</Text>
                 </View>
 
                 <View
@@ -166,12 +166,10 @@ const Pdf = ({ detail }) => {
                   >
                     {/* COMPANY SIGNATURE */}
                     <View style={{ height: "60px", width: "60px" }}>
-                      <Image
-                        // src={imageNew}
-                        // src={imageView}
-                        src={item.company_signature}
-                        style={{ height: "100%", width: "100%", flex: 1 }}
-                      />
+                    <Image
+                          src={`${process.env.REACT_APP_MAIN_BASE_URL}/proxy?url=${item.company_signature}`}
+                          style={{ height: "100%", width: "100%", flex: 1 }}
+                        />
                     </View>
                     <View>
                       <Text style={{ fontSize: "13px" }}>{formatSignDate}</Text>

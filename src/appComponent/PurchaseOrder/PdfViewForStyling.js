@@ -15,8 +15,7 @@ import { Icon } from "@iconify/react";
 import AlertCross from "../../Assests/Images/AlertCross.svg";
 import { LanguageContext } from "../../Context/LanguageContext";
 import imageView from "../../Assests/Images/Rectangle19.png";
-const imageNew =
-  "https://api.citrans.website/profile/signature/va5a19rnalrisjkh9.png";
+// const imageNew =  "https://api.citrans.website/profile/signature/va5a19rnalrisjkh9.png";
 let items = [
   {
     ref: "HD070-GP",
@@ -178,7 +177,7 @@ export const PdfViewForStyling = () => {
                   </View>
                   <View style={styles.thickDivider}></View>
                   <View style={styles.printDate}>
-                    <Text>{`Printed on ${formattedDateTime} page. 001`}</Text>
+                    <Text>{`Printed on ${formattedDateTime}`}</Text>
                   </View>
 
                   <View
@@ -200,7 +199,7 @@ export const PdfViewForStyling = () => {
                     >
                       <View style={{ height: "60px", width: "60px" }}>
                         <Image
-                          src={imageNew}
+                          src={`${process.env.REACT_APP_MAIN_BASE_URL}/proxy?url=${item.company_signature}`}
                           style={{ height: "100%", width: "100%", flex: 1 }}
                         />
                       </View>
