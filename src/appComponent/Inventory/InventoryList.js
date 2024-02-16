@@ -77,15 +77,15 @@ function InventoryList() {
     let res = CitransApi.getInventoryData(isAuthenticated, pageNumber);
     res.then((data) => {
       if (
-        data.code == STATUS_CODES.INVALID_TOKEN ||
-        data.data.code == STATUS_CODES.INVALID_TOKEN
+        data?.code == STATUS_CODES.INVALID_TOKEN ||
+        data?.data.code == STATUS_CODES.INVALID_TOKEN
       ) {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        setInventoryListarr(data.data.inventoryList);
+        setInventoryListarr(data?.data.inventoryList);
         setIsloading(false);
-        setTotalRecords(data.data.count);
+        setTotalRecords(data?.data.count);
       }
     });
   };
@@ -190,7 +190,7 @@ function InventoryList() {
                 </Form.Group>
               </Col>
             </Row>
-            {inventoryListarr.length > 0 ? (
+            {inventoryListarr?.length > 0 ? (
               <>
                 {inventoryListarr?.map((item, index) => {
                   return (
@@ -320,7 +320,7 @@ function InventoryList() {
                 })}
               </>
             ) : null}
-            {inventoryListarr.length === 0 ? <p>no data found</p> : null}
+            {inventoryListarr?.length === 0 ? <p>no data found</p> : null}
             {searchKey === "" ? (
               <div className={styles.tableDetail}>
                 {totalRecords ? (

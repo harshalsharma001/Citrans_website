@@ -30,6 +30,7 @@ import {
   companyOptions,
   verificationDeposits,
 } from "../../mockData";
+import { DOCUMENT_APPROVE } from "../../Utils/Constants";
 
 function TrafficDetail() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
@@ -59,7 +60,7 @@ function TrafficDetail() {
   const daydelivery = deliveridate.getUTCDate();
   const monthdelivery = deliveridate.getUTCMonth() + 1;
   const yeardelivery = deliveridate.getUTCFullYear();
-  const formattedDeliveryDate = `${monthdelivery}/${daydelivery}/${yeardelivery}`;
+  const formattedDeliveryDate = `${daydelivery}/${monthdelivery}/${yeardelivery}`;
 
   // =======FORMAT ETA DATE======
   const originalETADate = detail?.eta_date;
@@ -67,7 +68,7 @@ function TrafficDetail() {
   const dayETA = ETAdate.getUTCDate();
   const monthETA = ETAdate.getUTCMonth() + 1;
   const yearETA = ETAdate.getUTCFullYear();
-  const formattedETADate = `${monthETA}/${dayETA}/${yearETA}`;
+  const formattedETADate = `${dayETA}/${monthETA}/${yearETA}`;
 
   // =======FORMAT ETD DATE======
   const originalETDDate = detail?.etd_date;
@@ -75,7 +76,7 @@ function TrafficDetail() {
   const dayETD = ETDdate.getUTCDate();
   const monthETD = ETDdate.getUTCMonth() + 1;
   const yearETD = ETDdate.getUTCFullYear();
-  const formattedETDDate = `${monthETD}/${dayETD}/${yearETD}`;
+  const formattedETDDate = `${dayETD}/${monthETD}/${yearETD}`;
 
   const handleFileChangeForCommDocs = (event, key) => {
     const file = event.target.files[0];
@@ -436,7 +437,8 @@ function TrafficDetail() {
                 <Row className="gx-1 gy-3">
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.commercial_invoice_approve_status === 1 ? (
+                      {document?.commercial_invoice_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() =>
@@ -480,10 +482,17 @@ function TrafficDetail() {
                         <div>
                           {t("DOCUMENT_ARR_0")}
 
-                          {document?.commercial_invoice_approve_status === 1 ? (
+                          {document?.commercial_invoice_approve_status ===
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.commercial_invoice_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -539,7 +548,8 @@ function TrafficDetail() {
 
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.packing_list_approve_status === 1 ? (
+                      {document?.packing_list_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() =>
@@ -579,10 +589,17 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>
                           {t("DOCUMENT_ARR_1")}
-                          {document?.packing_list_approve_status === 1 ? (
+                          {document?.packing_list_approve_status ===
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.packing_list_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -637,7 +654,8 @@ function TrafficDetail() {
 
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.permit_approve_status === 1 ? (
+                      {document?.permit_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() => window.open(document?.permit_file)}
@@ -675,10 +693,17 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>
                           {t("DOCUMENT_ARR_2")}
-                          {document?.permit_approve_status === 1 ? (
+                          {document?.permit_approve_status ===
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.permit_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -731,7 +756,8 @@ function TrafficDetail() {
 
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.bl_of_booking_approve_status === 1 ? (
+                      {document?.bl_of_booking_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() =>
@@ -774,10 +800,17 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>
                           {t("DOCUMENT_ARR_3")}
-                          {document?.bl_of_booking_approve_status === 1 ? (
+                          {document?.bl_of_booking_approve_status ===
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.bl_of_booking_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -832,7 +865,8 @@ function TrafficDetail() {
 
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.bl_of_shipment_approve_status === 1 ? (
+                      {document?.bl_of_shipment_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() =>
@@ -875,10 +909,17 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>
                           {t("DOCUMENT_ARR_4")}
-                          {document?.bl_of_shipment_approve_status === 1 ? (
+                          {document?.bl_of_shipment_approve_status ===
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.bl_of_shipment_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -933,7 +974,8 @@ function TrafficDetail() {
 
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.certificates_of_origin_approve_status === 1 ? (
+                      {document?.certificates_of_origin_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() =>
@@ -977,10 +1019,16 @@ function TrafficDetail() {
                         <div>
                           {t("DOCUMENT_ARR_5")}
                           {document?.certificates_of_origin_approve_status ===
-                          1 ? (
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.certificates_of_origin_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -1037,7 +1085,8 @@ function TrafficDetail() {
 
                   <Col xs={12} sm={6}>
                     <div className={styles.documentColumn}>
-                      {document?.other_documents_approve_status === 1 ? (
+                      {document?.other_documents_approve_status ===
+                      DOCUMENT_APPROVE.APPROVE ? (
                         <div
                           className={styles.imgSet}
                           onClick={() =>
@@ -1080,10 +1129,17 @@ function TrafficDetail() {
                       <div className={styles.documentName}>
                         <div>
                           {t("DOCUMENT_ARR_6")}
-                          {document?.other_documents_approve_status === 1 ? (
+                          {document?.other_documents_approve_status ===
+                          DOCUMENT_APPROVE.APPROVE ? (
                             <div style={{ fontSize: "10px", color: "green" }}>
                               {" "}
                               approved{" "}
+                            </div>
+                          ) : document?.other_documents_approve_status ===
+                            DOCUMENT_APPROVE.CANCEL ? (
+                            <div style={{ fontSize: "10px", color: "red" }}>
+                              {" "}
+                              rejected. please re upload doc.{" "}
                             </div>
                           ) : (
                             ""
@@ -1138,337 +1194,6 @@ function TrafficDetail() {
                 </Row>
               </div>
             </div>
-
-            {/* THIRD BILL */}
-
-            {/* <div className={styles.billingBox}>
-              <div className={styles.bookingDetail}>
-                <div className={styles.bookingDetailLeft}>
-                  <div className={styles.BLorbooking}>
-                    <p>{t("BL_OR_BOOKING")} : ATR546</p>
-                  </div>
-
-                  <Stack direction="horizontal" gap={1}>
-                    <p className={styles.BLorbooking_key}>{t("POL")} :</p>
-                    <p className={styles.BLorbooking_value}>HELLO</p>
-                  </Stack>
-                  <Stack direction="horizontal" gap={1}>
-                    <p className={styles.BLorbooking_key}>{t("VESSEL")} : </p>
-                    <p className={styles.BLorbooking_value}>demo</p>
-                  </Stack>
-                  <Stack direction="horizontal" gap={1}>
-                    <p className={styles.BLorbooking_key}>
-                      {t("DELEVERY_DATE")} :{" "}
-                    </p>
-                    <p className={styles.BLorbooking_value}>12/12/23</p>
-                    <img
-                      src={DateImg}
-                      width="14px"
-                      height="14px"
-                      className={styles.bookingDetailRightFlexImgLeft}
-                    ></img>
-                  </Stack>
-                  <Stack direction="horizontal" gap={1}>
-                    <p className={styles.BLorbooking_key}>{t("ETA_DATE")} :</p>
-                    <p className={styles.BLorbooking_value}>12/12/23</p>
-                    <img
-                      src={DateImg}
-                      width="14px"
-                      height="14px"
-                      className={styles.bookingDetailRightFlexImgLeft}
-                    ></img>
-                  </Stack>
-                </div>
-
-                <div className={styles.bookingDetailRight}>
-                  <div className={styles.bookingDetailRightFlex}>
-                    <p className={styles.BLorbooking_key}>
-                      {t("QUANTITY_OF_CONTAINERS")} :
-                    </p>
-                    <p className={styles.BLorbooking_value_right}> 58</p>
-                  </div>
-
-                  <div className={styles.bookingDetailRightFlex}>
-                    <p className={styles.BLorbooking_key}>
-                      {t("SHIPPING_LINE")} :
-                    </p>
-                    <p className={styles.BLorbooking_value_right}>New</p>
-                  </div>
-
-                  <div className={styles.bookingDetailRightFlex}>
-                    <p className={styles.BLorbooking_key}>{t("ETD_DATE")} :</p>
-                    <p className={styles.BLorbooking_value_right}>12/12/23</p>
-                    <img
-                      src={DateImg}
-                      width="14px"
-                      height="14px"
-                      className={styles.bookingDetailRightFlexImgRight}
-                    ></img>
-                  </div>
-
-                  <div className={styles.bookingDetailRightFlex}>
-                    <p className={styles.BLorbooking_key}> {t("POD")} : </p>
-                    <p className={styles.BLorbooking_value_right}>demo</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.devider}></div>
-
-              <div className={styles.container_holds_product}>
-                <div className={styles.productBox}>
-                  <div className={styles.productId1}>
-                    <p>ARTYE456324</p>
-                  </div>
-                  <div className={styles.productId2}>
-                    <Stack direction="horizontal" gap={2}>
-                      <p className={styles.BLorbooking_key}>Batch No. </p>
-                      <p className={styles.BLorbooking_value}>53635RE</p>
-                    </Stack>
-                  </div>
-                  <div className={styles.productId3}>
-                    <Stack direction="horizontal" gap={2}>
-                      <p className={styles.BLorbooking_key}>{t("LOCATION")}</p>
-                      <p className={styles.BLorbooking_value}>
-                        CDRT. Park street America
-                      </p>
-                    </Stack>
-                  </div>
-                </div>
-
-                <div className={styles.productBox2}>
-                  <div className={styles.booking}>
-                    <p className={styles.productTitle}>
-                      {t("BL_OR_BOOKING")} 1
-                    </p>
-                  </div>
-                  <div className={styles.quantity}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("QUANTITY")})
-                    </p>
-                    <p className={styles.productTitle}>200kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("BALANCE")})
-                    </p>
-                    <p className={styles.productTitle}>10kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>{t("ORDER_ID")}</p>
-                    <p className={styles.productTitle}>TRYG4534</p>
-                  </div>
-                 
-                </div>
-
-                <div className={styles.devider}></div>
-
-                <div className={styles.productBox2}>
-                  <div className={styles.booking}>
-                    <p className={styles.productTitle}>
-                      {t("BL_OR_BOOKING")} 1
-                    </p>
-                  </div>
-                  <div className={styles.quantity}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("QUANTITY")})
-                    </p>
-                    <p className={styles.productTitle}>200kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("BALANCE")})
-                    </p>
-                    <p className={styles.productTitle}>10kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>{t("ORDER_ID")}</p>
-                    <p className={styles.productTitle}>TRYG4534</p>
-                  </div>
-                
-                </div>
-
-                <div className={styles.devider}></div>
-
-                <div className={styles.productBox2}>
-                  <div className={styles.booking}>
-                    <p className={styles.productTitle}>
-                      {t("BL_OR_BOOKING")} 1
-                    </p>
-                  </div>
-                  <div className={styles.quantity}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("QUANTITY")})
-                    </p>
-                    <p className={styles.productTitle}>200kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("BALANCE")})
-                    </p>
-                    <p className={styles.productTitle}>10kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>{t("ORDER_ID")}</p>
-                    <p className={styles.productTitle}>TRYG4534</p>
-                  </div>
-                  
-                </div>
-              </div>
-
-              <div className={styles.devider}></div>
-
-              <div className={styles.container_holds_product}>
-                <div className={styles.productBox}>
-                  <div className={styles.productId1}>
-                    <p>UYRTYE456324</p>
-                  </div>
-                  <div className={styles.productId2}>
-                    <Stack direction="horizontal" gap={2}>
-                      <p className={styles.BLorbooking_key}>Batch No. </p>
-                      <p className={styles.BLorbooking_value}>53635RE</p>
-                    </Stack>
-                  </div>
-                  <div className={styles.productId3}>
-                    <Stack direction="horizontal" gap={2}>
-                      <p className={styles.BLorbooking_key}>{t("LOCATION")}</p>
-                      <p className={styles.BLorbooking_value}>
-                        CDRT. Park street America
-                      </p>
-                    </Stack>
-                  </div>
-                </div>
-
-                <div className={styles.productBox2}>
-                  <div className={styles.booking}>
-                    <p className={styles.productTitle}>
-                      {t("BL_OR_BOOKING")} 1
-                    </p>
-                  </div>
-                  <div className={styles.quantity}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("QUANTITY")})
-                    </p>
-                    <p className={styles.productTitle}>200kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("BALANCE")})
-                    </p>
-                    <p className={styles.productTitle}>10kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>{t("ORDER_ID")}</p>
-                    <p className={styles.productTitle}>TRYG4534</p>
-                  </div>
-                 
-                </div>
-
-                <div className={styles.devider}></div>
-
-                <div className={styles.productBox2}>
-                  <div className={styles.booking}>
-                    <p className={styles.productTitle}>
-                      {t("BL_OR_BOOKING")} 1
-                    </p>
-                  </div>
-                  <div className={styles.quantity}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("QUANTITY")})
-                    </p>
-                    <p className={styles.productTitle}>200kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("BALANCE")})
-                    </p>
-                    <p className={styles.productTitle}>10kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>{t("ORDER_ID")}</p>
-                    <p className={styles.productTitle}>TRYG4534</p>
-                  </div>
-                 
-                </div>
-
-                <div className={styles.devider}></div>
-
-                <div className={styles.productBox2}>
-                  <div className={styles.booking}>
-                    <p className={styles.productTitle}>
-                      {t("BL_OR_BOOKING")} 1
-                    </p>
-                  </div>
-                  <div className={styles.quantity}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("QUANTITY")})
-                    </p>
-                    <p className={styles.productTitle}>200kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>
-                      {t("PRODUCT")} 1 ({t("BALANCE")})
-                    </p>
-                    <p className={styles.productTitle}>10kg</p>
-                  </div>
-                  <div className={styles.balance}>
-                    <p className={styles.productQuantity}>{t("ORDER_ID")}</p>
-                    <p className={styles.productTitle}>TRYG4534</p>
-                  </div>
-                 
-                </div>
-              </div>
-
-              <div className={styles.devider}></div>
-
-              <div className={styles.documentHolder}>
-                <div className={styles.documentHeadind}>
-                  <p>{t("ANNEX_DOCUMENTS")}</p>
-                </div>
-                <Row className="gx-1 gy-3">
-                  {documents_arr.slice(0, 4).map((doc, index) => {
-                    return (
-                      <Col xs={12} sm={6} key={index}>
-                        <div className={styles.documentColumn}>
-                          <div className={styles.imgSet}>
-                            <img src={FileImg} width="50px" height="50px"></img>
-                          </div>
-                          <div className={styles.documentName}>
-                            {doc !== t("DOCUMENT_ARR_1") ? (
-                              <div>
-                                <div>{doc}</div>
-                              </div>
-                            ) : (
-                              <div>
-                                <div>{doc}</div>
-                                <div className={styles.warning}>
-                                  {t("IMAGE_SIZE_IS_LARGE")}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                          <div className={styles.imgSet}>
-                            {doc === t("DOCUMENT_ARR_1") ? (
-                              <img
-                                src={CrossImg}
-                                width="32px"
-                                height="32px"
-                              ></img>
-                            ) : (
-                              <img
-                                src={RightImg}
-                                width="32px"
-                                height="32px"
-                              ></img>
-                            )}
-                          </div>
-                        </div>
-                      </Col>
-                    );
-                  })}
-                </Row>
-              </div>
-            </div> */}
           </div>
         </div>
       </div>

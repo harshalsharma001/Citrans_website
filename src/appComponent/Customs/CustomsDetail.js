@@ -75,7 +75,7 @@ function CustomsDetail() {
   const daydelivery = deliveridate.getUTCDate();
   const monthdelivery = deliveridate.getUTCMonth() + 1;
   const yeardelivery = deliveridate.getUTCFullYear();
-  const formattedDeliveryDate = `${monthdelivery}/${daydelivery}/${yeardelivery}`;
+  const formattedDeliveryDate = `${daydelivery}/${monthdelivery}/${yeardelivery}`;
 
   // =======FORMAT ETA DATE======
   const originalETADate = detail?.eta_date;
@@ -83,7 +83,7 @@ function CustomsDetail() {
   const dayETA = ETAdate.getUTCDate();
   const monthETA = ETAdate.getUTCMonth() + 1;
   const yearETA = ETAdate.getUTCFullYear();
-  const formattedETADate = `${monthETA}/${dayETA}/${yearETA}`;
+  const formattedETADate = `${dayETA}/${monthETA}/${yearETA}`;
 
   // =======FORMAT ETD DATE======
   const originalETDDate = detail?.etd_date;
@@ -91,7 +91,7 @@ function CustomsDetail() {
   const dayETD = ETDdate.getUTCDate();
   const monthETD = ETDdate.getUTCMonth() + 1;
   const yearETD = ETDdate.getUTCFullYear();
-  const formattedETDDate = `${monthETD}/${dayETD}/${yearETD}`;
+  const formattedETDDate = `${dayETD}/${monthETD}/${yearETD}`;
 
   useEffect(() => {
     handleGetCustomDetail();

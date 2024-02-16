@@ -50,4 +50,7 @@ export const STATUS_MSG = {
   null: "PENDING",
   178: "CONTAINER_ALREADY_ADDED",
   198: "PRODUCT_EXIST",
+  177: "Shipment already assigned to another order",
+  178: "Container already assigned to another shipment",
+  179: "The Shipment couldn't be deleted because it has already been submitted",
 };

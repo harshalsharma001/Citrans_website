@@ -3,6 +3,11 @@ export const STATUS = {
   IN_ACTIVE: 0,
 };
 
+export const ISEDIT = {
+  ISEDIT_TRUE: 1,
+  ISEDIT_FALSE: 0,
+};
+
 export const USER_TYPE = {
   IS_STAFF: 2,
   IS_ADMIN: 1,

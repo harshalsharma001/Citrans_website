@@ -18,7 +18,7 @@ import CitransApi from "../../helpers/Api.js";
 import Loader from "../../Common/LoadingSpinner.js";
 import ReactPaginate from "react-paginate";
 import { useForm } from "react-hook-form";
-import { PAGINATE } from "../../Utils/Constants";
+import { ISEDIT, PAGINATE } from "../../Utils/Constants";
 import { debounce } from "lodash";
 import { LanguageContext } from "../../Context/LanguageContext";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
@@ -79,11 +79,17 @@ function PurchaseOrderList() {
       } else {
         if (key == 0) {
           navigate("/purchase-order", {
-            state: { purchaseOrderList: data.data, purchaseOrder_isedit: 0 },
+            state: {
+              purchaseOrderList: data.data,
+              purchaseOrder_isedit: ISEDIT.ISEDIT_FALSE,
+            },
           });
         } else {
           navigate("/purchase-order", {
-            state: { purchaseOrderList: data.data, purchaseOrder_isedit: 1 },
+            state: {
+              purchaseOrderList: data.data,
+              purchaseOrder_isedit: ISEDIT.ISEDIT_TRUE,
+            },
           });
         }
       }
@@ -279,7 +285,7 @@ function PurchaseOrderList() {
                           className={styles.iconsClassReload}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handelClickIcon(item.order_id, 0);
+                            handelClickIcon(item.order_id, ISEDIT.ISEDIT_FALSE);
                           }}
                         >
                           <Icon
@@ -295,7 +301,10 @@ function PurchaseOrderList() {
                               className={styles.iconsClassEdit}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handelClickIcon(item.order_id, 1);
+                                handelClickIcon(
+                                  item.order_id,
+                                  ISEDIT.ISEDIT_TRUE
+                                );
                               }}
                             >
                               <Icon

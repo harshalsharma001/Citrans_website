@@ -1081,7 +1081,7 @@ export default function Shipment({
                             <div className={styles.shipmentProduct}>
                               <div>
                                 <div className={styles.productCount}>
-                                  {t("PRODUCT")}
+                                  {t("MATERIAL_REFERENCE")}
                                   {isRequired()}
                                 </div>
                                 <div className={styles.productCountsdd}>
@@ -1103,12 +1103,14 @@ export default function Shipment({
                                       value={product.product}
                                     >
                                       <option value="" disabled selected>
-                                        {`${t("Select")} ${t("PRODUCT")}`}
+                                        {`${t("Select")} ${t(
+                                          "MATERIAL_REFERENCE"
+                                        )}`}
                                       </option>
                                       {inventoryItems?.map((val) => {
                                         return (
                                           <option value={val.product_use}>
-                                            {val.product_use}
+                                            {val.material_reference}
                                           </option>
                                         );
                                       })}

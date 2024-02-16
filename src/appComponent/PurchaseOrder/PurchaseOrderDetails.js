@@ -30,6 +30,7 @@ import {
 } from "../../Redux/Slices/shipmentSlice";
 // import { DownloadPDF } from "./PDFDownload";
 import { PdfViewForStyling } from "./PdfViewForStyling";
+import { ISEDIT } from "../../Utils/Constants";
 
 export default function PurchaseOrderDetails() {
   const location = useLocation();
@@ -96,13 +97,6 @@ export default function PurchaseOrderDetails() {
         setInitialShipments([{ id: date, isSubmitted: false, data: {} }])
       );
   }, [location]);
-
-  // useEffect(() => {
-  //   const res = CitransApi.getOrderItems(isAuthenticated, order_id);
-  //   res.then((data) => {
-  //     setOrderedItems(data.data.orderItems);
-  //   });
-  // }, []);
 
   const handleGetBill = () => {
     let res = CitransApi.getOrderBill(isAuthenticated, order_id);
@@ -184,7 +178,7 @@ export default function PurchaseOrderDetails() {
           dispatch(userLogoutClear());
           Toster(t("SESSION_EXPIRED"), "error");
         } else {
-          navigate(-1);
+          navigate("/purchase");
         }
       })
       .catch(() => {
@@ -342,7 +336,7 @@ export default function PurchaseOrderDetails() {
                               <p
                                 className={styles.iconsClassReload}
                                 onClick={() => {
-                                  handleUpdateOrder(0);
+                                  handleUpdateOrder(ISEDIT.ISEDIT_FALSE);
                                 }}
                                 title="Make clone"
                               >
@@ -358,7 +352,7 @@ export default function PurchaseOrderDetails() {
                               <p
                                 className={styles.iconsClassEdit}
                                 onClick={() => {
-                                  handleUpdateOrder(1);
+                                  handleUpdateOrder(ISEDIT.ISEDIT_TRUE);
                                 }}
                                 title="Update order"
                               >
@@ -408,10 +402,10 @@ export default function PurchaseOrderDetails() {
                         <Row key={index}>
                           <Col>
                             <div className={styles.productTitle}>
-                              Product Name
+                              Material Referance
                             </div>
                             <div className={styles.productValue}>
-                              {item.product_use}
+                              {item.material_reference}
                             </div>
                           </Col>
                           <Col>

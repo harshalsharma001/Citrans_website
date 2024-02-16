@@ -364,8 +364,8 @@ export const validationSchema = {
     //   message: "ADDRESS_MUST_5_CH",
     // },
     maxLength: {
-      value: 20,
-      message: "Declaration number should not more than 20 character.",
+      value: 30,
+      message: "Declaration number should not more than 30 character.",
     },
     ...sanitizeHtmlTags(),
   },
@@ -376,8 +376,8 @@ export const validationSchema = {
     //   message: "ADDRESS_MUST_5_CH",
     // },
     maxLength: {
-      value: 20,
-      message: "Settlement number should not more than 20 character.",
+      value: 30,
+      message: "Settlement number should not more than 30 character.",
     },
     ...sanitizeHtmlTags(),
   },
