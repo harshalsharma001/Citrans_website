@@ -367,6 +367,19 @@
   "DOCUMENT_APPROVED": "documento aprobado",
   "DOCUMENT_CANCEL": "documento cancelado",
 
+  "ISSUE_DATE": "Fecha de emisión",
+  "REF": "Ref.",
+  "PRODUC_CODE": "Código de producto",
+  "PRODUCT_DES": "Descripción del producto",
+  "UNIT_PRICE": "Precio unitario",
+  "AMOUNT": "Cantidad",
+  "SUB_TOTAL": "Subtotal",
+  "DESC": "Desc.",
+  "TOTAL": "Total",
+  "PRINTED_ON": "Impreso en",
+  "MADE_BY": "Hecho por",
+  "AUTHORIZED_BY": "Autorizado por",
+
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
   "PLEASE_PROVIDE_SUPPLIER_NAME": "Por favor proporcione un nombre de proveedor.",

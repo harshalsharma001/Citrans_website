@@ -109,14 +109,11 @@ function CustomsDetail() {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        console.log("handleGetCustomList ", data);
         setDetail(data?.data.customsDetails);
         setDocuments(data?.data.customsDetails.document);
       }
     });
   };
-
-  console.log("document...", documents);
 
   return (
     <section>

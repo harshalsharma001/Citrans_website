@@ -21,6 +21,8 @@ import ReactPaginate from "react-paginate";
 import { debounce } from "lodash";
 import { STATUS_MSG } from "../../Utils/StatusMsg";
 
+// import { DownloadPDF } from "../PurchaseOrder/PDFDownload";
+
 function CustomsList() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
   const dispatch = useDispatch();
@@ -61,7 +63,6 @@ function CustomsList() {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         setCustomList(data?.data.customsList);
-        console.log("handleGetCustomList ", data);
         setTotalRecords(data?.data.count);
         setIsloading(false);
       }

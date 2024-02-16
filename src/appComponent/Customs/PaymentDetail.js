@@ -59,7 +59,6 @@ function CustomsDetail() {
   const getMetaData = () => {
     let res = CitransApi.getMetaData(metaDataApiKey);
     res.then((data) => {
-      console.log("getMetaData.. ", data);
       setMetaConsolidating(data?.data.consolidating_shipping_company);
       setMetaShippingClerk(data?.data.shipping_clerk);
       setMetaVerification(data?.data.verification_deposit);
@@ -73,8 +72,6 @@ function CustomsDetail() {
 
   const handelSubmit = (formData) => {
     alert("chala");
-    console.log("chala");
-    console.log("Form data... ", formData);
     setBreakdown([
       {
         breakdown_type: 1,
@@ -326,8 +323,6 @@ function CustomsDetail() {
 
     let res = CitransApi.generateBill(isAuthenticated, Postdata, shipment_id);
     res.then((response) => {
-      console.log("handleGenerateBill ", response);
-
       const ResponseCode = STATUS_MSG[response.data?.code];
       if (response.code === STATUS_CODES.SUCCESS) {
         setIsLoading(false);
@@ -350,8 +345,6 @@ function CustomsDetail() {
       }
     });
   };
-
-  console.log("breakdown..", breakdown);
 
   return (
     <section>

@@ -28,6 +28,8 @@ import {
   setInitialShipments,
   updateOrderType,
 } from "../../Redux/Slices/shipmentSlice";
+// import { DownloadPDF } from "./PDFDownload";
+import { PdfViewForStyling } from "./PdfViewForStyling";
 
 export default function PurchaseOrderDetails() {
   const location = useLocation();
@@ -38,6 +40,9 @@ export default function PurchaseOrderDetails() {
   const isAuthenticated = useSelector((state) => state.user.userToken);
   const shipmentData = useSelector((state) => state.shipment);
   const isOneSubmitted = shipmentData.shipments.some((val) => val.isSubmitted);
+
+  const { generate, setGenerate, detail, setDetail } =
+    useContext(LanguageContext);
 
   const { purchaseOrderList, setPurchaseOrderList, setPurchaseOrder_isedit } =
     useContext(LanguageContext);
@@ -99,9 +104,28 @@ export default function PurchaseOrderDetails() {
   //   });
   // }, []);
 
+  const handleGetBill = () => {
+    let res = CitransApi.getOrderBill(isAuthenticated, order_id);
+    // console.log("}}}}}}}}}}}}}} ", orderId);
+
+    res.then((data) => {
+      if (
+        data?.code == STATUS_CODES.INVALID_TOKEN ||
+        data?.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        console.log("handleGetCustomList ", data);
+        setDetail(data?.data.orderReport);
+      }
+    });
+  };
+
   useEffect(() => {
     getOrderDetail();
     handleAddShipment(1, 10);
+    handleGetBill();
   }, []);
 
   useEffect(() => {
@@ -225,6 +249,14 @@ export default function PurchaseOrderDetails() {
     return sum?.toFixed(2) + " " + unit;
   };
 
+  const handleGenerate = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      setGenerate(!generate);
+    }, 1000);
+  };
+
   return (
     <>
       {isLoading ? <Loader /> : null}
@@ -291,12 +323,28 @@ export default function PurchaseOrderDetails() {
                         <div className={styles.iconsClass}>
                           {!isOneSubmitted && (
                             <>
+                              {/* DOWNLOAD PDF */}
+                              <p
+                                className={styles.iconsClassReload}
+                                title="Download invoice"
+                              >
+                                <Icon
+                                  icon="material-symbols:download"
+                                  color="#3270a0"
+                                  width="24"
+                                  height="24"
+                                  onClick={() => {
+                                    handleGenerate();
+                                  }}
+                                />
+                              </p>
                               {/* CLONE OPTION */}
                               <p
                                 className={styles.iconsClassReload}
                                 onClick={() => {
                                   handleUpdateOrder(0);
                                 }}
+                                title="Make clone"
                               >
                                 <Icon
                                   icon="ooui:reload"
@@ -312,6 +360,7 @@ export default function PurchaseOrderDetails() {
                                 onClick={() => {
                                   handleUpdateOrder(1);
                                 }}
+                                title="Update order"
                               >
                                 <Icon
                                   icon="ic:round-edit"
@@ -327,6 +376,7 @@ export default function PurchaseOrderDetails() {
                                 onClick={() => {
                                   handleShowDelete();
                                 }}
+                                title="Delete order"
                               >
                                 <Icon
                                   icon="ic:baseline-delete"
@@ -591,9 +641,12 @@ export default function PurchaseOrderDetails() {
               </div>
             </Row>
           </Container>
+          {/* <DownloadPDF order_id={orderId} detail={detail} /> */}
         </div>
         <div>
           <Footer />
+
+          {/* <PdfViewForStyling /> */}
         </div>
       </section>
       <ShippingMethod

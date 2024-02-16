@@ -108,6 +108,7 @@
   "SELECT": "Select",
   "LOGIN": "Login",
   "CREATE_ACCOUNT": "Create Account",
+
   "CREATE_AN_ACCOUNT": "Create An Account",
   "DON'T_HAVE_AN_ACCOUNT": "Don't have an account?",
   "SIGNUP_FOR_CITRANS": "Sign up for Citrans",
@@ -360,6 +361,19 @@
   "DOCUMENT_APPROVED": "document approved",
   "DOCUMENT_CANCEL": "document cancelled",
   "FIELD_IS_REQUIRED": "Field is required",
+
+  "ISSUE_DATE": "Issue date",
+  "REF": "Ref.",
+  "PRODUC_CODE": "Product Code",
+  "PRODUCT_DES": "Product Description",
+  "UNIT_PRICE": "Unit Price",
+  "AMOUNT": "Amount",
+  "SUB_TOTAL": "Sub Total",
+  "DESC": "Desc.",
+  "TOTAL": "Total",
+  "PRINTED_ON": "Printed on",
+  "MADE_BY": "Made By",
+  "AUTHORIZED_BY": "Authorized By",
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 
   "PLEASE_PROVIDE_SUPPLIER_NAME": "Please provide a supplier name.",
