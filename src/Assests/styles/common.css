@@ -1,3 +1,37 @@
+.TabContainer {
+  margin-bottom: 1rem !important;
+  padding: 14px;
+  border: 0.5px solid #d8d8d8;
+  border-radius: 10px;
+  background-color: #f9f9f9;
+  /* height: 100px; */
+  display: flex;
+  justify-content: space-between;
+}
+.tabDesign .nav-fill .nav-item {
+  flex: initial;
+  text-align: center;
+}
+.tabDesign .nav .nav-link.active {
+  color: white;
+  background-color: #3270a0;
+  border-color: var(--bs-nav-tabs-link-active-border-color);
+  border-radius: 5px;
+  border: 0.5px solid #3270a0;
+}
+
+.tabDesign .nav-tabs .nav-link {
+  background-color: white;
+  color: #828282;
+  margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width));
+  border: 0.5px solid #dddddd;
+  box-shadow: 0px 4px 9px 0px #82828226;
+  border-radius: 5px;
+  font-size: 20px;
+  font-weight: 500;
+  width: 185px;
+  /* height: 100%; */
+}
 .test .navbar-toggler {
   background-color: white;
   margin-left: 10px;

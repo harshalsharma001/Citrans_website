@@ -85,42 +85,42 @@ function TrafficDetail() {
   };
 
   const handleFileChangeForPacking = (event, key) => {
-    console.log("handleFileChangeForPacking ", key);
+    // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
     setPackingList(file);
     handleUploadDocument(key, file);
   };
 
   const handleFileChangeForPermit = (event, key) => {
-    console.log("handleFileChangeForPacking ", key);
+    // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
     setPackingList(file);
     handleUploadDocument(key, file);
   };
 
   const handleFileChangeForBlOrBooking = (event, key) => {
-    console.log("handleFileChangeForPacking ", key);
+    // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
     setBlOrBooking(file);
     handleUploadDocument(key, file);
   };
 
   const handleFileChangeForBlShipment = (event, key) => {
-    console.log("handleFileChangeForPacking ", key);
+    // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
     setBlShipment(file);
     handleUploadDocument(key, file);
   };
 
   const handleFileChangeForCertification = (event, key) => {
-    console.log("handleFileChangeForPacking ", key);
+    // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
     setCertification(file);
     handleUploadDocument(key, file);
   };
 
   const handleFileChangeForOtherDoc = (event, key) => {
-    console.log("handleFileChangeForPacking ", key);
+    // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
     setOtherDoc(file);
     handleUploadDocument(key, file);
@@ -138,7 +138,7 @@ function TrafficDetail() {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        console.log("handleGetTrafficDetail ", data);
+        // console.log("handleGetTrafficDetail ", data);
         setDetail(data.data.trafficDetails);
         setDocument(data.data.trafficDetails.document);
       }
@@ -152,7 +152,6 @@ function TrafficDetail() {
   const handleUploadDocument = (key, value) => {
     setIsloading(true);
 
-    console.log("key... ", key);
     let Postdata = new FormData();
 
     Postdata.append(`${key}`, value);
@@ -163,11 +162,9 @@ function TrafficDetail() {
       Postdata
     );
     res.then((response) => {
-      console.log("handleUploadDocument ", response);
       setIsloading(false);
       const ResponseCode = STATUS_MSG[response.data?.code];
       if (response.code === STATUS_CODES.SUCCESS) {
-        console.log("++++ ", response);
         Toster(t("DOCUMENT_UPLOADED"), "success");
         if (key == "commercial_invoice_file") {
           setCommercialInvoice(response.data.document.commercial_invoice_file);
@@ -196,8 +193,6 @@ function TrafficDetail() {
       }
     });
   };
-
-  console.log("+++ ", commercialInvoice);
 
   return (
     <section>

@@ -320,7 +320,7 @@ function InventoryList() {
                 })}
               </>
             ) : null}
-            {inventoryListarr?.length === 0 ? <p>no data found</p> : null}
+            {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
             {searchKey === "" ? (
               <div className={styles.tableDetail}>
                 {totalRecords ? (

@@ -83,10 +83,10 @@ function SignUpPage() {
     let res = CitransApi.getMetaData(dataKey);
     res.then((data) => {
       if (dataKey == MetaDetaKey.CUSTOM_TREATMENT) {
-        setCustomTreat(data.data.customs_treatment);
+        setCustomTreat(data?.data.customs_treatment);
         setTreatmentPopUp(true);
       } else if (dataKey == MetaDetaKey.customs_regime) {
-        setCustomRegime(data.data.customs_regime);
+        setCustomRegime(data?.data.customs_regime);
         setRegimePopUp(true);
       }
     });

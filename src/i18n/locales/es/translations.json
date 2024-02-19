@@ -343,7 +343,7 @@
   "SHOWING": "Demostración",
   "RECORDS": "registros",
   "SURE_TO_DELETE": "¿Estás segura de eliminar?",
-
+  "PURCHASE": "Compra",
   "STAFF_ALREADY_LOGED_IN": "No se pudo reenviar la invitación debido a que el usuario ya inició sesión.",
   "INVENTORY_FILE_EXTENSION": "Este tipo de archivo no está permitido cargar.",
   "INVALID_FILE_SIZE": "No cargue archivos demasiado grandes.",
@@ -379,6 +379,19 @@
   "PRINTED_ON": "Impreso en",
   "MADE_BY": "Hecho por",
   "AUTHORIZED_BY": "Autorizado por",
+
+  "ORDER_QUANTITY": "Cantidad del pedido",
+  "NUMBER_OF_ORDER": "Número de pedido",
+  "AMOUNT_OF_ORDER": "Cantidad total de pedidos",
+  "SHIPMENT_QUANTITY": "Cantidad de envío",
+  "QUANTITY_OF_ORDER_AND_TYPE": "Cantidad de pedidos y su tipo de pedidos",
+  "ORDER_LOCATION": "Ubicación de esos pedidos",
+  "PRODUCT_QUANTITY": "Cantidad de productos",
+  "POL_PART_OF_ORIGIN": "Puertos de origen POL",
+  "DELEVERY_LOCATION": "Ubicación de entrega",
+  "DATE": "Fecha",
+  "CONTAINER_NO": "Número de contenedor",
+  "RECIPIENT": "Destinatario",
 
   "----------VALIDTIONS----------": "----------VALIDTIONS----------",
 

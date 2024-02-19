@@ -106,8 +106,6 @@ export default function TransportationDetails() {
     handleGetTransportDetail();
   }, []);
 
-  console.log("handleGetTransportDetail... ", detail);
-
   return (
     <section>
       {isloading ? <Loader /> : null}
