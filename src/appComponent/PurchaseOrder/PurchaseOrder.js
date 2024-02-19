@@ -27,6 +27,7 @@ import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey";
 import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 import Loader from "../../Common/LoadingSpinner.js";
 import SureToChangeUnit from "./SureToChangeUnit.js";
+import { ISEDIT } from "../../Utils/Constants.js";
 
 function PurchaseOrder() {
   const { register, handleSubmit, setValue, formState, reset, control } =
@@ -68,6 +69,9 @@ function PurchaseOrder() {
   const [signature, setSignature] = useState();
   const [showChange, setShowChange] = useState(false);
   const [inventoryCurrency, setInventoryCurrency] = useState();
+
+  const [inventoryAmount, setInventoryAmount] = useState();
+  const [inventoryQuantity, setInventoryQuantity] = useState();
 
   const metaDataApiKey = `${MetaDetaKey.TYPE_OF_ORDER},${MetaDetaKey.APPLICANT_AREA},${MetaDetaKey.CURRENCY_OF_ORDER},${MetaDetaKey.UNIT_OF_INVENTORY}`;
 
@@ -278,7 +282,10 @@ function PurchaseOrder() {
     setValue("SelectOrderId", fillRandomId());
     const delay = 1000;
 
-    if (purchaseOrder_isedit == 0 || purchaseOrder_isedit == 1) {
+    if (
+      purchaseOrder_isedit == ISEDIT.ISEDIT_FALSE ||
+      purchaseOrder_isedit == ISEDIT.ISEDIT_TRUE
+    ) {
       setValue(
         "Supplier_detail",
         purchaseOrderList?.supplier_name.charAt(0).toUpperCase() +
@@ -295,8 +302,10 @@ function PurchaseOrder() {
         purchaseOrderList?.registered_user_company
       );
 
-      setValue("TotalQuantity", purchaseOrderList?.total_quantity);
-      setValue("OrderAmount", purchaseOrderList?.order_amount);
+      // setValue("TotalQuantity", purchaseOrderList?.total_quantity);
+      setInventoryQuantity(purchaseOrderList?.total_quantity);
+      setInventoryAmount(purchaseOrderList?.order_amount);
+      // setValue("OrderAmount", purchaseOrderList?.order_amount);
       setValue("SpecialNote", purchaseOrderList?.special_notes);
       setSelectedItems(purchaseOrderList?.inventoryItems);
 
@@ -372,8 +381,8 @@ function PurchaseOrder() {
     Postdata.append("type_of_order", formData.OrderType);
     Postdata.append("applicant_area", formData.Applicant_area);
     Postdata.append("currency_of_order", formData.OrderCurrency);
-    Postdata.append("total_quantity", formData.TotalQuantity);
-    Postdata.append("order_amount", formData.OrderAmount);
+    Postdata.append("total_quantity", inventoryQuantity);
+    Postdata.append("order_amount", inventoryAmount);
     Postdata.append("special_notes", formData.SpecialNote);
     Postdata.append("inventory_details", JSON.stringify(inventoryArray));
 
@@ -419,6 +428,8 @@ function PurchaseOrder() {
     });
   };
 
+  // CALCULATION OF QUANTITY AND AMOUNT
+
   useEffect(() => {
     const calculatedTotalAmount = selectedItems?.reduce((total, item) => {
       const unitPrice = item.unit_price;
@@ -428,7 +439,7 @@ function PurchaseOrder() {
 
     const roundedTotalAmount = calculatedTotalAmount.toFixed(2);
 
-    setValue("OrderAmount", roundedTotalAmount);
+    setInventoryAmount(roundedTotalAmount);
 
     const calculatedTotalQuantity = selectedItems?.reduce((total, item) => {
       const unitPrice = parseFloat(item.product_quantity);
@@ -438,7 +449,7 @@ function PurchaseOrder() {
 
     const roundedTotalQuantity = calculatedTotalQuantity.toFixed(2);
 
-    setValue("TotalQuantity", roundedTotalQuantity);
+    setInventoryQuantity(roundedTotalQuantity);
   }, [selectedItems]);
 
   console.log("inventoryCurrency ", inventoryCurrency);
@@ -472,7 +483,7 @@ function PurchaseOrder() {
         <div className="PageContent">
           <div className="PageContentHead">
             <h3>
-              {purchaseOrder_isedit !== 1 ? (
+              {purchaseOrder_isedit !== ISEDIT.ISEDIT_TRUE ? (
                 <>{t("CREATE")}</>
               ) : (
                 <>{t("UPDATE")}</>
@@ -997,21 +1008,13 @@ function PurchaseOrder() {
                   <Form.Group className={styles.LoginInput}>
                     <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
                     <Form.Control
-                      {...register(
-                        "TotalQuantity",
-                        validationSchema.TotalQuantity
-                      )}
                       disabled={true}
                       type="number"
                       min={1}
                       step="0.01"
-                      name="ORDER_ID"
+                      value={inventoryQuantity}
+                      name="TotalQuantity"
                       placeholder={`${t("ENTER")} ${t("QUANTITY")}`}
-                      onChange={(e) => {
-                        setValue("TotalQuantity", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
                       style={{ height: "50px" }}
                     />
                   </Form.Group>
@@ -1095,19 +1098,12 @@ function PurchaseOrder() {
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("ORDER_AMOUNT")}</Form.Label>
                         <Form.Control
-                          {...register(
-                            "OrderAmount",
-                            validationSchema.OrderAmount
-                          )}
                           type="number"
+                          name="OrderAmount"
                           disabled={true}
+                          value={inventoryAmount}
                           step="0.01"
                           placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
-                          onChange={(e) => {
-                            setValue("OrderAmount", e.target.value, {
-                              shouldValidate: true,
-                            });
-                          }}
                         />
                       </Form.Group>
                     </Col>
@@ -1166,7 +1162,7 @@ function PurchaseOrder() {
                   </Col>
                   <Col lg={6} md={6} sm={6} className="my-2">
                     <button className={styles.CreateBtn} type="submit">
-                      {purchaseOrder_isedit !== 1 ? (
+                      {purchaseOrder_isedit !== ISEDIT.ISEDIT_TRUE ? (
                         <>{t("CREATE_ORDER")}</>
                       ) : (
                         <>{t("UPDATE_ORDER")}</>

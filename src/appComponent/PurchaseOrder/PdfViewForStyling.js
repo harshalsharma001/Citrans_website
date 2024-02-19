@@ -15,27 +15,8 @@ import { Icon } from "@iconify/react";
 import AlertCross from "../../Assests/Images/AlertCross.svg";
 import { LanguageContext } from "../../Context/LanguageContext";
 import imageView from "../../Assests/Images/Rectangle19.png";
+import { useTranslation } from "react-i18next";
 // const imageNew =  "https://api.citrans.website/profile/signature/va5a19rnalrisjkh9.png";
-let items = [
-  {
-    ref: "HD070-GP",
-    code: "1054",
-    description: "ALTA DENSIDAD HD070-GP",
-    quantity: "74250.00 KG",
-    perunitprice: "1.146395",
-    descount: "0.00",
-    amount: "85119.82",
-  },
-  {
-    ref: "HD070-GP",
-    code: "1054",
-    description: "ALTA DENSIDAD HD070-GP",
-    quantity: "74250.00 KG",
-    perunitprice: "1.146395",
-    descount: "0.00",
-    amount: "85119.82",
-  },
-];
 
 const currentDate = new Date();
 const year = currentDate.getFullYear();
@@ -48,6 +29,8 @@ const formattedDateTime = `${day}/${month}/${year} ${hours}:${minutes}`;
 
 export const PdfViewForStyling = () => {
   var total = 0;
+
+  const { t } = useTranslation();
 
   const { generate, setGenerate, detail } = useContext(LanguageContext);
 
@@ -82,7 +65,7 @@ export const PdfViewForStyling = () => {
           var sigdayArr = sigDate.getUTCDate();
           var sigmonthArr = sigDate.getUTCMonth() + 1; // Month is zero-based, so add 1
           var sigyearArr = sigDate.getUTCFullYear();
-          var formatSignDate = `${sigmonthArr}/${sigdayArr}/${sigyearArr}`;
+          var formatSignDate = `${sigdayArr}/${sigmonthArr}/${sigyearArr}`;
 
           return (
             <Document key={index}>
@@ -102,20 +85,20 @@ export const PdfViewForStyling = () => {
                     {/* <Text>{item.supplier_address}</Text> */}
                   </div>
                   <div style={styles.orderInfo}>
-                    <Text>{`Order Number : ${item.order_number}`}</Text>
-                    <Text>{`Issue Date : ${ArrivingDate}`}</Text>
-                    <Text>{`Order Id : ${item.custom_order_id}`}</Text>
+                    <Text>{`${t("ORDER_NUMBER")}: ${item.order_number}`}</Text>
+                    <Text>{`${t("ISSUE_DATE")} : ${ArrivingDate}`}</Text>
+                    <Text>{`${t("ORDER_ID")} : ${item.custom_order_id}`}</Text>
                   </div>
                 </View>
                 <View style={styles.thickDivider}></View>
                 <View style={styles.tableHeader}>
-                  <Text style={{ width: "20%" }}>{"Ref."}</Text>
-                  <Text style={{ width: "15%" }}>{"Product Code"}</Text>
-                  <Text style={{ width: "20%" }}>{"Product Description"}</Text>
-                  <Text style={{ width: "15%" }}>{"Quantity"}</Text>
-                  <Text style={{ width: "15%" }}>{"Unit/Price"}</Text>
+                  <Text style={{ width: "20%" }}>{t("REF")}</Text>
+                  <Text style={{ width: "15%" }}>{t("PRODUC_CODE")}</Text>
+                  <Text style={{ width: "20%" }}>{t("PRODUCT_DES")}</Text>
+                  <Text style={{ width: "15%" }}>{t("QUANTITY")}</Text>
+                  <Text style={{ width: "15%" }}>{t("UNIT_PRICE")}</Text>
                   {/* <Text>{"Desc."}</Text> */}
-                  <Text style={{ width: "10%" }}>{"Amount"}</Text>
+                  <Text style={{ width: "10%" }}>{t("AMOUNT")}</Text>
                 </View>
                 <View style={styles.thinDivider}></View>
                 {item?.orderItems.map((val, index) => {
@@ -160,24 +143,26 @@ export const PdfViewForStyling = () => {
                 })}
 
                 <View style={styles.specialNotes}>
-                  <Text>{"SPECIAL NOTES"}</Text>
-                  <Text>{item.special_notes}</Text>
+                  <Text>{t("SPECIAL_NOTES")}</Text>
+                  <Text break style={{ width: "50%" }}>
+                    {item.special_notes}
+                  </Text>
                 </View>
                 <View style={styles.footerSection}>
                   <View style={styles.thinDivider}></View>
                   <View style={styles.totalFooter}>
-                    <Text>{"Sub Total"}</Text>
+                    <Text>{t("SUB_TOTAL")}</Text>
                     <Text>{total}</Text>
-                    <Text>{"Desc."}</Text>
+                    <Text>{t("DESC")}</Text>
                     <Text>{"0.00"}</Text>
-                    <Text>{"Amount"}</Text>
-                    <Text>{"0.00"}</Text>
-                    <Text>{`TOTAL ${item.currency_of_order}`}</Text>
+                    <Text>{t("AMOUNT")}</Text>
+                    <Text>{total}</Text>
+                    <Text>{`${t("TOTAL")} ${item.currency_of_order}`}</Text>
                     <Text>{total}</Text>
                   </View>
                   <View style={styles.thickDivider}></View>
                   <View style={styles.printDate}>
-                    <Text>{`Printed on ${formattedDateTime}`}</Text>
+                    <Text>{`${t("PRINTED_ON")} ${formattedDateTime}`}</Text>
                   </View>
 
                   <View
@@ -197,10 +182,21 @@ export const PdfViewForStyling = () => {
                         marginRight: "80px",
                       }}
                     >
-                      <View style={{ height: "60px", width: "60px" }}>
+                      {/* COMPANY SIGNATURE */}
+                      <View
+                        style={{
+                          height: "60px",
+                          width: "60px",
+                        }}
+                      >
                         <Image
                           src={`${process.env.REACT_APP_MAIN_BASE_URL}/proxy?url=${item.company_signature}`}
-                          style={{ height: "100%", width: "100%", flex: 1 }}
+                          style={{
+                            height: "45px",
+                            width: "80px",
+                            flex: 1,
+                            marginLeft: "-10px",
+                          }}
                         />
                       </View>
                       <View>
@@ -217,8 +213,8 @@ export const PdfViewForStyling = () => {
                   </View>
 
                   <View style={styles.bottomText}>
-                    <Text>Made By</Text>
-                    <Text>Authorized By</Text>
+                    <Text>{t("MADE_BY")}</Text>
+                    <Text>{t("AUTHORIZED_BY")}</Text>
                   </View>
                 </View>
               </Page>

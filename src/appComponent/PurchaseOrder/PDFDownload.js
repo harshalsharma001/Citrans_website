@@ -45,7 +45,7 @@ const Pdf = ({ detail }) => {
         var sigdayArr = sigDate.getUTCDate();
         var sigmonthArr = sigDate.getUTCMonth() + 1; // Month is zero-based, so add 1
         var sigyearArr = sigDate.getUTCFullYear();
-        var formatSignDate = `${sigmonthArr}/${sigdayArr}/${sigyearArr}`;
+        var formatSignDate = `${sigdayArr}/${sigmonthArr}/${sigyearArr}`;
 
         return (
           <Document key={index}>
@@ -142,9 +142,7 @@ const Pdf = ({ detail }) => {
                 </View>
                 <View style={styles.thickDivider}></View>
                 <View style={styles.printDate}>
-                  <Text>{`${t(
-                    "PRINTED_ON"
-                  )} ${formattedDateTime}`}</Text>
+                  <Text>{`${t("PRINTED_ON")} ${formattedDateTime}`}</Text>
                 </View>
 
                 <View
@@ -165,11 +163,21 @@ const Pdf = ({ detail }) => {
                     }}
                   >
                     {/* COMPANY SIGNATURE */}
-                    <View style={{ height: "60px", width: "60px" }}>
-                    <Image
-                          src={`${process.env.REACT_APP_MAIN_BASE_URL}/proxy?url=${item.company_signature}`}
-                          style={{ height: "100%", width: "100%", flex: 1 }}
-                        />
+                    <View
+                      style={{
+                        height: "60px",
+                        width: "60px",
+                      }}
+                    >
+                      <Image
+                        src={`${process.env.REACT_APP_MAIN_BASE_URL}/proxy?url=${item.company_signature}`}
+                        style={{
+                          height: "40px",
+                          width: "80px",
+                          flex: 1,
+                          marginLeft: "-10px",
+                        }}
+                      />
                     </View>
                     <View>
                       <Text style={{ fontSize: "13px" }}>{formatSignDate}</Text>

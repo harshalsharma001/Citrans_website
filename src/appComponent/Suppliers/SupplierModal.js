@@ -128,12 +128,13 @@ function SupplierModal({
 
     let res = CitransApi.addSuppliersData(userToken, postData);
     res.then((response) => {
-      setSearchTerm("");
-      setDialCode({});
-      setCountryCode("US");
       setIsloading(false);
       const responseCode = STATUS_MSG[response.data.code];
       if (response.code === STATUS_CODES.SUCCESS) {
+        setSearchTerm("");
+
+        setDialCode({});
+        setCountryCode("US");
         if (isEdit) {
           Toster(`${t("SUPPLIER")} ${t("UPDATE_SUCCESS")}`, "success");
         } else {
@@ -148,11 +149,11 @@ function SupplierModal({
         ) {
           Toster(response.data.message, "error");
           fetchSuppliersList(pageNumber);
-          handleIconClose();
+          // handleIconClose();
         } else {
           Toster(t(responseCode), "error");
           fetchSuppliersList(pageNumber);
-          handleIconClose();
+          // handleIconClose();
         }
       }
     });
@@ -166,7 +167,7 @@ function SupplierModal({
     } else {
       addSuppliersData(formData);
     }
-    handleIconClose();
+    // handleIconClose();
   };
 
   const handleIconClose = () => {

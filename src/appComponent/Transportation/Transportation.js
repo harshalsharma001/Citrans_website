@@ -131,7 +131,7 @@ export default function Transportation() {
                 var day = dateObject.getUTCDate();
                 var month = dateObject.getUTCMonth() + 1;
                 var year = dateObject.getUTCFullYear();
-                var formatedDate = `${month}/${day}/${year}`;
+                var formatedDate = `${day}/${month}/${year}`;
                 return (
                   <div key={index}>
                     <div
