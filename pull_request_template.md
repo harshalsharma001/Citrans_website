@@ -4,7 +4,7 @@
 - 
 - 
 
-### Correlating BC-Frontend PR (if applicable)
+### Correlating Frontend PR (if applicable)
 
 - URL:
 
