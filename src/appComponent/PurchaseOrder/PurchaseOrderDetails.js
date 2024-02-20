@@ -110,7 +110,7 @@ export default function PurchaseOrderDetails() {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        console.log("handleGetCustomList ", data);
+        // console.log("handleGetCustomList ", data);
         setDetail(data?.data.orderReport);
       }
     });

@@ -166,7 +166,7 @@ function PurchaseOrderList() {
   };
 
   const handleGetBill = (order_id) => {
-    console.log("handleGetBill", order_id);
+    // console.log("handleGetBill", order_id);
     setIsloading(true);
     let res = CitransApi.getOrderBill(isAuthenticated, order_id);
 
@@ -337,7 +337,7 @@ function PurchaseOrderList() {
                   </div>
                 );
               })}
-            {totalRecords === 0 && <div>Does not found any results.!</div>}
+            {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
             {searchKey === "" ? (
               <div className={styles.tableDetail}>
                 <div className={styles.totalRecord}>

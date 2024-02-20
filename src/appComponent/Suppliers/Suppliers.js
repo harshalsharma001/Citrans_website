@@ -286,9 +286,7 @@ function Suppliers() {
                   </div>
                 ))}
 
-              {filteredLists.length == 0 && searchTerm && (
-                <div>{t("RESULT_NOT_FOUND")}</div>
-              )}
+              {totalRecords == 0 ? <div>{t("RESULT_NOT_FOUND")}</div> : null}
 
               {totalRecords > itemsPerPage && (
                 <div className="paginateWrapper">

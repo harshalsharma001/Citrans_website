@@ -106,6 +106,27 @@ function PurchaseOrder() {
     handleGetInventoryList(inventoryForChange);
   };
 
+  const handleGetSuppliersList = () => {
+    let res = CitransApi.getSuppliersData(isAuthenticated, pageNumberSupplier);
+    res.then((data) => {
+      if (
+        data.code == STATUS_CODES.INVALID_TOKEN ||
+        data.data.code == STATUS_CODES.INVALID_TOKEN
+      ) {
+        dispatch(userLogoutClear());
+        Toster(t("SESSION_EXPIRED"), "error");
+      } else {
+        const newSupplierList = data.data.supplierList || [];
+
+        if (Array.isArray(newSupplierList)) {
+          setSuppliersListarr([...suppliersListarr, ...newSupplierList]);
+        } else {
+          console.log("Invalid data format: SupplierList is not an array");
+        }
+      }
+    });
+  };
+
   const handleGetInventoryList = (unit) => {
     let res = CitransApi.getInventoryDataByUnit(
       isAuthenticated,
@@ -141,27 +162,6 @@ function PurchaseOrder() {
     const formattedId = `ORD${randomInteger.toString().slice(0, 6)}`;
     setRandomId(formattedId);
     return formattedId;
-  };
-
-  const handleGetSuppliersList = () => {
-    let res = CitransApi.getSuppliersData(isAuthenticated, pageNumberSupplier);
-    res.then((data) => {
-      if (
-        data.code == STATUS_CODES.INVALID_TOKEN ||
-        data.data.code == STATUS_CODES.INVALID_TOKEN
-      ) {
-        dispatch(userLogoutClear());
-        Toster(t("SESSION_EXPIRED"), "error");
-      } else {
-        const newSupplierList = data.data.supplierList || [];
-
-        if (Array.isArray(newSupplierList)) {
-          setSuppliersListarr([...suppliersListarr, ...newSupplierList]);
-        } else {
-          console.log("Invalid data format: SupplierList is not an array");
-        }
-      }
-    });
   };
 
   useEffect(() => {
@@ -452,7 +452,7 @@ function PurchaseOrder() {
     setInventoryQuantity(roundedTotalQuantity);
   }, [selectedItems]);
 
-  console.log("inventoryCurrency ", inventoryCurrency);
+  // console.log("inventoryCurrency ", inventoryCurrency);
 
   const handleSetInventoryCurrency = (currency) => {
     const selectedValueCode = currency;
@@ -964,46 +964,6 @@ function PurchaseOrder() {
                   </Form.Group>
                 </Col>
 
-                {/* <Col lg={6}>
-                  <Form.Group className={styles.LoginInput}>
-                    <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
-                    <Form.Control
-                      {...register(
-                        "TotalQuantity",
-                        validationSchema.TotalQuantity
-                      )}
-                      disabled={true}
-                      required
-                      isInvalid={!!formState.errors.TotalQuantity}
-                      type="number"
-                      min={1}
-                      step="0.01"
-                      name="ORDER_ID"
-                      placeholder={`${t("ENTER")} ${t("QUANTITY")}`}
-                      onChange={(e) => {
-                        setValue("TotalQuantity", e.target.value, {
-                          shouldValidate: true,
-                        });
-                      }}
-                      onInput={(e) => {
-                        const value = e.target.value;
-                        const parts = value.split(".");
-
-                        if (parts.length > 1 && parts[1].length > 2) {
-                          // Limit to two digits after the decimal point
-                          e.target.value = `${parts[0]}.${parts[1].slice(
-                            0,
-                            2
-                          )}`;
-                        }
-                      }}
-                      style={{ height: "50px" }}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {formState.errors.TotalQuantity?.message}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Col> */}
                 <Col lg={6}>
                   <Form.Group className={styles.LoginInput}>
                     <Form.Label>{t("TOTAL_QUANTITY")}</Form.Label>
@@ -1056,46 +1016,8 @@ function PurchaseOrder() {
 
                 <Col lg={6}>
                   <Row>
-                    {/* <Col lg={12}>
-                      <Form.Group className="LoginInput">
-                        <Form.Label>{t("ORDER_AMOUNT")}</Form.Label>
-                        <Form.Control
-                          {...register(
-                            "OrderAmount",
-                            validationSchema.OrderAmount
-                          )}
-                          required
-                          isInvalid={!!formState.errors.OrderAmount}
-                          type="number"
-                          disabled={true}
-                          step="0.01"
-                          placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
-                          onChange={(e) => {
-                            setValue("OrderAmount", e.target.value, {
-                              shouldValidate: true,
-                            });
-                          }}
-                          onInput={(e) => {
-                            const value = e.target.value;
-                            const parts = value.split(".");
-
-                            if (parts.length > 1 && parts[1].length > 2) {
-                              // Limit to two digits after the decimal point
-                              e.target.value = `${parts[0]}.${parts[1].slice(
-                                0,
-                                2
-                              )}`;
-                            }
-                          }}
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {formState.errors.OrderAmount?.message}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col> */}
-
                     <Col lg={12}>
-                      <Form.Group className="LoginInput">
+                      <Form.Group className={styles.LoginInput}>
                         <Form.Label>{t("ORDER_AMOUNT")}</Form.Label>
                         <Form.Control
                           type="number"
@@ -1104,6 +1026,7 @@ function PurchaseOrder() {
                           value={inventoryAmount}
                           step="0.01"
                           placeholder={`${t("ENTER")} ${t("ORDER_AMOUNT")}`}
+                          style={{ height: "50px" }}
                         />
                       </Form.Group>
                     </Col>
