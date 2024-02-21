@@ -567,6 +567,53 @@ class CitransApi {
     let res = await this.request(`/company/signup`, data, "post");
     return res;
   }
+
+  /* ------GET DASHBOARD PURCHASE LIST DATA API -----*/
+  static async getDashboardPurchaseList(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/dashboard/purchaseList?page_no=${pageNumber}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
+
+  /* ------GET DASHBOARD CUSTOM LIST DATA API -----*/
+  static async getDashboardCustomList(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/dashboard/customsList?page_no=${pageNumber}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
+
+  /* ------GET DASHBOARD CUSTOM LIST DATA API -----*/
+  static async getDashboardTrafficList(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/dashboard/trafficList?page_no=${pageNumber}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
+
+  static async getDashboardTransportList(authToken, pageNumber) {
+    let header = { "access-token": ` ${authToken}` };
+    let res = await this.request(
+      `/dashboard/transportationList?page_no=${pageNumber}`,
+      "",
+      "get",
+      header
+    );
+    return res;
+  }
 }
 
 export default CitransApi;

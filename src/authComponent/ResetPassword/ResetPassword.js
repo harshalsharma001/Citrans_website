@@ -127,7 +127,7 @@ function ResetPassword({ show, setShowReset, resetData, handleClose }) {
                   autoComplete="off"
                 />
                 <Form.Control.Feedback type="invalid">
-                  {formState.errors.password?.message}
+                  {t(formState.errors.password?.message)}
                 </Form.Control.Feedback>
                 {isVisible ? (
                   <FaRegEye onClick={() => setIsVisible(false)} />

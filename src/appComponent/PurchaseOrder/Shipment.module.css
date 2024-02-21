@@ -26,6 +26,14 @@
   margin-top: 28px;
 }
 
+.devider {
+  width: 100%;
+  height: 0.5px;
+  background: rgb(68, 65, 65);
+  opacity: 0.25;
+  margin-top: 0px;
+}
+
 @media screen and (max-width: 991px) {
   .shipmentProduct {
     display: block !important;

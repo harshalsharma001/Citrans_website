@@ -165,7 +165,7 @@ function CustomsList() {
                           </p>
                         </div>
 
-                        <div className={`${styles.suppliersCardHead}`}>
+                        <div className={`${styles.suppliersCardHeadRight}`}>
                           <p>
                             {t("TYPE_OF_ORDER")} :{" "}
                             <span>{item.type_of_order}</span>

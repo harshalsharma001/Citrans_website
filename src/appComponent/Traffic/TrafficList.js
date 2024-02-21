@@ -53,14 +53,14 @@ function TrafficList() {
 
     res.then((data) => {
       if (
-        data.code == STATUS_CODES.INVALID_TOKEN ||
-        data.data.code == STATUS_CODES.INVALID_TOKEN
+        data?.code == STATUS_CODES.INVALID_TOKEN ||
+        data?.data.code == STATUS_CODES.INVALID_TOKEN
       ) {
         dispatch(userLogoutClear());
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
-        setGetTrafficList(data.data.trafficList);
-        setTotalRecords(data.data.count);
+        setGetTrafficList(data?.data.trafficList);
+        setTotalRecords(data?.data.count);
         setIsloading(false);
       }
     });
@@ -133,13 +133,13 @@ function TrafficList() {
                 var dayArr = dateArrvingObject.getUTCDate();
                 var monthArr = dateArrvingObject.getUTCMonth() + 1; // Month is zero-based, so add 1
                 var yearArr = dateArrvingObject.getUTCFullYear();
-                var ArrivingDate = `${monthArr}/${dayArr}/${yearArr}`;
+                var ArrivingDate = `${dayArr}/${monthArr}/${yearArr}`;
 
                 var dateDeliveryObject = new Date(item.delivery_date);
                 var dayDel = dateDeliveryObject.getUTCDate();
                 var monthDel = dateDeliveryObject.getUTCMonth() + 1; // Month is zero-based, so add 1
                 var yearDel = dateDeliveryObject.getUTCFullYear();
-                var DeliveryDate = `${monthDel}/${dayDel}/${yearDel}`;
+                var DeliveryDate = `${dayDel}/${monthDel}/${yearDel}`;
 
                 return (
                   <div key={index}>
@@ -166,7 +166,7 @@ function TrafficList() {
                         </p>
                       </div>
 
-                      <div className={`${styles.suppliersCardHead}`}>
+                      <div className={`${styles.suppliersCardHeadRight}`}>
                         <p>
                           {t("TYPE_OF_ORDER")} :{" "}
                           <span>{item.type_of_order}</span>

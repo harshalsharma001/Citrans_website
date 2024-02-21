@@ -40,8 +40,6 @@ export default function Shipment({
 
   const isOneSubmitted = getShipment.shipments.some((val) => val.isSubmitted);
 
-  console.log(shipmentData, "shipmentDataItems.....");
-
   const [isLoading, setIsLoading] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
   const [inventoryItems, setInventoryItems] = useState([]);
@@ -77,7 +75,6 @@ export default function Shipment({
     const res = CitransApi.getOrderItems(userToken, order_id);
     res.then((data) => {
       // setOrderedItems(data.data.orderItems);
-      console.log(data.data.orderItems, "ooooiieems");
       setInventoryItems(data.data.orderItems);
       setSelectedItems(data.data.orderItems);
       dispatch(setInitialItems(data.data.orderItems));
@@ -157,7 +154,7 @@ export default function Shipment({
   };
 
   const updateContainersState = (data) => {
-    console.log(data, "data in update state");
+    // console.log(data, "data in update state");
     let mainArr = [];
 
     data.container_items?.map((element) => {
@@ -238,7 +235,7 @@ export default function Shipment({
     postData.append("eta_date", formData.ETA_DATE);
     postData.append("delivery_date", formData.DELIVERY_DATE);
     postData.append("container_items", JSON.stringify(modifiedArray));
-    console.log(modifiedArray, "modifiedArray...");
+    // console.log(modifiedArray, "modifiedArray...");
 
     // Prepare payload data
     const payloadData = {
@@ -304,11 +301,12 @@ export default function Shipment({
     const res = CitransApi.saveTemporaryShipment(userToken, order_id, postData);
     res
       .then((data) => {
-        console.log(data, "response data of saveTemporaryShipment");
+        // console.log(data, "response data of saveTemporaryShipment");
         setIsLoading(false);
-        handelIconClose();
+
         const ResponseCode = STATUS_MSG[data.data?.code];
         if (data.code === STATUS_CODES.SUCCESS) {
+          handelIconClose();
           const res2 = CitransApi.getOrderItems(userToken, order_id);
           res2.then((data) => {
             dispatch(setInitialItems(data.data.orderItems));
@@ -365,7 +363,6 @@ export default function Shipment({
         return container;
       })
     );
-    // Toster("Product added successfully!", "success");
   };
 
   const addContainer = () => {
@@ -374,7 +371,6 @@ export default function Shipment({
       ...prevContainers,
       { id: newContainerId, container, product: products },
     ]);
-    // Toster("Container added successfully!", "success");
   };
 
   const removeProduct = (id1, id2) => {
@@ -472,7 +468,7 @@ export default function Shipment({
       });
 
       if (shouldAllowUpdate) {
-        console.log("Allow update");
+        // console.log("Allow update");
         setContainers((prevContainers) => {
           return prevContainers.map((container) => {
             if (container.id === containerId) {
@@ -544,7 +540,7 @@ export default function Shipment({
     productId,
     productName
   ) => {
-    console.log(value, "value in handleProductQuantityChange");
+    // console.log(value, "value in handleProductQuantityChange");
     setPro(productName);
     // dispatch(
     //   updateItems({
@@ -695,7 +691,7 @@ export default function Shipment({
   //   updateContainer();
   // }, [pro, qun, handleProductQuantityChange]);
 
-  console.log("containers ", containers);
+  // console.log("containers ", containers);
 
   const deleteContainer = (container_id) => {
     setContainers((prevContainers) => {
@@ -964,9 +960,9 @@ export default function Shipment({
                     <Button onClick={addContainer}>Add Container</Button>
                   )}
                 </div>
-                {containers.map((fields) => {
+                {containers.map((fields, index) => {
                   return (
-                    <>
+                    <React.Fragment key={index}>
                       <Row className="mb-3">
                         <Col className="mb-3" lg={3}>
                           <Form.Group className="LoginInput">
@@ -1077,7 +1073,7 @@ export default function Shipment({
                       </Row>
                       {fields.product.map((product, index) => {
                         return (
-                          <>
+                          <React.Fragment key={index}>
                             <div className={styles.shipmentProduct}>
                               <div>
                                 <div className={styles.productCount}>
@@ -1107,9 +1103,12 @@ export default function Shipment({
                                           "MATERIAL_REFERENCE"
                                         )}`}
                                       </option>
-                                      {inventoryItems?.map((val) => {
+                                      {inventoryItems?.map((val, index) => {
                                         return (
-                                          <option value={val.product_use}>
+                                          <option
+                                            value={val.product_use}
+                                            key={index}
+                                          >
                                             {val.material_reference}
                                           </option>
                                         );
@@ -1230,7 +1229,7 @@ export default function Shipment({
                                 </div>
                               )}
                             </div>
-                          </>
+                          </React.Fragment>
                         );
                       })}
                       <div className={styles.addMoreSection}>
@@ -1243,7 +1242,7 @@ export default function Shipment({
                       <div>
                         <hr />
                       </div>
-                    </>
+                    </React.Fragment>
                   );
                 })}
               </div>

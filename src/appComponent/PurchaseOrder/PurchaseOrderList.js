@@ -246,7 +246,7 @@ function PurchaseOrderList() {
                         {t("ORDER_NUMBER")} : <span>{uppercaseOrder_no}</span>
                       </p>
                     </div>
-                    <div className={`${styles.suppliersCardHead}`}>
+                    <div className={`${styles.suppliersCardHeadRight}`}>
                       <p>
                         {t("TYPE_OF_ORDER")} :{" "}
                         <span>{item.meta_type_of_order_desc}</span>

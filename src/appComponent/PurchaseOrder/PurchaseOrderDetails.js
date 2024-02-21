@@ -31,6 +31,7 @@ import {
 // import { DownloadPDF } from "./PDFDownload";
 import { PdfViewForStyling } from "./PdfViewForStyling";
 import { ISEDIT } from "../../Utils/Constants";
+import AddShipment from "./Shipment/AddShipment";
 
 export default function PurchaseOrderDetails() {
   const location = useLocation();
@@ -72,6 +73,7 @@ export default function PurchaseOrderDetails() {
   // const [orderedItems, setOrderedItems] = useState([]);
   const [methods, setMethods] = useState([]);
   const [selectedShipment, setSelectedShipment] = useState();
+  const [inventoryItems, setInventoryItems] = useState([]);
 
   const getOrderDetail = () => {
     let res = CitransApi.getSingleOrderDetails(isAuthenticated, order_id);
@@ -85,6 +87,7 @@ export default function PurchaseOrderDetails() {
         Toster(t("SESSION_EXPIRED"), "error");
       } else {
         setPurchaseOrderList(data.data);
+        setInventoryItems(data?.data?.inventoryItems);
         setPurchaseOrder_isedit(1);
         setOrderId(data.data.order_id);
       }
@@ -519,6 +522,7 @@ export default function PurchaseOrderDetails() {
                         </div>
                       </div>
                       <hr />
+                      {/* ++++++++++++++++++PROBLEMETIC CODE START++++++++++++++++++ */}
                       <div className={styles.InputSection}>
                         <div className="InputSectionField">
                           <Row>
@@ -543,24 +547,6 @@ export default function PurchaseOrderDetails() {
                               </Form.Group>
                             </Col>
                             <Col lg={6}>
-                              {/* <Form.Group className="LoginInput">
-                                <Form.Control
-                                  type="number"
-                                  min={1}
-                                  value={shipmentCount}
-                                  disabled={OrderType === "Complete"}
-                                  onChange={(e) => {
-                                    const enteredValue = e.target.value;
-                                    if (enteredValue <= 4) {
-                                      setshipmentCount(enteredValue);
-                                      handleAddShipment(enteredValue, 10);
-                                    }
-                                  }}
-                                  name="quantity"
-                                  placeholder={t("ENTER_NUMBER_OF_SHIPMENT")}
-                                  autoComplete="off"
-                                />
-                              </Form.Group> */}
                               {OrderType == "Split" && (
                                 <Button
                                   className={styles.addShipmentBtn}
@@ -607,20 +593,15 @@ export default function PurchaseOrderDetails() {
                             </Col>
                           );
                         })}
-                        {/* {shipmentData.shipments.length > 1 && (
-                          <Button
-                            onClick={() =>
-                              dispatch(
-                                setInitialShipments([
-                                  { id: date, isSubmitted: false, data: {} },
-                                ])
-                              )
-                            }
-                          >
-                            All Clear
-                          </Button>
-                        )} */}
                       </Row>
+                      {/* ++++++++++++++++++PROBLEMETIC CODE FINISH++++++++++++++ */}
+
+                      {/* ++++++++++++++++++++TRY TO RESOLVE PROBLEMETIC CODE */}
+                      {/* <AddShipment
+                        inventoryItems={inventoryItems}
+                        setInventoryItems={setInventoryItems}
+                      /> */}
+                      {/* ++++++++++++++++++++++++++++++++++++++++++++++++++ */}
                       <div className={styles.submitSection}>
                         <Button
                           className={styles.submitButton}
