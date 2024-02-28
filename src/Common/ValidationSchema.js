@@ -20,11 +20,11 @@ export const validationSchema = {
     required: "Please provide a name.",
     minLength: {
       value: 5,
-      message: "Name must be at least 5 characters.",
+      message: "NAME_MORE_THAN_5_CH",
     },
     maxLength: {
       value: 40,
-      message: "Name must be short.",
+      message: "NAME_LESS_THAN_40_CH",
     },
     ...sanitizeHtmlTags(),
   },
@@ -44,7 +44,7 @@ export const validationSchema = {
     required: "PLEASE_ENTER_EMAIL",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-      message: "Please provide a valid email address.",
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
     },
     minLength: {
       value: 5,
@@ -71,7 +71,7 @@ export const validationSchema = {
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Price unit should not negative or smaller than 0";
+          return "PRICE_NOTE_NEGETIVE_OR_LESS_THAN_0";
         }
         return true;
       },
@@ -145,23 +145,22 @@ export const validationSchema = {
     required: "PASSWORD_NOT_MATCHED",
     minLength: {
       value: 6,
-      message: "Password must be at least 7 characters.",
+      message: "PASSWORD_MUST_7_CH",
     },
     maxLength: {
       value: 12,
-      message: "Password must be less than 20 characters.",
+      message: "PASSWORD_LESS_THAN_20_CH",
     },
     pattern: {
       value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
-      message:
-        "Password must contain, one uppercase letter, special character and digit",
+      message: "PASSWORD_MUST_CONTAIN",
     },
   },
   verificationCode: {
-    required: "Please provide verification code.",
+    required: "PROVIDE_VERIFICATION_CODE",
     pattern: {
       value: /^\d{4}$/,
-      message: "Verification code is of 4 digits.",
+      message: "CODE_IF_OF_4_CH",
     },
   },
   PRODUCT_USE: {
@@ -206,7 +205,7 @@ export const validationSchema = {
     required: "SELECT_LOCATION",
   },
   Position: {
-    required: "Please select position.",
+    required: "SELECT_POSITION",
   },
   Inventory_Unit: {
     required: "INVENTORY_UNIT",
@@ -236,39 +235,39 @@ export const validationSchema = {
     },
   },
   Inventory_Details: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   OrderType: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Registered_user_company: {
-    required: " Please provide Registered user company",
+    required: "PLEASE_PROVIDE_USER_COMPANY",
     maxLength: {
       value: 50,
       message: "REGISTERED_COMPANY_NOT_MORE_THAN_50_CH",
     },
   },
   Applicant_area: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Supplier_detail: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Order_Status: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Quantity_unit: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   totalquantity: {
-    required: "Quantity is require",
+    required: "SELECT_A_OPTION",
   },
   OrderCurrency: {
-    required: "Currency is require",
+    required: "CURRENCY_IS_REQUIRED",
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
@@ -279,7 +278,7 @@ export const validationSchema = {
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
@@ -290,7 +289,7 @@ export const validationSchema = {
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Quantity should not negative or smaller than 0";
+          return "QUANTITY_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
@@ -331,15 +330,15 @@ export const validationSchema = {
     },
   },
   SupplierName: {
-    required: "Please select a supplier",
+    required: "SELECT_SUPPLIER",
   },
 
   Emailname: {
-    required: "Please provide name.",
+    required: "PROVIDE_NAME",
 
     maxLength: {
       value: 30,
-      message: "Name should not more than 30 character.",
+      message: "NAME_LESS_THAN_30_CH",
     },
     ...sanitizeHtmlTags(),
   },
@@ -351,215 +350,215 @@ export const validationSchema = {
     // },
     maxLength: {
       value: 250,
-      message: "Address should not more than 250 character.",
+      message: "ADDRESS_LESS_THAN_250_CH",
     },
     ...sanitizeHtmlTags(),
   },
 
   // ================PAYMENT============
   DeclarationNo: {
-    required: "Declaration no is required",
+    required: "DECLARATION_NO_REQUIRE",
     // minLength: {
     //   value: 5,
     //   message: "ADDRESS_MUST_5_CH",
     // },
     maxLength: {
       value: 30,
-      message: "Declaration number should not more than 30 character.",
+      message: "DECLARATION_LESS_THAN_30_CH",
     },
     ...sanitizeHtmlTags(),
   },
   SettlementNo: {
-    required: "Settlement no is required",
+    required: "SETTLEMENT_NO_REQUIRE",
     // minLength: {
     //   value: 5,
     //   message: "ADDRESS_MUST_5_CH",
     // },
     maxLength: {
       value: 30,
-      message: "Settlement number should not more than 30 character.",
+      message: "SETTLEMENT_LESS_THAN_30_CH",
     },
     ...sanitizeHtmlTags(),
   },
   IgraNo: {
-    required: "Igra no is required",
+    required: "IGRA_REQUIRED",
     // minLength: {
     //   value: 5,
     //   message: "ADDRESS_MUST_5_CH",
     // },
     maxLength: {
       value: 20,
-      message: "Igra number should not more than 20 character.",
+      message: "IGRA_LESS_THAN_20_CH",
     },
     ...sanitizeHtmlTags(),
   },
   VerificationDate: {
-    required: "Verification date is required",
+    required: "VERIFICATION_DATE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   CustomAmount: {
-    required: "Amount is required",
+    required: "AMOUNT_IS_REQUIRED",
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
     },
   },
   CustomPin: {
-    required: "Pin is required",
+    required: "PIN_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   CustomQuotation: {
-    required: "Quotation is required",
+    required: "QUOTATION_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   CustomPay: {
-    required: "Invoive is required",
+    required: "INVOICE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
 
   VerificationAmount: {
-    required: "Amount is required",
+    required: "AMOUNT_IS_REQUIRED",
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
     },
   },
   VerificationPin: {
-    required: "Pin is required",
+    required: "PIN_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   VerificationQuotation: {
-    required: "Quotation is required",
+    required: "QUOTATION_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   VerificationPay: {
-    required: "Invoive is required",
+    required: "INVOICE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
 
   ClerkAmount: {
-    required: "Amount is required",
+    required: "AMOUNT_IS_REQUIRED",
 
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
     },
   },
   ClerkPin: {
-    required: "Pin is required",
+    required: "PIN_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   ClerkQuotation: {
-    required: "Quotation is required",
+    required: "QUOTATION_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   ClerkPay: {
-    required: "Invoive is required",
+    required: "INVOICE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
 
   ConsolidatingAmount: {
-    required: "Amount is required",
+    required: "AMOUNT_IS_REQUIRED",
 
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
     },
   },
   ConsolidatingPin: {
-    required: "Pin is required",
+    required: "PIN_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   ConsolidatingQuotation: {
-    required: "Quotation is required",
+    required: "QUOTATION_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   ConsolidatingPay: {
-    required: "Invoive is required",
+    required: "INVOICE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
 
   VaceAmount: {
-    required: "Amount is required",
+    required: "AMOUNT_IS_REQUIRED",
 
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
     },
   },
   VacePin: {
-    required: "Pin is required",
+    required: "PIN_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   VaceQuotation: {
-    required: "Quotation is required",
+    required: "QUOTATION_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   VacePay: {
-    required: "Invoive is required",
+    required: "INVOICE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
 
   ChassisAmount: {
-    required: "Amount is required",
+    required: "AMOUNT_IS_REQUIRED",
 
     validate: {
       notNegative: (value) => {
         if (value <= 0) {
-          return "Amount should not negative or smaller than 0";
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
         }
         return true;
       },
     },
   },
   ChassisPin: {
-    required: "Pin is required",
+    required: "PIN_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   ChassisQuotation: {
-    required: "Quotation is required",
+    required: "QUOTATION_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
   ChassisPay: {
-    required: "Invoive is required",
+    required: "INVOICE_IS_REQUIRED",
 
     ...sanitizeHtmlTags(),
   },
@@ -573,39 +572,39 @@ export const validationSchema = {
     required: "FIELD_IS_REQUIRED",
   },
   CustomCurrency: {
-    required: "Please select currency",
+    required: "SELECT_CURRENCY",
   },
   VerificationCurrency: {
-    required: "Please select currency",
+    required: "SELECT_CURRENCY",
   },
   ShippingClerkCurrency: {
-    required: "Please select currency",
+    required: "SELECT_CURRENCY",
   },
   ConsolidatingCurrency: {
-    required: "Please select currency",
+    required: "SELECT_CURRENCY",
   },
   VaceCurrency: {
-    required: "Please select currency",
+    required: "SELECT_CURRENCY",
   },
   ChassisCurrency: {
-    required: "Please select currency",
+    required: "SELECT_CURRENCY",
   },
 
   VehicleLicence: {
-    required: "Please prove vehicle license plate",
+    required: "LICENSE_PLATE",
 
     maxLength: {
       value: 20,
-      message: "Vehicle license plate must be less than 20 characters",
+      message: "LICENSE_PLATE_LESS_THAN_20_CH",
     },
     ...sanitizeHtmlTags(),
   },
   VehicleLable: {
-    required: "Please prove vehicle label",
+    required: "VEHICLE_LABEL",
 
     maxLength: {
       value: 20,
-      message: "Vehicle label plate must be less than 20 characters",
+      message: "LABEL_SHORT_THAN_20_CH",
     },
     ...sanitizeHtmlTags(),
   },

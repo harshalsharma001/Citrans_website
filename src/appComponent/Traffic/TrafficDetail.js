@@ -94,7 +94,7 @@ function TrafficDetail() {
   const handleFileChangeForPermit = (event, key) => {
     // console.log("handleFileChangeForPacking ", key);
     const file = event.target.files[0];
-    setPackingList(file);
+    setPermit(file);
     handleUploadDocument(key, file);
   };
 
@@ -171,6 +171,7 @@ function TrafficDetail() {
         } else if (key == "packing_list_file") {
           setPackingList(response.data.document.packing_list_file);
         } else if (key == "permit_file") {
+          // setPackingList(null);
           setPermit(response.data.document.permit_file);
         } else if (key == "bl_of_booking_file") {
           setBlOrBooking(response.data.document.bl_of_booking_file);

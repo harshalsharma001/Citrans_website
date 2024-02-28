@@ -81,7 +81,7 @@ export default function TransportationDetails() {
   const dayVerification = verificationdate.getUTCDate();
   const monthVerification = verificationdate.getUTCMonth() + 1;
   const yearVerification = verificationdate.getUTCFullYear();
-  const formattedVerification = `${monthVerification}/${dayVerification}/${yearVerification}`;
+  const formattedVerification = `${dayVerification}/${monthVerification}/${yearVerification}`;
 
   // detail?.paymentDetails.est_verification_date
 

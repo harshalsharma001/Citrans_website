@@ -36,11 +36,11 @@ function Dashboard() {
                 <Tab eventKey="purchase" title={t("PURCHASE")}>
                   <DashboardPurshaseList />
                 </Tab>
-                <Tab eventKey="custom" title={t("CUSTOMS")}>
-                  <DashboardCustomList />
-                </Tab>
                 <Tab eventKey="traffic" title={t("TRAFFIC")}>
                   <DashboardTrafficList />
+                </Tab>
+                <Tab eventKey="custom" title={t("CUSTOMS")}>
+                  <DashboardCustomList />
                 </Tab>
                 <Tab eventKey="transportation" title={t("TRANSPORTATION")}>
                   <DashboardTransportList />

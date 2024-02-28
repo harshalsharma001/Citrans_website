@@ -7,10 +7,13 @@ import autoMergeLevel2 from "redux-persist/lib/stateReconciler/autoMergeLevel2";
 import { thunk } from "redux-thunk";
 import { combineReducers } from "redux";
 
+import AddShipmentSlice from "./Slices/AddShipmentSlice";
+
 //redux method which combines reducer
 const rootReducer = combineReducers({
   user: userSlice,
   shipment: shipmentSlice,
+  newshipment: AddShipmentSlice,
 });
 
 const persistConfig = {

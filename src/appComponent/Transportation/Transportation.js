@@ -163,7 +163,7 @@ export default function Transportation() {
                           {t("ORDER_NUMBER")} : <span>{item.order_number}</span>
                         </p>
                       </div>
-                      <div className={`${styles.transportCardHead}`}>
+                      <div className={`${styles.transportCardHeadRight}`}>
                         <p>
                           {t("TYPE_OF_ORDER")} :{" "}
                           <span>{item.type_of_order}</span>

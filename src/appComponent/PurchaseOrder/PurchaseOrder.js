@@ -625,7 +625,7 @@ function PurchaseOrder() {
                       )}
                     />
                     <p className="validateError">
-                      {formState.errors.Inventory_Details?.message}
+                      {t(formState.errors.Inventory_Details?.message)}
                     </p>
                   </Form.Group>
                 </Col>
@@ -719,7 +719,7 @@ function PurchaseOrder() {
                       )}
                     />
                     <p className="validateError">
-                      {formState.errors.Supplier_detail?.message}
+                      {t(formState.errors.Supplier_detail?.message)}
                     </p>
                   </Form.Group>
                 </Col>
@@ -926,7 +926,7 @@ function PurchaseOrder() {
                       ))}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.OrderType?.message}
+                      {t(formState.errors.OrderType?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -959,7 +959,7 @@ function PurchaseOrder() {
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.Applicant_area?.message}
+                      {t(formState.errors.Applicant_area?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
@@ -1009,7 +1009,7 @@ function PurchaseOrder() {
                       })}
                     </Form.Select>
                     <Form.Control.Feedback type="invalid">
-                      {formState.errors.OrderCurrency?.message}
+                      {t(formState.errors.OrderCurrency?.message)}
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Col>

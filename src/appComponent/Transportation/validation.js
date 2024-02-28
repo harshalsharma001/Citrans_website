@@ -2,31 +2,31 @@ import { sanitizeHtmlTags } from "../../Common/ValidationSchema";
 
 export const validation = {
   companyName: {
-    required: "Select company name",
+    required: "COMPANY_NAME",
     ...sanitizeHtmlTags(),
   },
   driverName: {
-    required: "Select driver name",
+    required: "SELECT_DRIVER_NAME",
     ...sanitizeHtmlTags(),
   },
   vehicleLicence: {
-    required: "Enter vehicle licence plate",
+    required: "VEHICLE_LICENSE_PLATE",
     ...sanitizeHtmlTags(),
   },
   vehicleLable: {
-    required: "Enter vehicle lable",
+    required: "LABEL",
     ...sanitizeHtmlTags(),
   },
   deliveryDate: {
-    required: "Enter delivery date",
+    required: "DELIVERY_DATE",
     ...sanitizeHtmlTags(),
   },
   receiverName: {
-    required: "Enter receiver name",
+    required: "RECEIVER_NAME",
     ...sanitizeHtmlTags(),
   },
   location: {
-    required: "Select a location",
+    required: "LOCATION_SELECT",
     ...sanitizeHtmlTags(),
   },
 };
