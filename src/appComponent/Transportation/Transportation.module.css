@@ -2,7 +2,7 @@
   border-radius: 5px;
   font-family: "Poppins", sans-serif;
   display: flex;
-  align-items: center;
+  /* align-items: center; */
   justify-content: space-between;
   margin: 8px 0px;
   cursor: pointer;
@@ -22,16 +22,49 @@
 
 .transportCardHead p {
   color: #626262;
-  font-size: 20px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 500;
   line-height: 40px;
   margin-bottom: 0px;
+  width: 100%;
+  word-break: break-all;
 }
 
 .transportCardHead span {
   color: #000;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 30px;
+}
+
+.transportCardHeadRight {
+  text-align: end;
+}
+
+.transportCardHeadRight h3 {
+  color: #000;
+  font-weight: 600;
   font-size: 20px;
+  line-height: 40px;
+  margin-bottom: 0px;
+}
+
+.transportCardHeadRight p {
+  color: #626262;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 40px;
+  margin-bottom: 0px;
+  width: 360px;
+  word-break: break-all;
+}
+
+.transportCardHeadRight span {
+  color: #000;
+  font-size: 16px;
   font-style: normal;
   font-weight: 500;
   line-height: 30px;

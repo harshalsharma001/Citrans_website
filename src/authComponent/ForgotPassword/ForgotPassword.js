@@ -1,4 +1,3 @@
-import styles from "../authComponent.module.css";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import ResetPsw from "../../Assests/Images/resetpassword 1.png";
@@ -9,19 +8,50 @@ import { validationSchema } from "../../Common/ValidationSchema";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import CitransApi from "../../helpers/Api";
+import { STATUS_CODES } from "../../Utils/StatusCode";
+import { useState } from "react";
+import Loader from "../../Common/LoadingSpinner";
+import ResetPassword from "../ResetPassword/ResetPassword";
 
-function ForgotPassword({ show, handleClose }) {
-  const { register, handleSubmit, setValue, formState, setError, getValues } =
-    useForm({
-      mode: "onChange",
-    });
-
+function ForgotPassword({ show, setShow, handleClose }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [resetData, setResetData] = useState({ email: "", token: "" });
+  const { register, handleSubmit, setValue, formState, reset } = useForm({
+    mode: "onChange",
+  });
+  const closeClick = () => {
+    handleClose();
+    reset();
+  };
   const handelSubmit = (data) => {
     if (data) {
-      toast.success("Reset link send successfully!", {
-        autoClose: 2000,
+      var userEmail = data.email;
+      setIsLoading(true);
+      const response = CitransApi.forgotPassword(data);
+      response.then((data) => {
+        setResetData({ userEmail, token: data.data.token });
+        setIsLoading(false);
+        if (data.code === STATUS_CODES.SUCCESS) {
+          setShow(false);
+          setShowReset(true);
+          toast.success("Reset code send successfully!", {
+            autoClose: 2000,
+          });
+        } else if (data.data.code === 112) {
+          toast.error("Account not found, please enter the correct email!", {
+            autoClose: 2000,
+          });
+        } else if (data.data.code === 123) {
+          toast.error("Failed to send email!", {
+            autoClose: 2000,
+          });
+        }
       });
-      handleClose();
+      response.catch((err) => {
+        setIsLoading(false);
+      });
       setValue("email", "");
     }
   };
@@ -35,11 +65,7 @@ function ForgotPassword({ show, handleClose }) {
             <img src={ResetPsw} />
             <Modal.Title>{t("RESET_YOUR_PASSWORD")}</Modal.Title>
           </Modal.Header>
-          <Form
-            // className={styles.LoginForm}
-            noValidate
-            onSubmit={handleSubmit(handelSubmit)}
-          >
+          <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
             <Modal.Body>
               <p>{t("RESET_LINK_TEXT")}</p>
               <Form.Group className="LoginInput">
@@ -50,24 +76,35 @@ function ForgotPassword({ show, handleClose }) {
                   type="text"
                   name="email"
                   placeholder={`${t("ENTER")} ${t("EMAIL_ID")}`}
+                  onChange={(e) => {
+                    setValue("email", e.target.value.replace(/\s/g, ""), {
+                      shouldValidate: true,
+                    });
+                  }}
                 />
                 <Form.Control.Feedback type="invalid">
-                  {formState.errors.email?.message}
+                  {t(formState.errors.email?.message)}
                 </Form.Control.Feedback>
                 <MdOutlineMail />
               </Form.Group>
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={handleClose}>
+              <Button variant="secondary" onClick={() => closeClick()}>
                 {t("CLOSE")}
               </Button>
               <Button variant="primary" type="submit">
-                {t("Submit")}
+                {t("RESET")}
               </Button>
             </Modal.Footer>
           </Form>
         </div>
       </Modal>
+      <ResetPassword
+        show={showReset}
+        setShowReset={setShowReset}
+        resetData={resetData}
+      />
+      {isLoading && <Loader />}
     </>
   );
 }

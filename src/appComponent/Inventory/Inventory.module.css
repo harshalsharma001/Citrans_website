@@ -24,6 +24,37 @@
   align-items: baseline;
 }
 
+.imgSet {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  /* background: #a5a5a554; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: auto;
+}
+
+.tableDetail {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  /* margin-top: 20px; */
+}
+.totalRecord {
+  font-size: 15px;
+  color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 @media screen and (max-width: 650px) {
   .InventoryCardHead {
     display: block;
@@ -101,8 +132,24 @@
   justify-content: center;
   align-items: center;
   text-align: center; /* Optional for text alignment */
+  z-index: 0;
+  /* margin-top: -25px; */
 }
-
+.UploadBlockPreview {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 0.5px solid #ddd;
+  background: #f3f3f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center; /* Optional for text alignment */
+  margin-top: -25px;
+  margin-left: 15px;
+  z-index: 0 !important;
+}
 .UploadBlockLabel {
   width: 120px;
   color: #333;
@@ -160,7 +207,17 @@
   justify-content: center;
   cursor: pointer;
 }
+.iconsClass .iconsClassSwitch {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: auto;
+}
 .iconsClass .iconsClassDelete {
   width: 35px;
   height: 35px;
@@ -170,4 +227,20 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.EditDocs {
+  display: flex;
+  justify-content: flex-end;
+  margin-right: 5px;
+  z-index: 1 !important;
+}
+.CrossIcon {
+  z-index: 1;
+  color: red;
+  background-color: rgb(225, 225, 225);
+}
+
+.requiredAsterisk {
+  color: rgba(238, 67, 67, 0.877);
 }

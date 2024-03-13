@@ -4,12 +4,19 @@ import Navbar from "react-bootstrap/Navbar";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-import { Offcanvas } from "react-bootstrap";
+import { Button, Offcanvas } from "react-bootstrap";
 import { useEffect, useState } from "react";
 import navbarLogo from "../../Assests/Images/navbarLogo.png";
+import { useDispatch } from "react-redux";
+import { userLogoutClear } from "../../Redux/Slices/userSlice";
+import Toster from "../../Utils/Toster";
+import { useSelector } from "react-redux";
+import { USER_TYPE } from "../../Utils/Constants";
 
 function Sidebar() {
+  const userDetail = useSelector((state) => state.user.currentUser);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { t } = useTranslation();
   const [windowSize, setWindowSize] = useState(window.innerWidth);
 
@@ -21,6 +28,11 @@ function Sidebar() {
   }, []);
 
   var isExpand = windowSize > 991;
+  const handelLogout = () => {
+    dispatch(userLogoutClear());
+    Toster(t("LOGOUT_SUCCESSFULLY"), "success");
+    navigate("/");
+  };
 
   return (
     <>
@@ -53,13 +65,18 @@ function Sidebar() {
                   <FaArrowRight />
                 </NavLink>
                 <NavLink to="/suppliers" className="nav-link">
-                  {t("SUPPLIER")}
+                  {t("SUPPLIERS")}
                   <FaArrowRight />
                 </NavLink>
-                <NavLink to="/staff" className="nav-link">
-                  {t("STAFF")}
-                  <FaArrowRight />
-                </NavLink>
+                {userDetail.user_type !== USER_TYPE.IS_STAFF ? (
+                  <NavLink to="/staff" className="nav-link">
+                    {t("STAFF")}
+                    <FaArrowRight />
+                  </NavLink>
+                ) : (
+                  ""
+                )}
+
                 <NavLink to="/purchase-order" className="nav-link">
                   {t("CREATE_PURCHASE_ORDER")}
                   <FaArrowRight />
@@ -84,6 +101,7 @@ function Sidebar() {
                   {t("PROFILE")}
                   <FaArrowRight />
                 </NavLink>
+                <Button onClick={() => handelLogout()}>Logout</Button>
               </Nav>
             </Offcanvas.Body>
           </Navbar.Offcanvas>

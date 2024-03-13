@@ -1,3 +1,36 @@
+.TabContainer {
+  margin-bottom: 1rem !important;
+  padding: 14px;
+  border: 0.5px solid #d8d8d8;
+  border-radius: 10px;
+  background-color: #f9f9f9;
+  display: flex;
+  justify-content: space-between;
+}
+.tabDesign .nav-fill .nav-item {
+  flex: initial;
+  text-align: center;
+}
+.tabDesign .nav .nav-link.active {
+  color: white;
+  background-color: #3270a0;
+  border-color: var(--bs-nav-tabs-link-active-border-color);
+  border-radius: 5px;
+  border: 0.5px solid #3270a0;
+}
+
+.tabDesign .nav-tabs .nav-link {
+  background-color: white;
+  color: #828282;
+  margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width));
+  border: 0.5px solid #dddddd;
+  box-shadow: 0px 4px 9px 0px #82828226;
+  border-radius: 5px;
+  font-size: 20px;
+  font-weight: 500;
+  width: 185px;
+  /* height: 100%; */
+}
 .test .navbar-toggler {
   background-color: white;
   margin-left: 10px;
@@ -39,8 +72,36 @@
   position: relative;
   margin: 60px 0px 22px;
 }
+.LoginInputimg {
+  position: relative;
+  margin: 17px 0px 22px;
+}
+.LoginInputimg img {
+  font-size: 25px;
+}
+
+.LoginInput img {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  font-size: 25px;
+  color: rgba(130, 130, 130, 0.85);
+}
 
 .LoginInput label {
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  background: white;
+  padding: 0px 5px;
+  color: #333;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  z-index: 1;
+}
+.LoginInputimg label {
   position: absolute;
   top: -12px;
   left: 12px;
@@ -60,7 +121,7 @@
   border: 0.5px solid #ddd;
   background: #fff;
   box-shadow: 0px 4px 9px 0px rgba(130, 130, 130, 0.15);
-  padding-right: 40px;
+  /* padding-right: 40px; */
 }
 
 .LoginInput .react-tel-input .form-control {
@@ -102,6 +163,10 @@
   right: 13px;
   font-size: 25px;
   color: rgba(130, 130, 130, 0.85);
+}
+
+.SearchInput .form-control {
+  padding-right: 8px !important;
 }
 
 .modal-content {
@@ -146,7 +211,7 @@
 }
 
 .ForgotPsw .modal-body {
-  padding: 5px 50px;
+  padding: 0px 50px;
 }
 
 .ForgotPsw .modal-body p {
@@ -157,8 +222,12 @@
   font-size: 18px;
   font-style: normal;
   font-weight: 500;
-  line-height: 34px;
+  line-height: 24px;
   /* 188.889% */
+}
+
+.ForgotPsw .modal-body .resetText {
+  font-size: 14px;
 }
 
 .ForgotPsw .modal-body .LoginInput {
@@ -548,6 +617,23 @@
   cursor: pointer;
 }
 
+.ShipmentPopup .LoginInput {
+  margin: 0px;
+}
+.ShipmentPopup .LoginInput input {
+  color: black !important;
+}
+
+.ShipmentPopup .LoginInput ::placeholder {
+  font-size: 12px;
+}
+
+.ShipmentPopup .LoginInput label {
+  font-size: 14px;
+  top: -6px;
+  margin: 0px;
+}
+
 .ShipmentPopup .modal-footer .btn-secondary {
   border-radius: 5px;
   border: 0.5px solid #6c757d;
@@ -595,14 +681,6 @@
 
 .transportationFields .LoginInput {
   margin: 4px 0px 22px;
-}
-
-.LoginInput img {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  font-size: 25px;
-  color: rgba(130, 130, 130, 0.85);
 }
 
 .paymentDetail .LoginInput {
@@ -693,6 +771,11 @@
 .was-validated .form-control:valid {
   background-image: none;
 }
+
+.form-control:disabled {
+  background-color: none !important;
+  opacity: 1;
+}
 .css-13cymwt-control {
   height: 50px;
 }
@@ -716,7 +799,21 @@
   border-bottom: 0;
   border-left: 0.3em solid transparent;
 }
-/* BOTTOM HEADER ==========================> */
+.dropdownPurchaseOrder .dropdown-toggle::after {
+  display: inline-block;
+  margin-left: 0.255em;
+  vertical-align: 0.255em;
+  content: "";
+  border-top: 7px solid;
+  border-right: 7px solid transparent;
+  border-bottom: 0;
+  border-left: 7px solid transparent;
+}
+.inValid button {
+  border: 0.5px solid #dc3545 !important;
+}
+/* 
+ HEADER ==========================> */
 .test .navbar-toggler {
   background-color: #333333;
   margin-right: 11px;
@@ -740,4 +837,73 @@
 
 .form-control.is-invalid {
   background-image: none;
+  border-color: #dc3545;
+  padding-right: 10px;
+}
+
+.otpbox {
+  text-align: center;
+  padding: 5px 6px;
+  display: flex;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.otpbox input::placeholder {
+  font-size: 25px;
+  color: #878787;
+}
+
+.inputCus input {
+  width: 32px !important;
+  max-width: 32px;
+  height: 37px;
+  margin: 16px 0px 16px 27px;
+  border-radius: 8px;
+  background-color: #f5f5f5;
+  border: 1px solid #f5f5f5;
+  outline: none;
+}
+
+.inputStyle {
+  width: 3rem !important;
+  height: 3rem;
+  margin: 0 1rem;
+  font-size: 2rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.otpbox input {
+  background-color: #eaeaea;
+  border: none;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.otpbox input:focus {
+  box-shadow: none;
+  border: none;
+  outline: none;
+}
+
+.paginateWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pagination {
+  gap: 10px;
+  margin-bottom: 0px;
+}
+
+.page-link {
+  border-radius: 10px;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

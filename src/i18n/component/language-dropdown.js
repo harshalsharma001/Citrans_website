@@ -1,17 +1,19 @@
 import { Icon } from "@iconify/react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { ButtonGroup, Dropdown, DropdownButton } from "react-bootstrap";
+import styles from "./Language.module.css";
+import { LanguageContext } from "../../Context/LanguageContext";
 
 const LanguageOption = (props) => {
-  const [selectedLanguage, setSelectedLanguage] = useState("en");
   const languages = [
-    { code: "en", label: "English", icon: "circle-flags:us" },
-    { code: "es", label: "Spanish", icon: "circle-flags:es-variant" },
+    { id: "en", code: "en", label: "English", icon: "circle-flags:us" },
+    { id: "es", code: "es", label: "Spanish", icon: "circle-flags:es-variant" },
     // Add more languages as needed
   ];
 
+  const { selectedLanguage } = useContext(LanguageContext);
+
   const handleSelect = (eventKey) => {
-    setSelectedLanguage(eventKey);
     props.onChange(eventKey);
   };
 
@@ -22,14 +24,26 @@ const LanguageOption = (props) => {
         title={languages.find((lang) => lang.code === props.value).label}
         onSelect={(eventKey) => handleSelect(eventKey)}
       >
-        {languages.map((key) => (
-          <Dropdown.Item key={key.code} eventKey={key.code}>
-            <span style={{ marginRight: "12px" }}>
-              <Icon icon={key.icon} color="" width="22" height="22" />
-            </span>
-            {key.label}
-          </Dropdown.Item>
-        ))}
+        {languages.map((lang) => {
+          return (
+            <Dropdown.Item
+              key={lang.id}
+              eventKey={lang.code}
+              className={`${styles.languageOptions} ${
+                lang.code === selectedLanguage ? styles.selectedLanguage : ""
+              }`}
+              style={{
+                backgroundColor:
+                  lang.code === selectedLanguage ? "#E3E5E7" : "",
+              }}
+            >
+              <span className={styles.langIcons}>
+                <Icon icon={lang.icon} color="" width="22" height="22" />
+              </span>
+              {lang.label}
+            </Dropdown.Item>
+          );
+        })}
       </DropdownButton>
     </div>
   );

@@ -83,7 +83,7 @@ function BarChart() {
             lineHeight: "normal",
           }}
         >
-          12 {t("SUPPLIER")} - 2 {t("AUTHORIZED_PERSON")}
+          12 {t("SUPPLIERS")} - 2 {t("AUTHORIZED_PERSON")}
         </p>
         <Bar
           data={data}

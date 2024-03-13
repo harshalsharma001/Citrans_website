@@ -5,14 +5,14 @@ export const sanitizeHtmlTags = () => ({
 
 export const validationSchema = {
   companyName: {
-    required: "Please provide a company name.",
-    minLength: {
-      value: 5,
-      message: "Company name must be at least 5 characters.",
-    },
+    required: "PLEASE_PROVIDE_COMPANY_NAME",
+    // minLength: {
+    //   value: 5,
+    //   message: "Company name must be at least 5 characters.",
+    // },
     maxLength: {
-      value: 40,
-      message: "Company name must be short.",
+      value: 50,
+      message: "COMPANY_NAME_MUST_NOT_LESS_THAN_50_CHARACTER",
     },
     ...sanitizeHtmlTags(),
   },
@@ -20,149 +20,592 @@ export const validationSchema = {
     required: "Please provide a name.",
     minLength: {
       value: 5,
-      message: "Name must be at least 5 characters.",
+      message: "NAME_MORE_THAN_5_CH",
     },
     maxLength: {
       value: 40,
-      message: "Name must be short.",
+      message: "NAME_LESS_THAN_40_CH",
     },
     ...sanitizeHtmlTags(),
   },
   userName: {
-    required: "Please provide a user name.",
-    minLength: {
-      value: 5,
-      message: "UserName must be at least 5 characters.",
-    },
+    required: "PROVIDE_USER_NAME",
+    // minLength: {
+    //   value: 2,
+    //   message: "Username must be at least 2 characters.",
+    // },
     maxLength: {
-      value: 40,
-      message: "UserName must be short.",
+      value: 30,
+      message: "USERNAME_NAME_MUST_LESS_THAN_50_CH",
     },
     ...sanitizeHtmlTags(),
   },
   email: {
-    required: "Please provide an email address.",
+    required: "PLEASE_ENTER_EMAIL",
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
-      message: "Please provide a valid email address.",
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
+    },
+    minLength: {
+      value: 5,
+      message: "EMAIL_MUST_BE_5_CHARACTER",
     },
     maxLength: {
-      value: 40,
-      message: "Email must be short.",
+      value: 100,
+      message: "EMAIL_NOT_LESS_THAN_100_CHARACTER",
     },
-    ...sanitizeHtmlTags(),
   },
   phoneNumber: {
-    required: "Please provide phone number.",
+    required: "PROVIDE_PHONE_NO",
+    minLength: {
+      value: 5,
+      message: "PHONE_ATLEAST_5_CH",
+    },
+    maxLength: {
+      value: 15,
+      message: "PHONE_NOT_MORE_THAN_100_CH",
+    },
+  },
+  perUnitPrice: {
+    required: "PROVIDE_PER_UNIT_PRICE",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "PRICE_NOTE_NEGETIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
   },
   taxId: {
-    required: "Please provide taxId.",
+    required: "PROVIDE_TAX_ID",
+    maxLength: {
+      value: 20,
+      message: "TAX_ID_MUST_LESS_THAN_20_CH",
+    },
   },
   occupation: {
-    required: "Please provide occupation.",
-  },
-  address: {
-    required: "Please provide an address.",
+    required: "PROVIDE_OCCUPATION",
     minLength: {
-      value: 15,
-      message: "address must be at least 15 characters.",
+      value: 5,
+      message: "OCCUPATION_MUST_5_CH",
     },
     maxLength: {
       value: 50,
-      message: "address must be short.",
+      message: "OCCUPATION_MUST_LESS_THAN_50_CH",
+    },
+  },
+  address: {
+    required: "PROVIDE_ADDRESS",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 250,
+      message: "ADDRESS_NOT_MORE_THAN_250_CH",
     },
     ...sanitizeHtmlTags(),
   },
+
   password: {
-    required: "Please provide a password.",
+    required: "ENTER_PASSWORD",
     minLength: {
-      value: 3,
-      message: "Password must be at least 3 characters.",
+      value: 6,
+      message: "PASSWORD_MUST_6_CH",
     },
     maxLength: {
-      value: 5,
-      message: "Password must be short.",
+      value: 12,
+      message: "PASSWORD_NOT_MORE_THAN_12_CH",
     },
     pattern: {
-      value: /^[^\s]+$/,
-      message: "Password should not contain space.",
+      value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      message: "PASSWORD_MUST_CONTAIN",
     },
   },
+  OLD_PASSWORD: {
+    required: "ENTER_PASSWORD",
+    minLength: {
+      value: 6,
+      message: "PASSWORD_MUST_6_CH",
+    },
+    maxLength: {
+      value: 12,
+      message: "PASSWORD_NOT_MORE_THAN_12_CH",
+    },
+    pattern: {
+      value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      message: "PASSWORD_MUST_CONTAIN",
+    },
+  },
+  passwordForLogin: {
+    required: "PLEASE_ENTER_PASSWORD",
+  },
   confirmPassword: {
-    required: "Password not matched.",
+    required: "PASSWORD_NOT_MATCHED",
+    minLength: {
+      value: 6,
+      message: "PASSWORD_MUST_7_CH",
+    },
+    maxLength: {
+      value: 12,
+      message: "PASSWORD_LESS_THAN_20_CH",
+    },
+    pattern: {
+      value: /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+{}\[\]:;<>,.?~\\/-]).+$/,
+      message: "PASSWORD_MUST_CONTAIN",
+    },
+  },
+  verificationCode: {
+    required: "PROVIDE_VERIFICATION_CODE",
+    pattern: {
+      value: /^\d{4}$/,
+      message: "CODE_IF_OF_4_CH",
+    },
   },
   PRODUCT_USE: {
-    required: "Please provide product use.",
-    minLength: {
-      value: 5,
-      message: "Product use must be at least 5 characters.",
+    required: "PROVIDE_PRODUCT_USE",
+    // minLength: {
+    //   value: 2,
+    //   message: "Product use must be at least 2 characters.",
+    // },
+    maxLength: {
+      value: 150,
+      message: "PRODUCT_NOT_MORE_THAN_15_CH",
     },
     ...sanitizeHtmlTags(),
   },
   MATERIAL_TYPE: {
-    required: "Please select material type.",
+    required: "SELECT_MATERIAL_TYPE",
   },
   MATERIAL_REFERENCE: {
-    required: "Please provide material reference.",
-    minLength: {
-      value: 5,
-      message: "Material reference must be at least 5 characters.",
+    required: "PROVIDE_MATERIAL_REFERENCE",
+    // minLength: {
+    //   value: 5,
+    //   message: "Material reference must be at least 5 characters.",
+    // },
+    maxLength: {
+      value: 100,
+      message: "MATERIAL_REF_NOT_MORE_THAN_100_CH",
     },
     ...sanitizeHtmlTags(),
   },
   PRODUCT_CODE: {
-    required: "Please provide product code.",
-    minLength: {
-      value: 5,
-      message: "Product code must be at least 5 characters.",
+    required: "PROVIDE_PRODUCT_CODE",
+    // minLength: {
+    //   value: 5,
+    //   message: "Product code must be at least 5 characters.",
+    // },
+    maxLength: {
+      value: 50,
+      message: "PRODUCT_CODE_NOT_MORE_THAN_50_CH",
     },
   },
   Location: {
-    required: "Please select location.",
+    required: "SELECT_LOCATION",
   },
   Position: {
-    required: "Please select position.",
+    required: "SELECT_POSITION",
   },
   Inventory_Unit: {
-    required: "Please select unit of inventory.",
+    required: "INVENTORY_UNIT",
   },
   PRODUCT_DESCRIPTION: {
-    required: "Please provide product description.",
-    minLength: {
-      value: 5,
-      message: "Product description must be at least 5 characters.",
+    required: "PROVIDE_DESCRIPTION",
+    // minLength: {
+    //   value: 2,
+    //   message: "Product description must be at least 2 characters.",
+    // },
+    maxLength: {
+      value: 200,
+      message: "PRODUCT_DESCRIPTION_NOT_MORE_THAN_200_CH",
     },
+
     ...sanitizeHtmlTags(),
   },
   SelectOrderId: {
-    required: "Order id is require",
+    required: "PROVIDE_ORDER_ID",
+    minLength: {
+      value: 5,
+      message: "ORDER_ID_SHOULD_BE_MIN_5_CH",
+    },
+    maxLength: {
+      value: 20,
+      message: "ORDER_ID_NOT_MORE_THAN_20_CH",
+    },
+  },
+  Inventory_Details: {
+    required: "SELECT_A_OPTION",
   },
   OrderType: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Registered_user_company: {
-    required: " Please provide Registered user company",
+    required: "PLEASE_PROVIDE_USER_COMPANY",
+    maxLength: {
+      value: 50,
+      message: "REGISTERED_COMPANY_NOT_MORE_THAN_50_CH",
+    },
   },
   Applicant_area: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Supplier_detail: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Order_Status: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   Quantity_unit: {
-    required: "Please select a option",
+    required: "SELECT_A_OPTION",
   },
   totalquantity: {
-    required: "Quantity is require",
+    required: "SELECT_A_OPTION",
   },
   OrderCurrency: {
-    required: "Quantity is require",
+    required: "CURRENCY_IS_REQUIRED",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
   },
   OrderAmount: {
-    required: "Quantity is require",
+    required: "Amount is require",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
   },
-  // Add validation rules for other fields...
+  TotalQuantity: {
+    required: "Quantity is require",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "QUANTITY_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  SpecialNote: {
+    required: "Note is require",
+    maxLength: {
+      value: 500,
+      message: "NOTE_NOT_MORE_THAN_500_CH",
+    },
+  },
+
+  // ==================STAFF================
+  StaffName: {
+    required: "PROVIDE_STAFF_NAME",
+    maxLength: {
+      value: 50,
+      message: "STAFF_NOT_MORE_THAN_50_CH",
+    },
+  },
+  StaffEmail: {
+    required: "PLEASE_ENTER_EMAIL",
+    pattern: {
+      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
+      message: "PLEASE_PROVIDE_A_VALID_EMAIL_ADDRESS",
+    },
+  },
+  StaffContact: {
+    required: "PROVIDE_PHONE_NO",
+    minLength: {
+      value: 5,
+      message: "PHONE_ATLEAST_5_CH",
+    },
+    maxLength: {
+      value: 15,
+      message: "PHONE_NOT_MORE_THAN_15_CH", // Adjusted to match the message key
+    },
+  },
+  SupplierName: {
+    required: "SELECT_SUPPLIER",
+  },
+
+  Emailname: {
+    required: "PROVIDE_NAME",
+
+    maxLength: {
+      value: 30,
+      message: "NAME_LESS_THAN_30_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  EmailHolderAddress: {
+    required: "PROVIDE_ADDRESS",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 250,
+      message: "ADDRESS_LESS_THAN_250_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
+
+  // ================PAYMENT============
+  DeclarationNo: {
+    required: "DECLARATION_NO_REQUIRE",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 30,
+      message: "DECLARATION_LESS_THAN_30_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  SettlementNo: {
+    required: "SETTLEMENT_NO_REQUIRE",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 30,
+      message: "SETTLEMENT_LESS_THAN_30_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  IgraNo: {
+    required: "IGRA_REQUIRED",
+    // minLength: {
+    //   value: 5,
+    //   message: "ADDRESS_MUST_5_CH",
+    // },
+    maxLength: {
+      value: 20,
+      message: "IGRA_LESS_THAN_20_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  VerificationDate: {
+    required: "VERIFICATION_DATE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  CustomAmount: {
+    required: "AMOUNT_IS_REQUIRED",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  CustomPin: {
+    required: "PIN_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  CustomQuotation: {
+    required: "QUOTATION_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  CustomPay: {
+    required: "INVOICE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  VerificationAmount: {
+    required: "AMOUNT_IS_REQUIRED",
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  VerificationPin: {
+    required: "PIN_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  VerificationQuotation: {
+    required: "QUOTATION_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  VerificationPay: {
+    required: "INVOICE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  ClerkAmount: {
+    required: "AMOUNT_IS_REQUIRED",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  ClerkPin: {
+    required: "PIN_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  ClerkQuotation: {
+    required: "QUOTATION_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  ClerkPay: {
+    required: "INVOICE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  ConsolidatingAmount: {
+    required: "AMOUNT_IS_REQUIRED",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  ConsolidatingPin: {
+    required: "PIN_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  ConsolidatingQuotation: {
+    required: "QUOTATION_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  ConsolidatingPay: {
+    required: "INVOICE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  VaceAmount: {
+    required: "AMOUNT_IS_REQUIRED",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  VacePin: {
+    required: "PIN_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  VaceQuotation: {
+    required: "QUOTATION_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  VacePay: {
+    required: "INVOICE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+
+  ChassisAmount: {
+    required: "AMOUNT_IS_REQUIRED",
+
+    validate: {
+      notNegative: (value) => {
+        if (value <= 0) {
+          return "AMOUNT_NOT_NEGATIVE_OR_LESS_THAN_0";
+        }
+        return true;
+      },
+    },
+  },
+  ChassisPin: {
+    required: "PIN_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  ChassisQuotation: {
+    required: "QUOTATION_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  ChassisPay: {
+    required: "INVOICE_IS_REQUIRED",
+
+    ...sanitizeHtmlTags(),
+  },
+  VerificationDeposit: {
+    required: "FIELD_IS_REQUIRED",
+  },
+  ShippingClerk: {
+    required: "FIELD_IS_REQUIRED",
+  },
+  Consolidating: {
+    required: "FIELD_IS_REQUIRED",
+  },
+  CustomCurrency: {
+    required: "SELECT_CURRENCY",
+  },
+  VerificationCurrency: {
+    required: "SELECT_CURRENCY",
+  },
+  ShippingClerkCurrency: {
+    required: "SELECT_CURRENCY",
+  },
+  ConsolidatingCurrency: {
+    required: "SELECT_CURRENCY",
+  },
+  VaceCurrency: {
+    required: "SELECT_CURRENCY",
+  },
+  ChassisCurrency: {
+    required: "SELECT_CURRENCY",
+  },
+
+  VehicleLicence: {
+    required: "LICENSE_PLATE",
+
+    maxLength: {
+      value: 20,
+      message: "LICENSE_PLATE_LESS_THAN_20_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
+  VehicleLable: {
+    required: "VEHICLE_LABEL",
+
+    maxLength: {
+      value: 20,
+      message: "LABEL_SHORT_THAN_20_CH",
+    },
+    ...sanitizeHtmlTags(),
+  },
 };

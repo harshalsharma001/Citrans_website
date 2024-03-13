@@ -13,10 +13,17 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { validationSchema } from "../../Common/ValidationSchema";
-import { toast } from "react-toastify";
 import { LanguageContext } from "../../Context/LanguageContext";
+import { useSelector, useDispatch } from "react-redux";
+import { userLogin } from "../../Redux/Slices/userSlice.js";
+import Loader from "../../Common/LoadingSpinner.js";
+import Toster from "../../Utils/Toster.js";
+import { STATUS_CODES } from "../../Utils/StatusCode.js";
+import { STATUS_MSG } from "../../Utils/StatusMsg.js";
 
 function LoginPage() {
+  const userDetails = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const { register, handleSubmit, setValue, formState, setError, getValues } =
     useForm({
       mode: "onChange",
@@ -31,13 +38,23 @@ function LoginPage() {
   const handleShow = () => setShow(true);
 
   const handelSubmit = (data) => {
-    console.log(data, "data"); //all form fields data
-    if (data) {
-      toast.success("Login Successfully!", {
-        autoClose: 2000,
-      });
-      navigate("/dashboard");
-    }
+    // console.log("input data ", data);
+
+    const PostData = {
+      email: data.email,
+      password: data.passwordForLogin,
+    };
+    dispatch(userLogin(PostData)).then((res) => {
+      const response = res.payload;
+      // console.log("handle submit CODE", response.data.code);
+      const ResponseCode = STATUS_MSG[response.data.code];
+      if (response.code === STATUS_CODES.SUCCESS) {
+        Toster(t("LOGIN_SUCCESSFULLY"), "success");
+        // navigate("/dashboard");
+      } else {
+        Toster(t(ResponseCode), "error");
+      }
+    });
   };
 
   useEffect(() => {
@@ -72,36 +89,38 @@ function LoginPage() {
             </div>
             <div className={styles.LoginSection}>
               <h3>{t("LOGIN_TO_YOUR_ACCOUNT")}</h3>
-              <Form
-                // className={styles.LoginForm}
-                noValidate
-                onSubmit={handleSubmit(handelSubmit)}
-              >
+              <Form noValidate onSubmit={handleSubmit(handelSubmit)}>
                 <Form.Group className="LoginInput">
                   <Form.Label>{t("EMAIL_ID")}</Form.Label>
                   <Form.Control
                     {...register("email", validationSchema.email)}
                     isInvalid={!!formState.errors.email}
                     type="text"
-                    // name="email"
                     placeholder={`${t("ENTER")} ${t("EMAIL_ID")}`}
+                    onChange={(e) => {
+                      setValue("email", e.target.value.replace(/\s/g, ""), {
+                        shouldValidate: true,
+                      });
+                    }}
                   />
                   <Form.Control.Feedback type="invalid">
-                    {formState.errors.email?.message}
+                    {t(formState.errors.email?.message)}
                   </Form.Control.Feedback>
                   <MdOutlineMail />
                 </Form.Group>
                 <Form.Group className="LoginInput">
                   <Form.Label>{t("PASSWORD")}</Form.Label>
                   <Form.Control
-                    {...register("password", validationSchema.password)}
-                    isInvalid={!!formState.errors.password}
-                    name="password"
+                    {...register(
+                      "passwordForLogin",
+                      validationSchema.passwordForLogin
+                    )}
+                    isInvalid={!!formState.errors.passwordForLogin}
                     type={isVisible ? "text" : "password"}
                     placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
                   />
                   <Form.Control.Feedback type="invalid">
-                    {formState.errors.password?.message}
+                    {t(formState.errors.passwordForLogin?.message)}
                   </Form.Control.Feedback>
                   {isVisible ? (
                     <FaRegEye onClick={() => setIsVisible(false)} />
@@ -112,8 +131,12 @@ function LoginPage() {
                 <p className={styles.ForgotText}>
                   <span onClick={handleShow}>{t("FORGET_PASSWORD")}</span>
                 </p>
-                <div className={styles.LoginBtn}>
-                  <button type="submit" onClick={() => handelSubmit}>
+                <div>
+                  <button
+                    type="submit"
+                    className={styles.LoginBtn}
+                    onClick={() => handelSubmit}
+                  >
                     {t("LOGIN")}
                   </button>
                 </div>
@@ -137,7 +160,8 @@ function LoginPage() {
       <div>
         <Footer />
       </div>
-      <ForgotPassword show={show} handleClose={handleClose} />
+      <ForgotPassword show={show} setShow={setShow} handleClose={handleClose} />
+      {userDetails.isLoading && <Loader />}
     </>
   );
 }

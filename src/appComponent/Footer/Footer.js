@@ -15,6 +15,7 @@ import footerImg6 from "../../Assests/Images/footerImg6.png";
 import { navigate } from "./Navigation";
 import "../../Assests/styles/common.css";
 import { useTranslation } from "react-i18next";
+import { ClientDetail } from "../../clientDetail/ClientDetail";
 
 function Footer() {
   let date = new Date();
@@ -46,8 +47,7 @@ function Footer() {
                     className={styles.footerImg}
                   />
                   <div className={styles.footerImgText}>
-                    <p>(829) 313-6387</p>
-                    <p>829-470-4967 </p>
+                    <p>{ClientDetail.ClientContact}</p>
                   </div>
                 </div>
                 <div className={styles.footerImageText}>
@@ -57,7 +57,7 @@ function Footer() {
                     className={styles.footerImg}
                   />
                   <div className={styles.footerImgText}>
-                    <p>ctgbrokersrl@gmail.com</p>
+                    <p>{ClientDetail.ClientEmail}</p>
                   </div>
                 </div>
                 <div className={styles.footerImageText}>
@@ -82,14 +82,12 @@ function Footer() {
                 <div className={styles.navigations}>
                   {navigate.map((item) => (
                     <div className={styles.items} key={item.id}>
-                      <Nav.Link href="javascript:;">
-                        <NavLink
-                          className={styles.footerNavigation}
-                          to={item.link}
-                        >
-                          {t(item.name)}
-                        </NavLink>
-                      </Nav.Link>
+                      <NavLink
+                        className={styles.footerNavigation}
+                        to={item.link}
+                      >
+                        {t(item.name)}
+                      </NavLink>
                     </div>
                   ))}
                 </div>

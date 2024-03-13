@@ -1,30 +1,25 @@
 import Modal from "react-bootstrap/Modal";
-import Button from "react-bootstrap/Button";
-import React from "react";
 import { IoMdCloseCircle } from "react-icons/io";
-import { shippingOptions } from "../../mockData";
-
 import { useTranslation } from "react-i18next";
-import styles from "./Shipment.module.css";
 
 export default function ShippingMethod({
   show,
   handleClose,
-  selectMethods,
-  setSelectMethods,
+  selectedMethod,
+  setSelectedMethod,
+  methods,
 }) {
-  const handelChange = (e) => {
-    const { name, checked } = e.target;
-    if (checked) {
-      setSelectMethods((prevSelected) => [...prevSelected, name]);
+  const { t } = useTranslation();
+
+  const handleChangeCheckBox = (value) => {
+    if (value == selectedMethod) {
+      setSelectedMethod("");
+      handleClose();
     } else {
-      setSelectMethods((prevSelected) =>
-        prevSelected.filter((checkbox) => checkbox !== name)
-      );
+      setSelectedMethod(value);
+      handleClose();
     }
   };
-
-  const { t } = useTranslation();
 
   return (
     <Modal show={show} onHide={handleClose}>
@@ -34,27 +29,22 @@ export default function ShippingMethod({
           <IoMdCloseCircle onClick={handleClose} />
         </Modal.Header>
         <Modal.Body>
-          {shippingOptions.map((checkbox) => (
-            <div key={checkbox.label} className="signupCheckbox">
-              <label htmlFor={checkbox.value}>{checkbox.label}</label>
+          {methods?.map((checkbox, index) => (
+            <div
+              key={index}
+              className="signupCheckbox"
+              onClick={() => {
+                handleChangeCheckBox(checkbox);
+              }}
+            >
+              <label htmlFor={checkbox.value}>{checkbox.value_desc}</label>
               <input
                 type="checkbox"
-                name={checkbox.label}
-                id={checkbox.label}
-                onChange={(e) => handelChange(e)}
-                checked={selectMethods.includes(checkbox.label)}
+                checked={selectedMethod?.value_desc === checkbox.value_desc}
               />
             </div>
           ))}
         </Modal.Body>
-        <Modal.Footer className={styles.methodFooter}>
-          <Button variant="secondary" onClick={handleClose}>
-            {t("CLOSE")}
-          </Button>
-          <Button variant="primary" onClick={handleClose}>
-            {t("SUBMIT")}
-          </Button>
-        </Modal.Footer>
       </div>
     </Modal>
   );

@@ -6,7 +6,7 @@ import TopHeader from "../../appComponent/TopHeader/TopHeader";
 import BottomHeader from "../../appComponent/BottomHeader/BottomHeader";
 import Footer from "../../appComponent/Footer/Footer";
 import { MdOutlineMail } from "react-icons/md";
-import { BsBuildings, BsFileEarmarkBarGraph } from "react-icons/bs";
+import { BsBuildings, BsCheckLg, BsFileEarmarkBarGraph } from "react-icons/bs";
 import { FiUser } from "react-icons/fi";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
@@ -21,6 +21,15 @@ import { validationSchema } from "../../Common/ValidationSchema";
 import { toast } from "react-toastify";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
 import { LanguageContext } from "../../Context/LanguageContext";
+import CitransApi from "../../helpers/Api.js";
+import LoadingSpinner from "../../Common/LoadingSpinner.js";
+import { useSelector, useDispatch } from "react-redux";
+import { userSignup } from "../../Redux/Slices/userSlice.js";
+import Loader from "../../Common/LoadingSpinner.js";
+import Toster from "../../Utils/Toster.js";
+import { STATUS_CODES } from "../../Utils/StatusCode.js";
+import { STATUS_MSG } from "../../Utils/StatusMsg.js";
+import { MetaDetaKey } from "../../metaDataKey/MetaDetaKey.js";
 
 function SignUpPage() {
   const { register, handleSubmit, setValue, formState, setError, getValues } =
@@ -28,9 +37,8 @@ function SignUpPage() {
       mode: "onChange",
     });
 
-  // const allFieldValues = getValues();
-  // console.log("All field values:", allFieldValues);
-
+  const userDetails = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [treatmentPopUp, setTreatmentPopUp] = useState(false);
@@ -46,17 +54,17 @@ function SignUpPage() {
   const [customs, setCustoms] = useState({ treatment: [], regime: [] });
   const [phone, setPhone] = useState("");
   const [pass, setPass] = useState("");
-  const [isVisible, setIsVisible] = useState(false);
 
-  const handelSubmit = (data) => {
-    console.log(data, "data"); //all form fields data
-    if (customs.regime.length && customs.treatment.length) {
-      toast.success("Account Created Successfully!", {
-        autoClose: 2000,
-      });
-      navigate("/dashboard");
-    }
-  };
+  const [customRegime, setCustomRegime] = useState([]);
+  const [regimefield, setRegimefield] = useState("");
+
+  const [customfield, setCustomfield] = useState("");
+  const [customTreat, setCustomTreat] = useState([]);
+  const [regimevalue, setRegimevalue] = useState();
+  const [treatvalue, setTreatvalue] = useState();
+  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible2, setIsVisible2] = useState(false);
+  const [isLoading, setIsloading] = useState(false);
 
   const handelPhoneChange = (phone) => {
     setPhone(phone);
@@ -69,8 +77,68 @@ function SignUpPage() {
     setSelectedItem("LOGIN | CREATE ACCOUNT");
   }, [customs]);
 
+  const HandlegetMetaData = (data) => {
+    const dataKey = data;
+    // console.log("chala");
+    let res = CitransApi.getMetaData(dataKey);
+    res.then((data) => {
+      if (dataKey == MetaDetaKey.CUSTOM_TREATMENT) {
+        setCustomTreat(data?.data.customs_treatment);
+        setTreatmentPopUp(true);
+      } else if (dataKey == MetaDetaKey.customs_regime) {
+        setCustomRegime(data?.data.customs_regime);
+        setRegimePopUp(true);
+      }
+    });
+  };
+
+  const handelSubmit = (Inputdata) => {
+    // setIsloading(true);
+    let Postdata = new FormData();
+    Postdata.append("cname", Inputdata.companyName);
+    Postdata.append("username", Inputdata.userName);
+    Postdata.append("email", Inputdata.email);
+    Postdata.append("dialcd", "91");
+    Postdata.append("phn", Inputdata.phoneNumber);
+    Postdata.append("ctreatment", treatvalue);
+    Postdata.append("cregime", regimevalue);
+    Postdata.append("txid", Inputdata.taxId);
+    Postdata.append("occupation", Inputdata.occupation);
+    Postdata.append("address", Inputdata.address);
+
+    Postdata.append("latitude", 22);
+    Postdata.append("longitude", 75);
+
+    Postdata.append("password", Inputdata.password);
+    Postdata.append("cnfpassword", Inputdata.confirmPassword);
+
+    if (regimefield !== "" && customfield !== "") {
+      dispatch(userSignup(Postdata)).then((res) => {
+        const response = res.payload;
+
+        const msg = response.data.message;
+
+        const ResponseCode = STATUS_MSG[response.data.code];
+        if (response.code === STATUS_CODES.SUCCESS) {
+          Toster(t("SIGNUP_SUCCESSFULLY"), "success");
+        } else {
+          if (response.data.code === 105) {
+            Toster(msg, "error");
+          } else {
+            Toster(t(ResponseCode), "error");
+          }
+        }
+      });
+    }
+  };
+
   return (
     <>
+      {isLoading ? (
+        <>
+          <LoadingSpinner />
+        </>
+      ) : null}
       <div>
         <TopHeader />
         <BottomHeader />
@@ -106,11 +174,12 @@ function SignUpPage() {
                           isInvalid={!!formState.errors.companyName}
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.companyName?.message}
+                          {t(formState.errors.companyName?.message)}
                         </Form.Control.Feedback>
                         <BsBuildings />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("USER_NAME")}</Form.Label>
@@ -122,11 +191,12 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.userName?.message}
+                          {t(formState.errors.userName?.message)}
                         </Form.Control.Feedback>
                         <FiUser />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("EMAIL_ID")}</Form.Label>
@@ -137,11 +207,12 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.email?.message}
+                          {t(formState.errors.email?.message)}
                         </Form.Control.Feedback>
                         <MdOutlineMail />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput" required>
                         <Form.Label>{t("PHONE_NUMBER")}</Form.Label>
@@ -154,7 +225,10 @@ function SignUpPage() {
                           onChange={(phone) => handelPhoneChange(phone)}
                         />
                         <div className="validateError">
-                          {!phone && formState.errors.phoneNumber?.message}
+                          {!phone && t(formState.errors.phoneNumber?.message)}
+                          {phone &&
+                            phone.length <= 4 &&
+                            t("PHONE_ATLEAST_5_CH")}
                         </div>
                         <Icon
                           icon="solar:phone-outline"
@@ -164,25 +238,30 @@ function SignUpPage() {
                         />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <div className={styles.customsSection}>
                           <Form.Label>{t("CUSTOMS_TREATMENT")}</Form.Label>
-                          {/* {...register(
-                          "customsTreatment",
-                          validationSchema.customsTreatment
-                        )} */}
-                          <p onClick={() => setTreatmentPopUp(true)}>
-                            {customs.treatment.length > 0
-                              ? customs.treatment.join(", ")
-                              : `${t("SELECT")} ${t("CUSTOMS_TREATMENT")}`}
-                          </p>
-                          {customs.treatment.length == 0 &&
-                            formState.isSubmitted && (
-                              <div className="validateError">
-                                Please select custom treatment.
-                              </div>
+
+                          <p
+                            onClick={() => {
+                              HandlegetMetaData(MetaDetaKey.CUSTOM_TREATMENT);
+                            }}
+                          >
+                            {customfield === "" ? (
+                              <>
+                                {t("SELECT")} {t("CUSTOMS_TREATMENT")}
+                              </>
+                            ) : (
+                              customfield
                             )}
+                          </p>
+                          {customfield === "" && formState.isSubmitted && (
+                            <div className="validateError">
+                              {t("SELECT_CUSTOM_TREATMENT")}
+                            </div>
+                          )}
                           <Icon
                             icon="bx:up-arrow"
                             color="rgba(130, 130, 130, 0.8509803921568627)"
@@ -193,21 +272,29 @@ function SignUpPage() {
                         </div>
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <div className={styles.customsSection}>
                           <Form.Label>{t("CUSTOMS_REGIME")}</Form.Label>
-                          <p onClick={() => setRegimePopUp(true)}>
-                            {customs.regime.length > 0
-                              ? customs.regime.join(", ")
-                              : `${t("SELECT")} ${t("CUSTOMS_REGIME")}`}
-                          </p>
-                          {customs.regime.length == 0 &&
-                            formState.isSubmitted && (
-                              <div className="validateError">
-                                Please select custom regime.
-                              </div>
+                          <p
+                            onClick={() => {
+                              HandlegetMetaData(MetaDetaKey.customs_regime);
+                            }}
+                          >
+                            {regimefield === "" ? (
+                              <>
+                                {t("SELECT")} {t("CUSTOMS_REGIME")}
+                              </>
+                            ) : (
+                              regimefield
                             )}
+                          </p>
+                          {regimefield === "" && formState.isSubmitted && (
+                            <div className="validateError">
+                              {t("SELECT_CUSTOM_REGIME")}
+                            </div>
+                          )}
                           <Icon
                             icon="bx:up-arrow"
                             color="rgba(130, 130, 130, 0.8509803921568627)"
@@ -218,6 +305,7 @@ function SignUpPage() {
                         </div>
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("TAX_ID")}</Form.Label>
@@ -230,11 +318,12 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.taxId?.message}
+                          {t(formState.errors.taxId?.message)}
                         </Form.Control.Feedback>
                         <BsFileEarmarkBarGraph />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("OCCUPATION")}</Form.Label>
@@ -250,7 +339,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.occupation?.message}
+                          {t(formState.errors.occupation?.message)}
                         </Form.Control.Feedback>
                         <Icon
                           icon="mdi:user-search-outline"
@@ -260,6 +349,7 @@ function SignUpPage() {
                         />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("ADDRESS")}</Form.Label>
@@ -272,7 +362,7 @@ function SignUpPage() {
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.address?.message}
+                          {t(formState.errors.address?.message)}
                         </Form.Control.Feedback>
                         <Icon
                           icon="carbon:location"
@@ -282,6 +372,7 @@ function SignUpPage() {
                         />
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("PASSWORD")}</Form.Label>
@@ -291,16 +382,20 @@ function SignUpPage() {
                           required
                           type={isVisible ? "text" : "password"}
                           onChange={(e) => {
-                            setPass(e.target.value);
-                            setValue("password", e.target.value, {
-                              shouldValidate: true,
-                            });
+                            setPass(e.target.value.replace(/\s/g, ""));
+                            setValue(
+                              "password",
+                              e.target.value.replace(/\s/g, ""),
+                              {
+                                shouldValidate: true,
+                              }
+                            );
                           }}
                           placeholder={`${t("ENTER")} ${t("PASSWORD")}`}
                           autoComplete="off"
                         />
                         <Form.Control.Feedback type="invalid">
-                          {formState.errors.password?.message}
+                          {t(formState.errors.password?.message)}
                         </Form.Control.Feedback>
                         {isVisible ? (
                           <FaRegEye onClick={() => setIsVisible(false)} />
@@ -309,6 +404,7 @@ function SignUpPage() {
                         )}
                       </Form.Group>
                     </Col>
+
                     <Col lg={6} md={6} sm={12}>
                       <Form.Group className="LoginInput">
                         <Form.Label>{t("CONFIRM_PASSWORD")}</Form.Label>
@@ -318,12 +414,16 @@ function SignUpPage() {
                             validationSchema.confirmPassword
                           )}
                           isInvalid={pass !== confirmPass}
-                          type="password"
+                          type={isVisible2 ? "text" : "password"}
                           onChange={(e) => {
-                            setconfirmPass(e.target.value);
-                            setValue("confirmPassword", e.target.value, {
-                              shouldValidate: true,
-                            });
+                            setconfirmPass(e.target.value.replace(/\s/g, ""));
+                            setValue(
+                              "confirmPassword",
+                              e.target.value.replace(/\s/g, ""),
+                              {
+                                shouldValidate: true,
+                              }
+                            );
                           }}
                           placeholder={`${t("ENTER")} ${t("CONFIRM_PASSWORD")}`}
                           autoComplete="off"
@@ -333,12 +433,11 @@ function SignUpPage() {
                             formState.isSubmitted &&
                             "Password not matched."}
                         </Form.Control.Feedback>
-                        <Icon
-                          icon="solar:lock-password-line-duotone"
-                          color="rgba(130, 130, 130, 0.8509803921568627)"
-                          width="25"
-                          height="25"
-                        />
+                        {isVisible2 ? (
+                          <FaRegEye onClick={() => setIsVisible2(false)} />
+                        ) : (
+                          <FaRegEyeSlash onClick={() => setIsVisible2(true)} />
+                        )}
                       </Form.Group>
                     </Col>
                   </Row>
@@ -375,13 +474,25 @@ function SignUpPage() {
         setCustoms={setCustoms}
         treatmentPopUp={treatmentPopUp}
         handleTreatmentClose={handleTreatmentClose}
+        customTreat={customTreat}
+        treatvalue={treatvalue}
+        setTreatvalue={setTreatvalue}
+        customfield={customfield}
+        setCustomfield={setCustomfield}
       />
       <CustomsRegime
         customs={customs}
         setCustoms={setCustoms}
         regimePopUp={regimePopUp}
         handleRegimeClose={handleRegimeClose}
+        customRegime={customRegime}
+        regimevalue={regimevalue}
+        setRegimevalue={setRegimevalue}
+        regimefield={regimefield}
+        setRegimefield={setRegimefield}
       />
+
+      {userDetails.isLoading && <Loader />}
     </>
   );
 }

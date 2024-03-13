@@ -1,32 +1,26 @@
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import { IoMdCloseCircle } from "react-icons/io";
-import { customRegimeData } from "../../mockData";
 import styles from "../popUp.module.css";
 
 function CustomsRegime({
   regimePopUp,
   handleRegimeClose,
-  customs,
-  setCustoms,
+  customRegime,
+  regimevalue,
+  setRegimevalue,
+  setRegimefield,
 }) {
-  // const handelCustomChange = (e) => {
-  //   const { name, checked } = e.target;
-  //   setCustoms((prevCustoms) => ({
-  //     ...prevCustoms,
-  //     regime: checked
-  //       ? [...prevCustoms.regime, name]
-  //       : prevCustoms.regime.filter((method) => method !== name),
-  //   }));
-  // };
-
-  const handelCustomChange = (e) => {
-    //for single selection
-    const { name } = e.target;
-    setCustoms((prevCustoms) => ({
-      ...prevCustoms,
-      regime: [name],
-    }));
+  const handleCheckboxChange = (value, code) => {
+    if (code == regimevalue) {
+      setRegimefield("");
+      setRegimevalue();
+      handleRegimeClose();
+    } else {
+      setRegimefield(value);
+      setRegimevalue(code);
+      handleRegimeClose();
+    }
   };
 
   return (
@@ -39,34 +33,25 @@ function CustomsRegime({
           </Modal.Header>
 
           <Modal.Body>
-            {customRegimeData.map((checkbox) => (
-              <div key={checkbox.label} className="signupCheckbox">
-                <label htmlFor={checkbox.value}>{checkbox.label}</label>
+            {customRegime?.map((checkbox) => (
+              <div
+                key={checkbox.value_code}
+                className="signupCheckbox"
+                onClick={(e) => {
+                  handleCheckboxChange(
+                    checkbox.value_desc,
+                    checkbox.value_code
+                  );
+                }}
+              >
+                <label>{checkbox.value_desc}</label>
                 <input
                   type="checkbox"
-                  name={checkbox.label}
-                  id={checkbox.label}
-                  onChange={(e) => handelCustomChange(e)}
-                  checked={customs.regime.includes(checkbox.label)}
+                  checked={regimevalue === checkbox.value_code}
                 />
               </div>
             ))}
           </Modal.Body>
-
-          <Modal.Footer>
-            <div className={styles.CloseSubmitBox}>
-              <Button variant="primary" onClick={handleRegimeClose}>
-                Submit
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={handleRegimeClose}
-                className={styles.ButtonClose}
-              >
-                Close
-              </Button>
-            </div>
-          </Modal.Footer>
         </div>
       </Modal>
     </>

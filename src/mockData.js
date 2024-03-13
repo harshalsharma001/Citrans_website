@@ -14,15 +14,15 @@ export const locations = [
 
 export const orderTypes = [
   { label: "Spare parts", value: "Spare parts" },
-  { label: "raw material", value: "raw material" },
-  { label: "technology", value: "technology" },
-  { label: "maintenance", value: "maintenance" },
+  { label: "Raw material", value: "Raw material" },
+  { label: "Technology", value: "Technology" },
+  { label: "Maintenance", value: "Maintenance" },
 ];
 
 export const applicantAreas = [
-  { label: "Rural", value: "rural" },
-  { label: "Urban", value: "urban" },
-  { label: "Local", value: "local" },
+  { label: "Rural", value: "Rural" },
+  { label: "Urban", value: "Urban" },
+  { label: "Local", value: "Local" },
 ];
 
 export const quantityUnits = [
@@ -98,43 +98,51 @@ export const positionNames = [
 export const purchaseOrderLists = [
   {
     title: "Company Name 1",
-    orderId: "CITNEW22331",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22331",
+    applicantArea: "Urban",
     quantityUnit: "55kg",
     orderNumber: "56254562RNEW",
-    orderType: "Laptop",
+    orderType: "Spare parts",
     orderStatus: "Pending",
-    orderAmounnt: "$150.00",
+    orderAmounnt: "₹1500.00",
+    totalQuantity: "20",
+    specialNote: "Write something here...",
   },
   {
     title: "Company Name 2",
-    orderId: "CITNEW22332",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22332",
+    applicantArea: "Rural",
     quantityUnit: "55kg",
     orderNumber: "635814REM",
-    orderType: "Laptop",
+    orderType: "Raw material",
     orderStatus: "Complete",
     orderAmounnt: "$150.00",
+    totalQuantity: "21",
+    specialNote: "Write something here...",
   },
   {
     title: "Company Name 3",
-    orderId: "CITNEW22333",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22333",
+    applicantArea: "Local",
     quantityUnit: "55kg",
     orderNumber: "8449904",
-    orderType: "Laptop",
+    orderType: "Technology",
     orderStatus: "Pending",
-    orderAmounnt: "$150.00",
+    orderAmounnt: "€160.00",
+    totalQuantity: "22",
+    specialNote: "Write something here...",
   },
   {
     title: "Company Name 4",
-    orderId: "CITNEW22334",
-    applicantArea: "Electronics",
+    orderId: "#CITNEW22334",
+    applicantArea: "Urban",
     quantityUnit: "55kg",
     orderNumber: "456664NEW",
-    orderType: "Laptop",
+    orderType: "Maintenance",
     orderStatus: "Complete",
-    orderAmounnt: "$150.00",
+    orderAmounnt: "£350.00",
+    totalQuantity: "23",
+    specialNote: "Write something here...",
   },
 ];
 
@@ -222,37 +230,6 @@ export const inventoryListData = [
   },
 ];
 
-export const suppliersListData = [
-  {
-    name: "Elijah Smith",
-    email: "elijahsmith52@gmail.com",
-    address: "8779 Windsor St. Fuquay Varina, NC 27526",
-    contactNumber: "+91 - 7691902472",
-    telephoneNumber: "+91 - 8825451250",
-  },
-  {
-    name: "John Doe",
-    email: "johndoe@example.com",
-    address: "123 Main St. Anytown, USA",
-    contactNumber: "+1 - 555-1234",
-    telephoneNumber: "+1 - 555-5678",
-  },
-  {
-    name: "Alice Johnson",
-    email: "alicejohnson@email.com",
-    address: "456 Oak Ave. Springfield, IL 62701",
-    contactNumber: "+1 - 555-9876",
-    telephoneNumber: "+1 - 555-5432",
-  },
-  {
-    name: "Bob Miller",
-    email: "bobmiller@mail.com",
-    address: "789 Pine St. Cityville, CA 90210",
-    contactNumber: "+1 - 555-4321",
-    telephoneNumber: "+1 - 555-8765",
-  },
-];
-
 export const customTreatmentData = [
   { label: "Empresa Privada", value: "Empresa Privada" },
   { label: "Empresa Publica", value: "Empresa Publica" },
@@ -279,11 +256,4 @@ export const customRegimeData = [
     label: "Zonas Francas Industrial y Especials",
     value: "Zonas Francas Industrial y Especials",
   },
-];
-
-export const selectProducts = [
-  { label: "Product 1", value: "Product 1" },
-  { label: "Product 2", value: "Product 2" },
-  { label: "Product 3", value: "Product 3" },
-  { label: "Product 4", value: "Product 4" },
 ];
